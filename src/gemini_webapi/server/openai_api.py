@@ -28,7 +28,7 @@ def _openai_models(runtime: GeminiRuntime) -> dict[str, Any]:
         "object": "list",
         "data": [
             {
-                "id": m.name,
+                "id": m.model_name,
                 "object": "model",
                 "created": created,
                 "owned_by": "google-gemini-web",

@@ -255,18 +255,18 @@
     "semantic_hash": ""
   },
   "src/gemini_webapi/server/mcp_app.py": {
-    "mtime": 1782676056.8415534,
-    "ast_hash": "dc80441a95253c501ed18c6369a5f2b4",
+    "mtime": 1782679768.5165186,
+    "ast_hash": "f537bf5994aa2056a5ef8ea1c25a190d",
     "semantic_hash": ""
   },
   "src/gemini_webapi/server/openai_api.py": {
-    "mtime": 1782676056.6405265,
-    "ast_hash": "01cc932d417fa7756a5334d1db0fa71b",
+    "mtime": 1782679769.5785062,
+    "ast_hash": "0787bd8d652f501e7800f8e365e01437",
     "semantic_hash": ""
   },
   "src/gemini_webapi/server/runtime.py": {
-    "mtime": 1782675187.007984,
-    "ast_hash": "7beeb6a605599c794a5e1000619803bb",
+    "mtime": 1782678575.3465068,
+    "ast_hash": "3454c6ad17e5d2ec6c41f55f803b5ec3",
     "semantic_hash": ""
   },
   "src/gemini_webapi/server/serialize.py": {
@@ -390,8 +390,8 @@
     "semantic_hash": ""
   },
   "docs/MCP_SERVER.md": {
-    "mtime": 1782676505.705827,
-    "ast_hash": "6c64978d2e5b9add6555407892723ecb",
+    "mtime": 1782679715.5067601,
+    "ast_hash": "2e4c36e9b2f688423369bcf8f358cc83",
     "semantic_hash": ""
   }
 }
