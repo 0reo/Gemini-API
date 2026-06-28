@@ -17,6 +17,17 @@ _BLOCKED_NAMES = frozenset(
     }
 )
 _BLOCKED_DIR_PARTS = frozenset({".ssh", ".gnupg", ".aws", ".config"})
+_ALLOWED_IMAGE_MIMES = frozenset(
+    {
+        "image/png",
+        "image/jpeg",
+        "image/jpg",
+        "image/gif",
+        "image/webp",
+        "image/bmp",
+        "image/svg+xml",
+    }
+)
 
 
 def _is_under_root(path: Path, root: Path) -> bool:
@@ -71,3 +82,18 @@ def resolve_allowed_image(path: str, settings: ServerSettings) -> Path:
         raise ValueError(f"Path must be under an allowed upload root ({roots})")
 
     return resolved
+
+
+def validate_image_bytes(data: bytes, mime: str, settings: ServerSettings) -> None:
+    """Validate in-memory image bytes before upload (OpenAI image_url data-URIs)."""
+    if not data:
+        raise ValueError("Empty image payload")
+    if len(data) > settings.max_upload_bytes:
+        raise ValueError(
+            f"Image exceeds max upload size ({len(data)} > {settings.max_upload_bytes} bytes)"
+        )
+    mime_norm = (mime or "").split(";", 1)[0].strip().lower()
+    if not mime_norm.startswith("image/"):
+        raise ValueError(f"Refusing non-image MIME type: {mime_norm or mime!r}")
+    if mime_norm not in _ALLOWED_IMAGE_MIMES:
+        raise ValueError(f"Unsupported image MIME type: {mime_norm}")

@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import asyncio
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -16,6 +17,7 @@ class GeminiRuntime:
     settings: ServerSettings
     client: GeminiClient
     json_cookies: dict[str, str] = field(default_factory=dict)
+    request_lock: asyncio.Lock = field(default_factory=asyncio.Lock)
 
     @classmethod
     def build_client(cls, settings: ServerSettings) -> tuple[GeminiClient, dict[str, str]]:
