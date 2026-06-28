@@ -15,8 +15,8 @@
     "semantic_hash": "78c432e72039efac25842f061d3cfc39"
   },
   "pyproject.toml": {
-    "mtime": 1782676449.881384,
-    "ast_hash": "08ce63dd656cee6492a98c2b478f4cf1",
+    "mtime": 1782676505.702183,
+    "ast_hash": "2fa9c8248c0383a1298c885f9e0fcce0",
     "semantic_hash": ""
   },
   "src/gemini_webapi/__init__.py": {
@@ -225,8 +225,173 @@
     "semantic_hash": "bc328725068bf20fc02dd4aed5828c1f"
   },
   ".cursor/mcp.json": {
-    "mtime": 1782675536.7874265,
+    "mtime": 1782676505.7066958,
     "ast_hash": "aef6743387ca93961409ab70239a78e2",
+    "semantic_hash": ""
+  },
+  "src/gemini_webapi/server/__init__.py": {
+    "mtime": 1782675170.785248,
+    "ast_hash": "d31c6aff21e51fa3cccc59f956c14e15",
+    "semantic_hash": ""
+  },
+  "src/gemini_webapi/server/__main__.py": {
+    "mtime": 1782675268.411367,
+    "ast_hash": "f479ce4e8e842731b56319cc9979d237",
+    "semantic_hash": ""
+  },
+  "src/gemini_webapi/server/auth.py": {
+    "mtime": 1782676055.4463239,
+    "ast_hash": "af1b560998688b0d6a60e0fb93b0632c",
+    "semantic_hash": ""
+  },
+  "src/gemini_webapi/server/cookies.py": {
+    "mtime": 1782675177.0133147,
+    "ast_hash": "f039c9a0825ec33bb05e5cf73c77e3f2",
+    "semantic_hash": ""
+  },
+  "src/gemini_webapi/server/main.py": {
+    "mtime": 1782676051.1796303,
+    "ast_hash": "e884a78ca6aac49c8fdfbb7f886ae7e1",
+    "semantic_hash": ""
+  },
+  "src/gemini_webapi/server/mcp_app.py": {
+    "mtime": 1782676056.8415534,
+    "ast_hash": "dc80441a95253c501ed18c6369a5f2b4",
+    "semantic_hash": ""
+  },
+  "src/gemini_webapi/server/openai_api.py": {
+    "mtime": 1782676056.6405265,
+    "ast_hash": "01cc932d417fa7756a5334d1db0fa71b",
+    "semantic_hash": ""
+  },
+  "src/gemini_webapi/server/runtime.py": {
+    "mtime": 1782675187.007984,
+    "ast_hash": "7beeb6a605599c794a5e1000619803bb",
+    "semantic_hash": ""
+  },
+  "src/gemini_webapi/server/serialize.py": {
+    "mtime": 1782675234.3996003,
+    "ast_hash": "c802a73e2819810ad172887fc14a9c01",
+    "semantic_hash": ""
+  },
+  "src/gemini_webapi/server/settings.py": {
+    "mtime": 1782676045.312547,
+    "ast_hash": "02d28d99577622604ee0b011e4cfa0e2",
+    "semantic_hash": ""
+  },
+  "src/gemini_webapi/server/upload_guard.py": {
+    "mtime": 1782676040.1505198,
+    "ast_hash": "ea8e07aa55984c96c89e4378e448c695",
+    "semantic_hash": ""
+  },
+  "tests/test_server_security.py": {
+    "mtime": 1782676505.7049172,
+    "ast_hash": "f7ee8ddff4aeff009522fa796b59251b",
+    "semantic_hash": ""
+  },
+  ".cursor/skills/build-mcp-app/SKILL.md": {
+    "mtime": 1782676505.707987,
+    "ast_hash": "ac6a44af3275cbe9bc67b2abbdc62767",
+    "semantic_hash": ""
+  },
+  ".cursor/skills/build-mcp-app/references/abuse-protection.md": {
+    "mtime": 1782676505.7080505,
+    "ast_hash": "4c8f34066a262b75cd049584e4085175",
+    "semantic_hash": ""
+  },
+  ".cursor/skills/build-mcp-app/references/apps-sdk-messages.md": {
+    "mtime": 1782676505.7080746,
+    "ast_hash": "e56ca683a891b38bfad380d27735d268",
+    "semantic_hash": ""
+  },
+  ".cursor/skills/build-mcp-app/references/directory-checklist.md": {
+    "mtime": 1782676505.7080984,
+    "ast_hash": "e68aa9e4c71f8aa146ac2bbcda5a6295",
+    "semantic_hash": ""
+  },
+  ".cursor/skills/build-mcp-app/references/iframe-sandbox.md": {
+    "mtime": 1782676505.70812,
+    "ast_hash": "e60faed4d652885831af95a5ec25cb3e",
+    "semantic_hash": ""
+  },
+  ".cursor/skills/build-mcp-app/references/payload-budgeting.md": {
+    "mtime": 1782676505.7081537,
+    "ast_hash": "61ef545f14d59098bc34f65835acb6cf",
+    "semantic_hash": ""
+  },
+  ".cursor/skills/build-mcp-app/references/widget-templates.md": {
+    "mtime": 1782676505.7081792,
+    "ast_hash": "18d0a7621fd210e79360bdf314085556",
+    "semantic_hash": ""
+  },
+  ".cursor/skills/build-mcp-server/SKILL.md": {
+    "mtime": 1782676505.7076976,
+    "ast_hash": "d59aaf2f900043b8350e09e6953c8836",
+    "semantic_hash": ""
+  },
+  ".cursor/skills/build-mcp-server/references/auth.md": {
+    "mtime": 1782676505.7077754,
+    "ast_hash": "38d6defae4a301475113651d538cfdbe",
+    "semantic_hash": ""
+  },
+  ".cursor/skills/build-mcp-server/references/deploy-cloudflare-workers.md": {
+    "mtime": 1782676505.707802,
+    "ast_hash": "894cb5089dcd05150d2722a5f95636ab",
+    "semantic_hash": ""
+  },
+  ".cursor/skills/build-mcp-server/references/elicitation.md": {
+    "mtime": 1782676505.7078245,
+    "ast_hash": "73ba3cb7ef4fd96728a14f0049858be2",
+    "semantic_hash": ""
+  },
+  ".cursor/skills/build-mcp-server/references/remote-http-scaffold.md": {
+    "mtime": 1782676505.7078483,
+    "ast_hash": "6762997b76d232360607fe633e79f0d8",
+    "semantic_hash": ""
+  },
+  ".cursor/skills/build-mcp-server/references/resources-and-prompts.md": {
+    "mtime": 1782676505.707871,
+    "ast_hash": "dfdc54062ab5d25f4dfd2ffa6d4197e7",
+    "semantic_hash": ""
+  },
+  ".cursor/skills/build-mcp-server/references/server-capabilities.md": {
+    "mtime": 1782676505.7078955,
+    "ast_hash": "be73bcf552c70e8a304d30fada0bb3ad",
+    "semantic_hash": ""
+  },
+  ".cursor/skills/build-mcp-server/references/tool-design.md": {
+    "mtime": 1782676505.7079206,
+    "ast_hash": "1d6a0fdc56f1d69e5b8f0fa7a0317816",
+    "semantic_hash": ""
+  },
+  ".cursor/skills/build-mcp-server/references/versions.md": {
+    "mtime": 1782676505.7079496,
+    "ast_hash": "39bc6699dd0f437d682160d9266e8e8b",
+    "semantic_hash": ""
+  },
+  ".cursor/skills/build-mcpb/SKILL.md": {
+    "mtime": 1782676505.7082193,
+    "ast_hash": "9e118fe1dd0ab2a9360be8398f1284ae",
+    "semantic_hash": ""
+  },
+  ".cursor/skills/build-mcpb/references/local-security.md": {
+    "mtime": 1782676505.7082715,
+    "ast_hash": "d2eb11963b4ee72d6dd0429b8296d657",
+    "semantic_hash": ""
+  },
+  ".cursor/skills/build-mcpb/references/manifest-schema.md": {
+    "mtime": 1782676505.708297,
+    "ast_hash": "4c3f56430be5a77d3fb9967965e8df67",
+    "semantic_hash": ""
+  },
+  ".cursor/skills/mcp-server-dev/README.md": {
+    "mtime": 1782676505.7083344,
+    "ast_hash": "1e1246bc6aaba4ab0c24fbcfe8015274",
+    "semantic_hash": ""
+  },
+  "docs/MCP_SERVER.md": {
+    "mtime": 1782676505.705827,
+    "ast_hash": "6c64978d2e5b9add6555407892723ecb",
     "semantic_hash": ""
   }
 }
