@@ -6,6 +6,7 @@ from pathlib import Path
 from ..client import GeminiClient
 from ..exceptions import AuthError
 from ..utils import set_log_level
+from ..utils.load_browser_cookies import HAS_BC3
 from .cookies import load_cookies_with_meta, persist_cookies
 from .settings import ServerSettings
 
@@ -25,8 +26,12 @@ class GeminiRuntime:
         psid = json_cookies.get("__Secure-1PSID") or settings.secure_1psid
         psidts = json_cookies.get("__Secure-1PSIDTS") or settings.secure_1psidts
         if not psid:
+            if HAS_BC3:
+                return GeminiClient(proxy=settings.proxy), json_cookies
             raise AuthError(
-                "Missing __Secure-1PSID. Set GEMINI_COOKIES_JSON or GEMINI_SECURE_1PSID."
+                "Missing __Secure-1PSID. Set GEMINI_COOKIES_JSON or GEMINI_SECURE_1PSID, "
+                "or install browser-cookie3 (pip install gemini_webapi[browser]) and log in "
+                "to https://gemini.google.com in your browser."
             )
 
         extra = {
@@ -51,6 +56,17 @@ class GeminiRuntime:
             auto_refresh=True,
             verbose=settings.verbose,
         )
+        if (
+            settings.persist_cookies
+            and settings.cookies_json
+            and not json_cookies.get("__Secure-1PSID")
+        ):
+            persist_cookies(
+                settings.cookies_json,
+                json_cookies,
+                dict(client.cookies),
+                verbose=settings.verbose,
+            )
         return cls(settings=settings, client=client, json_cookies=json_cookies)
 
     async def close(self) -> None:

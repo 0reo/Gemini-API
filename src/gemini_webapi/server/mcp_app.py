@@ -126,8 +126,9 @@ def build_mcp(settings: ServerSettings) -> FastMCP:
         return dumps(
             [
                 {
-                    "name": m.name,
+                    "name": m.model_name,
                     "model_id": m.model_id,
+                    "display_name": m.display_name,
                     "advanced_only": m.advanced_only,
                 }
                 for m in models

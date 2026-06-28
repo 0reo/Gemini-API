@@ -12,29 +12,54 @@ Server dependencies are optional:
 pip install -e ".[server]"
 ```
 
-This pulls in `fastmcp` (≥3.1) and `uvicorn` (≥0.30). Python ≥3.10 is required.
+For **browser-cookie3** authentication (read cookies from your local browser — recommended for local Cursor use):
+
+```bash
+pip install -e ".[browser,server]"
+```
+
+This pulls in `fastmcp` (≥3.1), `uvicorn` (≥0.30), and optionally `browser-cookie3`. Python ≥3.10 is required.
+
+After install, the `gemini-webapi-server` CLI is available on your PATH.
 
 ## Quick start
 
 ### Authentication (Gemini account)
 
-The server uses the same cookie-based auth as the library CLI. Set one of:
+The server uses the same cookie-based auth as the library. Credentials are resolved in this order:
 
-- `GEMINI_COOKIES_JSON` — path to a cookies JSON file (recommended), or
-- `GEMINI_SECURE_1PSID` and optionally `GEMINI_SECURE_1PSIDTS`
+1. **Cookies JSON file** — `GEMINI_COOKIES_JSON` (or `--cookies-json PATH`)
+2. **Environment variables** — `GEMINI_SECURE_1PSID` and optionally `GEMINI_SECURE_1PSIDTS`
+3. **Browser cookies** — if `browser-cookie3` is installed (`gemini_webapi[browser]`) and no `__Secure-1PSID` was found in steps 1–2, the server creates a `GeminiClient()` with no explicit cookies and loads from your local browser during `init()` (same as the [library README](../README.md#authentication))
 
-See [Cookie Setup](../README.md#cookie-setup) in the README for how to export cookies from [gemini.google.com](https://gemini.google.com).
+Choose the method that fits your setup:
+
+- **Browser cookies (easiest locally)** — install `gemini_webapi[browser]`, log in at [gemini.google.com](https://gemini.google.com), then start the server with no cookie env vars. Cookies are read from your local browser via `browser-cookie3`. No manual DevTools export needed.
+- **Cookies JSON file** — set `GEMINI_COOKIES_JSON` to a path (see [Authentication](../README.md#authentication) in the README for manual export).
+- **Env vars** — set `GEMINI_SECURE_1PSID` and optionally `GEMINI_SECURE_1PSIDTS`.
+
+**Persisting cookies:** On first successful auth via browser cookies, if `GEMINI_COOKIES_JSON` points to a writable path and `GEMINI_PERSIST_COOKIES` is enabled (default), cookies are written to that file immediately after `init()` — not only on shutdown. Set `GEMINI_COOKIES_JSON` to a writable path (e.g. `$HOME/.config/gemini/cookies.json`) so the first successful login is persisted for Cursor/MCP restarts. The path is optional for a first run with browser cookies, but recommended as the persist target.
+
+If no auth source is available, startup fails with an error mentioning `pip install gemini_webapi[browser]`.
 
 ### stdio (Cursor / local MCP)
 
 No HTTP API key is required. MCP speaks over stdin/stdout.
 
+**With browser cookies** (no manual export):
+
+```bash
+pip install -e ".[browser,server]"
+# Log in to https://gemini.google.com in your browser first
+export GEMINI_COOKIES_JSON="$HOME/.config/gemini/cookies.json"  # optional persist path
+gemini-webapi-server --transport stdio
+```
+
+**With a cookies file:**
+
 ```bash
 export GEMINI_COOKIES_JSON="$HOME/.config/gemini/cookies.json"
-
-# Either entry point:
 gemini-webapi-server --transport stdio
-python -m gemini_webapi.server --transport stdio
 ```
 
 ### HTTP (MCP + OpenAI shim)
@@ -60,9 +85,10 @@ Default bind: `127.0.0.1:8765` (overridable via `GEMINI_SERVER_HOST` / `GEMINI_S
 
 | Variable | Required | Default | Description |
 |----------|----------|---------|-------------|
-| `GEMINI_COOKIES_JSON` | Yes* | — | Path to Google cookies JSON file |
-| `GEMINI_SECURE_1PSID` | Yes* | — | `__Secure-1PSID` cookie value (if not using JSON file) |
+| `GEMINI_COOKIES_JSON` | No* | — | Path to Google cookies JSON file; also used as persist target when `GEMINI_PERSIST_COOKIES` is enabled |
+| `GEMINI_SECURE_1PSID` | No* | — | `__Secure-1PSID` cookie value (if not using JSON file) |
 | `GEMINI_SECURE_1PSIDTS` | No | — | `__Secure-1PSIDTS` cookie value |
+| `GEMINI_COOKIE_PATH` | No | system temp dir (`/tmp/gemini_webapi` on Linux) | Directory for library auto-refresh cookie cache (`.cached_cookies_*.json`) |
 | `GEMINI_SERVER_API_KEY` | HTTP only | — | Bearer token for all HTTP routes; startup fails if unset in HTTP mode |
 | `GEMINI_SERVER_HOST` | No | `127.0.0.1` | HTTP bind address |
 | `GEMINI_SERVER_PORT` | No | `8765` | HTTP bind port |
@@ -70,10 +96,10 @@ Default bind: `127.0.0.1:8765` (overridable via `GEMINI_SERVER_HOST` / `GEMINI_S
 | `GEMINI_MAX_UPLOAD_BYTES` | No | `20971520` (20 MiB) | Max size for local image uploads via `gemini_generate` |
 | `GEMINI_PROXY` / `HTTPS_PROXY` | No | — | Outbound HTTP proxy |
 | `GEMINI_REQUEST_TIMEOUT` | No | `300` | Gemini client request timeout (seconds) |
-| `GEMINI_PERSIST_COOKIES` | No | `1` | Write refreshed cookies back to `GEMINI_COOKIES_JSON` on shutdown (`0`/`false`/`no` to disable) |
+| `GEMINI_PERSIST_COOKIES` | No | `1` | Write refreshed cookies back to `GEMINI_COOKIES_JSON` after first successful init and on shutdown (`0`/`false`/`no` to disable) |
 | `GEMINI_VERBOSE` | No | off | Enable debug logging (`1`/`true`/`yes`) |
 
-\*At least `GEMINI_COOKIES_JSON` or `GEMINI_SECURE_1PSID` must be set.
+\*At least one auth source must be available: `GEMINI_COOKIES_JSON`, `GEMINI_SECURE_1PSID`, or browser cookies via `browser-cookie3` (`gemini_webapi[browser]`). `GEMINI_COOKIES_JSON` is not strictly required when the browser extra is installed, but is recommended as the persist path.
 
 CLI override: `--cookies-json PATH` sets the cookies file path.
 
@@ -160,7 +186,32 @@ Bind HTTP to `127.0.0.1` unless you intentionally expose the server on a network
 
 ## Cursor wiring
 
-The repo includes a ready-made MCP config at `.cursor/mcp.json`:
+### User-level install (recommended)
+
+After `pip install -e ".[browser,server]"` (or a PyPI install with the same extras), add the server to your **user-level** Cursor MCP config at `~/.cursor/mcp.json`:
+
+```json
+{
+  "mcpServers": {
+    "gemini-webapi": {
+      "command": "gemini-webapi-server",
+      "args": ["--transport", "stdio"],
+      "env": {
+        "GEMINI_COOKIES_JSON": "/home/you/.config/gemini/cookies.json",
+        "GEMINI_COOKIE_PATH": "/home/you/.config/gemini"
+      }
+    }
+  }
+}
+```
+
+With `browser-cookie3` installed, log in to [gemini.google.com](https://gemini.google.com) in your browser — no manual DevTools cookie export is needed. `GEMINI_COOKIES_JSON` is optional for the first run but recommended as the path where cookies are persisted after the first successful auth. `GEMINI_COOKIE_PATH` sets the directory for the library's auto-refresh cookie cache (defaults to the system temp directory).
+
+Restart Cursor after editing the config.
+
+### Project-level config (dev checkout)
+
+The repo includes a ready-made MCP config at `.cursor/mcp.json` for working from a local checkout without a global pip install:
 
 ```json
 {
@@ -177,7 +228,7 @@ The repo includes a ready-made MCP config at `.cursor/mcp.json`:
 }
 ```
 
-Set `GEMINI_COOKIES_JSON` in your shell environment before opening Cursor. `PYTHONPATH` points at the local `src/` tree so the server runs from a dev checkout without a separate install.
+`PYTHONPATH` points at the local `src/` tree so the server runs from a dev checkout. Set `GEMINI_COOKIES_JSON` in your shell environment (or add it directly to the `env` block) before opening Cursor. With the `browser` extra installed, you can omit cookie env vars for the first run and rely on browser cookies instead.
 
 ### MCP development skills
 
@@ -188,6 +239,20 @@ Vendored Cursor skills live under `.cursor/skills/` (from [anthropics/mcp-server
 - `build-mcpb` — local stdio MCPB packaging
 
 See `.cursor/skills/mcp-server-dev/README.md` for the upstream index.
+
+## Troubleshooting
+
+### Browser cookie auth on Linux
+
+If the server fails with "Missing __Secure-1PSID" despite being logged in to Gemini in your browser:
+
+1. **Confirm the browser extra is installed:** `pip install -e ".[browser,server]"` (or `gemini_webapi[browser]`).
+2. **Unlock the keyring** — Chromium-based browsers store cookies behind the desktop keyring. Ensure your session keyring is unlocked (e.g. log in to your desktop session, or run `gnome-keyring-daemon` / `secret-tool lookup` as appropriate for your DE).
+3. **Snap Chrome paths** — Snap-packaged Chrome may store cookies in non-standard locations that `browser-cookie3` cannot read. Try a non-snap browser (deb/rpm install, Firefox, Brave) or use a cookies JSON file instead.
+4. **Enable debug logs** — set `GEMINI_VERBOSE=1` in the MCP server env block and check Cursor's MCP output panel for messages such as "Permission denied while trying to load cookies" or "Login to gemini.google.com in your browser first."
+5. **Supported browsers** — see the [browser_cookie3 README](https://github.com/borisbabic/browser_cookie3?tab=readme-ov-file#contribute) for platform and browser support.
+
+As a fallback, export cookies manually (see [Authentication](../README.md#authentication) in the README) and set `GEMINI_COOKIES_JSON` to that file path.
 
 ## Package layout
 
