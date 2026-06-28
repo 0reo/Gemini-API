@@ -260,13 +260,13 @@
     "semantic_hash": ""
   },
   "src/gemini_webapi/server/openai_api.py": {
-    "mtime": 1782679769.5785062,
-    "ast_hash": "0787bd8d652f501e7800f8e365e01437",
+    "mtime": 1782681932.2755907,
+    "ast_hash": "f5df62dc6e02484cf789aa232037aa7b",
     "semantic_hash": ""
   },
   "src/gemini_webapi/server/runtime.py": {
-    "mtime": 1782678575.3465068,
-    "ast_hash": "3454c6ad17e5d2ec6c41f55f803b5ec3",
+    "mtime": 1782681914.0348055,
+    "ast_hash": "8a4ae711b4f93b826384f5c612d99cb9",
     "semantic_hash": ""
   },
   "src/gemini_webapi/server/serialize.py": {
@@ -275,18 +275,18 @@
     "semantic_hash": ""
   },
   "src/gemini_webapi/server/settings.py": {
-    "mtime": 1782676045.312547,
-    "ast_hash": "02d28d99577622604ee0b011e4cfa0e2",
+    "mtime": 1782681912.5422385,
+    "ast_hash": "e2f7c4dd79680b64a8300bf887baf333",
     "semantic_hash": ""
   },
   "src/gemini_webapi/server/upload_guard.py": {
-    "mtime": 1782676040.1505198,
-    "ast_hash": "ea8e07aa55984c96c89e4378e448c695",
+    "mtime": 1782681909.4421937,
+    "ast_hash": "65a7c2860dfd787c3f65afb6b0603099",
     "semantic_hash": ""
   },
   "tests/test_server_security.py": {
-    "mtime": 1782676505.7049172,
-    "ast_hash": "f7ee8ddff4aeff009522fa796b59251b",
+    "mtime": 1782681939.0786214,
+    "ast_hash": "8c9c008dd8f59ab0f782ceaac9c63ec9",
     "semantic_hash": ""
   },
   ".cursor/skills/build-mcp-app/SKILL.md": {
@@ -390,8 +390,23 @@
     "semantic_hash": ""
   },
   "docs/MCP_SERVER.md": {
-    "mtime": 1782679715.5067601,
-    "ast_hash": "2e4c36e9b2f688423369bcf8f358cc83",
+    "mtime": 1782682003.6035526,
+    "ast_hash": "69d6618a5f02f3d923a738813520498d",
+    "semantic_hash": ""
+  },
+  "src/gemini_webapi/server/openai_helpers.py": {
+    "mtime": 1782681953.7413626,
+    "ast_hash": "f60a29ef38a1a04db1e341afa859be3c",
+    "semantic_hash": ""
+  },
+  "tests/test_openai_api.py": {
+    "mtime": 1782681992.560393,
+    "ast_hash": "964b9c16aeb96c3c33ae4b4d52144020",
+    "semantic_hash": ""
+  },
+  ".cursor/plans/gemini-api_graphify_gaps_3cfe6a70.plan.md": {
+    "mtime": 1782681688.481303,
+    "ast_hash": "84d1a2ce2aef7a867f6794e0a6ffa1c9",
     "semantic_hash": ""
   }
 }

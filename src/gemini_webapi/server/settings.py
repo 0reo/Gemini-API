@@ -32,10 +32,12 @@ class ServerSettings:
     api_key: str | None
     upload_roots: tuple[Path, ...]
     max_upload_bytes: int
+    openai_temporary: bool
 
     @classmethod
     def from_env(cls) -> ServerSettings:
         cookies_raw = os.getenv("GEMINI_COOKIES_JSON")
+        openai_temp_raw = os.getenv("GEMINI_OPENAI_TEMPORARY", "1").lower()
         return cls(
             cookies_json=Path(cookies_raw).expanduser() if cookies_raw else None,
             secure_1psid=os.getenv("GEMINI_SECURE_1PSID"),
@@ -52,4 +54,5 @@ class ServerSettings:
             max_upload_bytes=int(
                 os.getenv("GEMINI_MAX_UPLOAD_BYTES", str(_DEFAULT_MAX_UPLOAD_BYTES))
             ),
+            openai_temporary=openai_temp_raw not in {"0", "false", "no"},
         )

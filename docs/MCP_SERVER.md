@@ -97,6 +97,7 @@ Default bind: `127.0.0.1:8765` (overridable via `GEMINI_SERVER_HOST` / `GEMINI_S
 | `GEMINI_PROXY` / `HTTPS_PROXY` | No | — | Outbound HTTP proxy |
 | `GEMINI_REQUEST_TIMEOUT` | No | `300` | Gemini client request timeout (seconds) |
 | `GEMINI_PERSIST_COOKIES` | No | `1` | Write refreshed cookies back to `GEMINI_COOKIES_JSON` after first successful init and on shutdown (`0`/`false`/`no` to disable) |
+| `GEMINI_OPENAI_TEMPORARY` | No | `1` | Default `temporary=True` for `/v1/chat/completions` (`0`/`false`/`no` to keep chats in Gemini history) |
 | `GEMINI_VERBOSE` | No | off | Enable debug logging (`1`/`true`/`yes`) |
 
 \*At least one auth source must be available: `GEMINI_COOKIES_JSON`, `GEMINI_SECURE_1PSID`, or browser cookies via `browser-cookie3` (`gemini_webapi[browser]`). `GEMINI_COOKIES_JSON` is not strictly required when the browser extra is installed, but is recommended as the persist path.
@@ -126,6 +127,61 @@ All tools return JSON strings (serialized with `orjson`).
 | `gemini_gem_delete` | destructive | Delete a custom gem |
 
 ## OpenAI-compatible client
+
+HTTP mode exposes a minimal [OpenAI Chat Completions API](https://platform.openai.com/docs/api-reference/chat) at `/v1/chat/completions` and `/v1/models`. Use this when integrating tools that speak the OpenAI SDK (graphify semantic extraction, LangChain, custom scripts). Use **stdio MCP** when you want Cursor-native tools without running an HTTP server.
+
+### When to use HTTP vs MCP stdio
+
+| Mode | Best for |
+|------|----------|
+| **HTTP** (`--transport http`) | OpenAI SDK clients, automation, multiple apps sharing one gateway |
+| **stdio MCP** | Cursor / IDE integration, local tool calls, no Bearer token setup |
+
+### Recommended environment for long jobs
+
+Large prompts (structured JSON extraction, long documents) can exceed the default client timeout:
+
+```bash
+export GEMINI_REQUEST_TIMEOUT=600   # or higher
+export GEMINI_SERVER_API_KEY="change-me-to-a-long-random-secret"
+gemini-webapi-server --transport http --host 127.0.0.1 --port 8765
+```
+
+Match your OpenAI client timeout to `GEMINI_REQUEST_TIMEOUT` (e.g. `timeout=600` in the Python SDK).
+
+### Concurrency
+
+The HTTP shim serializes `generate_content` calls with an asyncio lock — **one in-flight generation per server process**. Parallel OpenAI clients should expect queueing, not parallel Gemini requests on a single account.
+
+### Supported `/v1/chat/completions` fields
+
+| Field | Supported | Notes |
+|-------|-----------|-------|
+| `messages` | Yes | Text roles; multimodal `image_url` data-URIs (`data:image/...;base64,...`) |
+| `model` | Yes | Must match `GET /v1/models` |
+| `stream` | Yes | SSE chunks + `[DONE]` |
+| `max_completion_tokens` / `max_tokens` | Partial | Used for `finish_reason: "length"` estimate; Gemini web may not hard-cap output |
+| `temporary` | Yes | Default **true** (via `GEMINI_OPENAI_TEMPORARY=1`); set `"temporary": false` to keep chats in Gemini history |
+| `extra_body.temporary` | Yes | Same as top-level `temporary` |
+| `tools`, `response_format`, `seed` | No | Ignored |
+
+OpenAI-route generations default to **temporary mode** so batch jobs do not pollute gemini.google.com history. Disable with `"temporary": false` or `GEMINI_OPENAI_TEMPORARY=0`.
+
+### Error responses
+
+Upstream Gemini errors map to OpenAI-style bodies:
+
+| HTTP | `error.type` | Cause |
+|------|--------------|-------|
+| `400` | `invalid_request_error` | Malformed JSON, bad `image_url`, invalid model |
+| `401` | `auth_error` | Cookie/auth failure |
+| `429` | `rate_limit_error` | Usage limit / IP block |
+| `502` | `upstream_error` | Gemini web API failure |
+| `504` | `timeout` | Request timeout |
+
+Non-streaming responses include `usage` token estimates and `finish_reason` (`stop` or `length`).
+
+### Python SDK example
 
 Point any OpenAI SDK or HTTP client at the HTTP server. Streaming is supported when `"stream": true`.
 
@@ -161,6 +217,19 @@ for chunk in stream:
 `POST /v1/chat/completions` maps the OpenAI `messages` array to a single prompt and calls `generate_content` (or `generate_content_stream`). Responses include a `gemini` field with full Gemini metadata on non-streaming completions.
 
 Model names must match those returned by `GET /v1/models` or `gemini_models_list`.
+
+### Example: graphify via custom OpenAI provider
+
+[graphify](https://github.com/...) can use a custom OpenAI-compatible endpoint for semantic extraction:
+
+```bash
+export OPENAI_BASE_URL="http://127.0.0.1:8765/v1"
+export OPENAI_API_KEY="$GEMINI_SERVER_API_KEY"
+export GEMINI_REQUEST_TIMEOUT=600
+gemini-webapi-server --transport http --host 127.0.0.1 --port 8765
+```
+
+Then point graphify's custom provider at the same base URL and API key. This is optional — graphify works without this server.
 
 ## Security
 
@@ -260,7 +329,8 @@ As a fallback, export cookies manually (see [Authentication](../README.md#authen
 src/gemini_webapi/server/
 ├── main.py          # CLI entry (gemini-webapi-server)
 ├── mcp_app.py       # FastMCP app and 15 tools
-├── openai_api.py    # /v1/models, /v1/chat/completions
+├── openai_api.py    # /v1/models, /v1/chat/completions route handlers
+├── openai_helpers.py # Message parsing, vision, errors, finish_reason
 ├── auth.py          # Bearer middleware and HTTP startup guard
 ├── upload_guard.py  # image_path validation
 ├── settings.py      # Environment configuration
