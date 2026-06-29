@@ -4,9 +4,11 @@ from __future__ import annotations
 
 import asyncio
 import time
+from unittest.mock import AsyncMock, MagicMock
 
 import pytest
 
+from gemini_webapi.constants import AccountStatus
 from gemini_webapi.server.openai_api import handle_chat_completions, health_payload
 from gemini_webapi.server.session_gate import ServiceBusyError, SessionGate
 from tests.test_openai_api import _runtime
@@ -49,6 +51,35 @@ def test_health_ready():
     payload, code = health_payload(runtime)
     assert code == 200
     assert payload["status"] == "ready"
+
+
+def test_health_unauthenticated():
+    runtime = _runtime()
+    runtime.client.account_status = AccountStatus.UNAUTHENTICATED
+    payload, code = health_payload(runtime)
+    assert code == 503
+    assert payload["status"] == "unauthenticated"
+    assert payload["account_status"] == "UNAUTHENTICATED"
+
+
+def test_handle_chat_completions_fails_fast_when_unauthenticated():
+    async def run():
+        client = MagicMock()
+        client.account_status = AccountStatus.UNAUTHENTICATED
+        client._running = True
+        client.close = AsyncMock()
+        client.init = AsyncMock()
+        runtime = _runtime(client)
+        runtime.client.account_status = AccountStatus.UNAUTHENTICATED
+        runtime.try_refresh_auth = AsyncMock(return_value=False)
+
+        response = await handle_chat_completions(
+            runtime,
+            {"messages": [{"role": "user", "content": "Hi"}]},
+        )
+        assert response.status_code == 401
+
+    asyncio.run(run())
 
 
 def test_health_stuck():

@@ -35,6 +35,7 @@ class ServerSettings:
     openai_temporary: bool
     session_max_seconds: float
     busy_retry_after: int
+    health_probe_timeout: float
 
     @classmethod
     def from_env(cls) -> ServerSettings:
@@ -66,4 +67,7 @@ class ServerSettings:
             openai_temporary=openai_temp_raw not in {"0", "false", "no"},
             session_max_seconds=session_max,
             busy_retry_after=int(os.getenv("GEMINI_BUSY_RETRY_AFTER", "5")),
+            health_probe_timeout=float(
+                os.getenv("GEMINI_HEALTH_PROBE_TIMEOUT", "15")
+            ),
         )

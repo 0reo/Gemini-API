@@ -10,6 +10,7 @@ from unittest.mock import AsyncMock, MagicMock
 
 import pytest
 
+from gemini_webapi.constants import AccountStatus
 from gemini_webapi.exceptions import UsageLimitExceeded
 from gemini_webapi.server.openai_api import handle_chat_completions, openai_models_payload
 from gemini_webapi.server.openai_helpers import (
@@ -44,6 +45,7 @@ def _settings(tmp_path: Path | None = None) -> ServerSettings:
         openai_temporary=True,
         session_max_seconds=900.0,
         busy_retry_after=5,
+        health_probe_timeout=15.0,
     )
 
 
@@ -53,6 +55,8 @@ def _runtime(client: MagicMock | None = None) -> GeminiRuntime:
         client = MagicMock()
     client.close = AsyncMock()
     client.init = AsyncMock()
+    client._running = True
+    client.account_status = AccountStatus.AVAILABLE
     if not getattr(client, "client", None):
         client.client = MagicMock()
         client.client.timeout = settings.request_timeout
