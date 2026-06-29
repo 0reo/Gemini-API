@@ -120,7 +120,10 @@ class GeminiRuntime:
             self.gate.status(),
             client_running=self.client._running,
             account_status=self.client.account_status,
-            stuck=self.gate.is_stuck(self.settings.session_max_seconds),
+            stuck=self.gate.is_stuck(
+                self.settings.session_max_seconds,
+                client_running=self.client._running,
+            ),
         )
 
     async def try_refresh_auth(self) -> bool:
@@ -238,7 +241,10 @@ class GeminiRuntime:
 
     async def heal_stuck_session(self) -> bool:
         """Force-cancel, abort upstream, and re-init if stuck beyond session_max_seconds."""
-        if not self.gate.is_stuck(self.settings.session_max_seconds):
+        if not self.gate.is_stuck(
+            self.settings.session_max_seconds,
+            client_running=self.client._running,
+        ):
             return False
         await self.gate.force_release()
         await self.abort_upstream()
@@ -273,12 +279,16 @@ class GeminiRuntime:
                     if not done:
                         work.cancel()
                         await self.abort_upstream()
+                        with contextlib.suppress(asyncio.CancelledError, Exception):
+                            await asyncio.wait_for(work, timeout=3)
                         await self.reinit_session()
                         raise GeminiTimeoutError(
                             f"Request exceeded timeout ({effective_timeout}s)"
                         )
                     if work.cancelled():
                         await self.abort_upstream()
+                        with contextlib.suppress(asyncio.CancelledError, Exception):
+                            await asyncio.wait_for(work, timeout=3)
                         await self.reinit_session()
                         raise GeminiTimeoutError("Request cancelled")
                     exc = work.exception()

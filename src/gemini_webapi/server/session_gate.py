@@ -39,10 +39,15 @@ class SessionGate:
     def is_busy(self) -> bool:
         return self._lock.locked()
 
-    def is_stuck(self, max_seconds: float) -> bool:
+    def is_stuck(self, max_seconds: float, *, client_running: bool = True) -> bool:
         if not self._lock.locked() or self._started_at is None:
             return False
-        return (time.time() - self._started_at) > max_seconds
+        elapsed = time.time() - self._started_at
+        if elapsed > max_seconds:
+            return True
+        if not client_running and elapsed > 10:
+            return True
+        return False
 
     def request_cancel(self) -> None:
         self._cancel.set()
@@ -72,7 +77,8 @@ class SessionGate:
             self._active_task = None
             self._holder = None
             self._started_at = None
-            self._lock.release()
+            if self._lock.locked():
+                self._lock.release()
 
     async def force_release(self) -> None:
         """Cancel the active task and release the gate (session heal only)."""
