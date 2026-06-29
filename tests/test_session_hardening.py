@@ -82,17 +82,18 @@ def test_handle_chat_completions_fails_fast_when_unauthenticated():
     asyncio.run(run())
 
 
-def test_health_stuck():
+def test_health_stuck_when_client_dead():
     async def run():
         runtime = _runtime()
 
         async def holder():
             async with runtime.gate.acquire("stuck", wait=False):
-                await asyncio.sleep(10)
+                runtime.client._running = False
+                await asyncio.sleep(30)
 
         task = asyncio.create_task(holder())
         await asyncio.sleep(0.01)
-        runtime.gate._started_at = time.time() - runtime.settings.session_max_seconds - 1
+        runtime.gate._started_at = time.time() - 11
         payload, code = health_payload(runtime)
         assert payload["status"] == "stuck"
         assert code == 503
