@@ -1801,6 +1801,14 @@ class GeminiClient(ChatMixin, GemMixin, ResearchMixin):
                                                     citations=citations,
                                                     deep_research_plan=deep_research_plan,
                                                     deep_research_document=deep_research_document,
+                                                    # None when upstream sends no
+                                                    # indicator at all, so the server can
+                                                    # tell "not finished" from "unknown"
+                                                    completed=(
+                                                        is_completed
+                                                        if indicator is not None
+                                                        else None
+                                                    ),
                                                 )
                                             )
 

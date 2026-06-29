@@ -33,17 +33,26 @@ class ServerSettings:
     upload_roots: tuple[Path, ...]
     max_upload_bytes: int
     openai_temporary: bool
+    session_max_seconds: float
+    busy_retry_after: int
 
     @classmethod
     def from_env(cls) -> ServerSettings:
         cookies_raw = os.getenv("GEMINI_COOKIES_JSON")
         openai_temp_raw = os.getenv("GEMINI_OPENAI_TEMPORARY", "1").lower()
+        request_timeout = float(os.getenv("GEMINI_REQUEST_TIMEOUT", "300"))
+        session_max_raw = os.getenv("GEMINI_SESSION_MAX_SECONDS")
+        session_max = (
+            float(session_max_raw)
+            if session_max_raw
+            else max(request_timeout * 2, 900.0)
+        )
         return cls(
             cookies_json=Path(cookies_raw).expanduser() if cookies_raw else None,
             secure_1psid=os.getenv("GEMINI_SECURE_1PSID"),
             secure_1psidts=os.getenv("GEMINI_SECURE_1PSIDTS"),
             proxy=os.getenv("GEMINI_PROXY") or os.getenv("HTTPS_PROXY"),
-            request_timeout=float(os.getenv("GEMINI_REQUEST_TIMEOUT", "300")),
+            request_timeout=request_timeout,
             persist_cookies=os.getenv("GEMINI_PERSIST_COOKIES", "1").lower()
             not in {"0", "false", "no"},
             verbose=os.getenv("GEMINI_VERBOSE", "").lower() in {"1", "true", "yes"},
@@ -55,4 +64,6 @@ class ServerSettings:
                 os.getenv("GEMINI_MAX_UPLOAD_BYTES", str(_DEFAULT_MAX_UPLOAD_BYTES))
             ),
             openai_temporary=openai_temp_raw not in {"0", "false", "no"},
+            session_max_seconds=session_max,
+            busy_retry_after=int(os.getenv("GEMINI_BUSY_RETRY_AFTER", "5")),
         )

@@ -3,11 +3,12 @@ from __future__ import annotations
 import json
 import time
 import uuid
-from typing import Any
+from typing import Any, AsyncIterator
 
 from starlette.requests import Request
 from starlette.responses import JSONResponse, StreamingResponse
 
+from ..exceptions import TimeoutError as GeminiTimeoutError
 from ..constants import Model
 from .openai_helpers import (
     chat_completion_payload,
@@ -16,9 +17,11 @@ from .openai_helpers import (
     openai_error_payload,
     parse_messages,
     resolve_max_completion_tokens,
+    resolve_request_timeout,
     resolve_temporary,
 )
 from .runtime import GeminiRuntime
+from .session_gate import ServiceBusyError
 
 
 def _runtime_from_mcp(mcp) -> GeminiRuntime:
@@ -27,6 +30,17 @@ def _runtime_from_mcp(mcp) -> GeminiRuntime:
     if runtime is None:
         raise RuntimeError("Gemini runtime is not initialized yet")
     return runtime
+
+
+def _busy_response(retry_after: int) -> JSONResponse:
+    return JSONResponse(
+        openai_error_payload(
+            "Server busy serving another Gemini request",
+            "server_busy",
+        ),
+        status_code=503,
+        headers={"Retry-After": str(retry_after)},
+    )
 
 
 def openai_models_payload(runtime: GeminiRuntime) -> dict[str, Any]:
@@ -46,9 +60,84 @@ def openai_models_payload(runtime: GeminiRuntime) -> dict[str, Any]:
     }
 
 
+def health_payload(runtime: GeminiRuntime) -> tuple[dict[str, Any], int]:
+    status = runtime.health_status()
+    state = status.get("state", "ready")
+    code = 503 if state == "stuck" else 200
+    return {"status": state, **status}, code
+
+
+async def _stream_chat_events(
+    runtime: GeminiRuntime,
+    request: Request | None,
+    *,
+    prompt: str,
+    file_args,
+    model,
+    temporary: bool,
+    max_completion_tokens: int | None,
+    request_timeout: float | None,
+) -> AsyncIterator[str]:
+    completion_id = f"chatcmpl-{uuid.uuid4().hex[:24]}"
+    last_output = None
+    effective_timeout = request_timeout or runtime.settings.request_timeout
+    started = time.time()
+
+    async with runtime.gate.acquire("openai-chat-stream", wait=False):
+        async with runtime.temporary_timeout(request_timeout):
+            async for output in runtime.gemini.generate_content_stream(
+                prompt,
+                files=file_args,
+                model=model,
+                temporary=temporary,
+            ):
+                if request is not None and await request.is_disconnected():
+                    runtime.gate.request_cancel()
+                    await runtime.abort_upstream()
+                    await runtime.reinit_session()
+                    return
+                if time.time() - started > effective_timeout:
+                    await runtime.abort_upstream()
+                    await runtime.reinit_session()
+                    raise GeminiTimeoutError(
+                        f"Request exceeded timeout ({effective_timeout}s)"
+                    )
+                last_output = output
+                if output.text_delta:
+                    payload = {
+                        "id": completion_id,
+                        "object": "chat.completion.chunk",
+                        "created": int(time.time()),
+                        "model": str(model),
+                        "choices": [
+                            {
+                                "index": 0,
+                                "delta": {"content": output.text_delta},
+                                "finish_reason": None,
+                            }
+                        ],
+                    }
+                    yield f"data: {json.dumps(payload)}\n\n"
+
+    reason = finish_reason(
+        last_output,
+        max_completion_tokens=max_completion_tokens,
+    )
+    finish = {
+        "id": completion_id,
+        "object": "chat.completion.chunk",
+        "created": int(time.time()),
+        "model": str(model),
+        "choices": [{"index": 0, "delta": {}, "finish_reason": reason}],
+    }
+    yield f"data: {json.dumps(finish)}\n\n"
+    yield "data: [DONE]\n\n"
+
+
 async def handle_chat_completions(
     runtime: GeminiRuntime,
     body: dict[str, Any],
+    request: Request | None = None,
 ) -> JSONResponse | StreamingResponse:
     messages = body.get("messages") or []
     if not messages:
@@ -61,6 +150,7 @@ async def handle_chat_completions(
         prompt, files = parse_messages(messages, runtime.settings)
         max_completion_tokens = resolve_max_completion_tokens(body)
         temporary = resolve_temporary(body, runtime.settings)
+        request_timeout = resolve_request_timeout(body)
     except ValueError as exc:
         return JSONResponse(
             openai_error_payload(str(exc), "invalid_request_error"),
@@ -70,68 +160,54 @@ async def handle_chat_completions(
     model = body.get("model") or Model.UNSPECIFIED
     stream = bool(body.get("stream"))
     file_args = files or None
+    disconnect = request.is_disconnected if request is not None else None
 
     if stream:
-
-        async def event_stream():
-            completion_id = f"chatcmpl-{uuid.uuid4().hex[:24]}"
-            accumulated = ""
-            last_output = None
-            try:
-                async with runtime.request_lock:
-                    async for output in runtime.gemini.generate_content_stream(
-                        prompt,
-                        files=file_args,
-                        model=model,
-                        temporary=temporary,
-                    ):
-                        last_output = output
-                        if output.text_delta:
-                            accumulated += output.text_delta
-                            payload = {
-                                "id": completion_id,
-                                "object": "chat.completion.chunk",
-                                "created": int(time.time()),
-                                "model": str(model),
-                                "choices": [
-                                    {
-                                        "index": 0,
-                                        "delta": {"content": output.text_delta},
-                                        "finish_reason": None,
-                                    }
-                                ],
-                            }
-                            yield f"data: {json.dumps(payload)}\n\n"
-            except Exception as exc:
-                status, payload = exception_to_http(exc)
-                yield f"data: {json.dumps({'error': payload['error'], 'status': status})}\n\n"
-                yield "data: [DONE]\n\n"
-                return
-
-            reason = finish_reason(
-                last_output,
+        try:
+            stream_gen = _stream_chat_events(
+                runtime,
+                request,
+                prompt=prompt,
+                file_args=file_args,
+                model=model,
+                temporary=temporary,
                 max_completion_tokens=max_completion_tokens,
+                request_timeout=request_timeout,
             )
-            finish = {
-                "id": completion_id,
-                "object": "chat.completion.chunk",
-                "created": int(time.time()),
-                "model": str(model),
-                "choices": [{"index": 0, "delta": {}, "finish_reason": reason}],
-            }
-            yield f"data: {json.dumps(finish)}\n\n"
-            yield "data: [DONE]\n\n"
+            first_chunk = await stream_gen.__anext__()
+        except ServiceBusyError as exc:
+            return _busy_response(exc.retry_after)
+        except StopAsyncIteration:
+            return JSONResponse(
+                openai_error_payload("Empty streaming response", "upstream_error"),
+                status_code=502,
+            )
+        except Exception as exc:
+            status, payload = exception_to_http(exc)
+            return JSONResponse(payload, status_code=status)
 
-        return StreamingResponse(event_stream(), media_type="text/event-stream")
+        async def replay_stream():
+            yield first_chunk
+            async for chunk in stream_gen:
+                yield chunk
+
+        return StreamingResponse(replay_stream(), media_type="text/event-stream")
 
     try:
-        async with runtime.request_lock:
-            output = await runtime.gemini.generate_content(
+        output = await runtime.run_session_work(
+            "openai-chat",
+            lambda: runtime.gemini.generate_content(
                 prompt,
                 files=file_args,
                 model=model,
                 temporary=temporary,
-            )
+            ),
+            wait=False,
+            timeout=request_timeout,
+            on_disconnect=disconnect,
+        )
+    except ServiceBusyError as exc:
+        return _busy_response(exc.retry_after)
     except Exception as exc:
         status, payload = exception_to_http(exc)
         return JSONResponse(payload, status_code=status)
@@ -148,6 +224,12 @@ async def handle_chat_completions(
 
 def register_openai_routes(mcp) -> None:
     """Attach OpenAI-compatible routes (HTTP transport only)."""
+
+    @mcp.custom_route("/healthz", methods=["GET"])
+    async def healthz(request: Request) -> JSONResponse:
+        runtime = _runtime_from_mcp(mcp)
+        payload, code = health_payload(runtime)
+        return JSONResponse(payload, status_code=code)
 
     @mcp.custom_route("/v1/models", methods=["GET"])
     async def list_models(request: Request) -> JSONResponse:
@@ -169,4 +251,4 @@ def register_openai_routes(mcp) -> None:
                 openai_error_payload("Request body must be a JSON object", "invalid_request_error"),
                 status_code=400,
             )
-        return await handle_chat_completions(runtime, body)
+        return await handle_chat_completions(runtime, body, request=request)

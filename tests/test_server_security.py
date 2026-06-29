@@ -25,6 +25,8 @@ def _settings(tmp_path: Path, **kwargs) -> ServerSettings:
         upload_roots=(tmp_path.resolve(),),
         max_upload_bytes=kwargs.get("max_upload_bytes", base.max_upload_bytes),
         openai_temporary=base.openai_temporary,
+        session_max_seconds=900.0,
+        busy_retry_after=5,
     )
 
 
@@ -44,6 +46,8 @@ def test_http_startup_requires_api_key():
         upload_roots=settings.upload_roots,
         max_upload_bytes=settings.max_upload_bytes,
         openai_temporary=settings.openai_temporary,
+        session_max_seconds=settings.session_max_seconds,
+        busy_retry_after=settings.busy_retry_after,
     )
     with pytest.raises(SystemExit):
         validate_http_startup(settings)

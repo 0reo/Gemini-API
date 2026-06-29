@@ -13,10 +13,11 @@ from ..exceptions import (
     GeminiError,
     ModelInvalid,
     TemporarilyBlocked,
-    TimeoutError,
+    TimeoutError as GeminiTimeoutError,
     UsageLimitExceeded,
 )
 from ..types import ModelOutput
+from .session_gate import ServiceBusyError
 from .settings import ServerSettings
 from .upload_guard import validate_image_bytes
 
@@ -31,13 +32,15 @@ def openai_error_payload(message: str, error_type: str) -> dict[str, Any]:
 
 
 def exception_to_http(exc: BaseException) -> tuple[int, dict[str, Any]]:
+    if isinstance(exc, ServiceBusyError):
+        return 503, openai_error_payload(str(exc), "server_busy")
     if isinstance(exc, AuthError):
         return 401, openai_error_payload(str(exc) or "Authentication failed", "auth_error")
     if isinstance(exc, UsageLimitExceeded):
         return 429, openai_error_payload(str(exc), "rate_limit_error")
     if isinstance(exc, TemporarilyBlocked):
         return 429, openai_error_payload(str(exc), "rate_limit_error")
-    if isinstance(exc, TimeoutError):
+    if isinstance(exc, GeminiTimeoutError):
         return 504, openai_error_payload(str(exc), "timeout")
     if isinstance(exc, ModelInvalid):
         return 400, openai_error_payload(str(exc), "invalid_request_error")
@@ -98,12 +101,25 @@ def _decode_image_url(url: str, settings: ServerSettings) -> bytes:
     )
 
 
+def _parse_bool(value: Any) -> bool:
+    if isinstance(value, bool):
+        return value
+    if isinstance(value, str):
+        lowered = value.strip().lower()
+        if lowered in {"1", "true", "yes", "on"}:
+            return True
+        if lowered in {"0", "false", "no", "off"}:
+            return False
+        raise ValueError(f"Invalid boolean value: {value!r}")
+    return bool(value)
+
+
 def resolve_temporary(body: dict[str, Any], settings: ServerSettings) -> bool:
     if "temporary" in body:
-        return bool(body["temporary"])
+        return _parse_bool(body["temporary"])
     extra = body.get("extra_body")
     if isinstance(extra, dict) and "temporary" in extra:
-        return bool(extra["temporary"])
+        return _parse_bool(extra["temporary"])
     return settings.openai_temporary
 
 
@@ -115,6 +131,24 @@ def resolve_max_completion_tokens(body: dict[str, Any]) -> int | None:
                 return int(value)
             except (TypeError, ValueError) as exc:
                 raise ValueError(f"{key} must be an integer") from exc
+    return None
+
+
+def resolve_request_timeout(body: dict[str, Any]) -> float | None:
+    """Per-request timeout override (seconds). Falls back to client init timeout."""
+    for source in (body, body.get("extra_body")):
+        if not isinstance(source, dict):
+            continue
+        if "gemini_request_timeout" not in source:
+            continue
+        value = source["gemini_request_timeout"]
+        try:
+            timeout = float(value)
+        except (TypeError, ValueError) as exc:
+            raise ValueError("gemini_request_timeout must be a number") from exc
+        if timeout <= 0:
+            raise ValueError("gemini_request_timeout must be positive")
+        return timeout
     return None
 
 
@@ -134,6 +168,9 @@ def finish_reason(
         return "length"
     if output is None:
         return "stop"
+    candidate = output.candidates[output.chosen]
+    if candidate.completed is False:
+        return "length"
     text = output.text or ""
     if max_completion_tokens is not None and estimate_token_count(text) >= max_completion_tokens:
         return "length"

@@ -80,6 +80,7 @@ Default bind: `127.0.0.1:8765` (overridable via `GEMINI_SERVER_HOST` / `GEMINI_S
 | MCP (streamable HTTP) | POST | `/mcp` |
 | OpenAI models | GET | `/v1/models` |
 | OpenAI chat | POST | `/v1/chat/completions` |
+| Health / readiness | GET | `/healthz` |
 
 ## Environment variables
 
@@ -92,10 +93,12 @@ Default bind: `127.0.0.1:8765` (overridable via `GEMINI_SERVER_HOST` / `GEMINI_S
 | `GEMINI_SERVER_API_KEY` | HTTP only | — | Bearer token for all HTTP routes; startup fails if unset in HTTP mode |
 | `GEMINI_SERVER_HOST` | No | `127.0.0.1` | HTTP bind address |
 | `GEMINI_SERVER_PORT` | No | `8765` | HTTP bind port |
-| `GEMINI_UPLOAD_ROOTS` | No | current working directory | Comma- or `PATH`-separated directories allowed for `image_path` uploads |
+| `GEMINI_UPLOAD_ROOTS` | No | current working directory | Comma- or `PATH`-separated directories allowed for `image_path` / `image_paths` uploads |
 | `GEMINI_MAX_UPLOAD_BYTES` | No | `20971520` (20 MiB) | Max size for local image uploads via `gemini_generate` |
 | `GEMINI_PROXY` / `HTTPS_PROXY` | No | — | Outbound HTTP proxy |
 | `GEMINI_REQUEST_TIMEOUT` | No | `300` | Gemini client request timeout (seconds) |
+| `GEMINI_SESSION_MAX_SECONDS` | No | `max(GEMINI_REQUEST_TIMEOUT × 2, 900)` | Hard ceiling for one in-flight generation; exceeded sessions are aborted and re-initialized |
+| `GEMINI_BUSY_RETRY_AFTER` | No | `5` | `Retry-After` header (seconds) on `503` when the session is busy |
 | `GEMINI_PERSIST_COOKIES` | No | `1` | Write refreshed cookies back to `GEMINI_COOKIES_JSON` after first successful init and on shutdown (`0`/`false`/`no` to disable) |
 | `GEMINI_OPENAI_TEMPORARY` | No | `1` | Default `temporary=True` for `/v1/chat/completions` (`0`/`false`/`no` to keep chats in Gemini history) |
 | `GEMINI_VERBOSE` | No | off | Enable debug logging (`1`/`true`/`yes`) |
@@ -110,7 +113,7 @@ All tools return JSON strings (serialized with `orjson`).
 
 | Tool | Access | Description |
 |------|--------|-------------|
-| `gemini_generate` | write | Single-turn generation; optional `image_path`, `model`, `temporary` |
+| `gemini_generate` | write | Single-turn generation; optional `image_path` or `image_paths`, `model`, `temporary` |
 | `gemini_chat_send` | write | Send a follow-up in an existing `chat_id` |
 | `gemini_chat_list` | read | List recent conversations |
 | `gemini_chat_read` | read | Read history for a `chat_id` (`max_turns` default 20) |
@@ -139,19 +142,39 @@ HTTP mode exposes a minimal [OpenAI Chat Completions API](https://platform.opena
 
 ### Recommended environment for long jobs
 
-Large prompts (structured JSON extraction, long documents) can exceed the default client timeout:
+`GEMINI_REQUEST_TIMEOUT` sets the **server startup default** (300s). It is read once when the MCP server initializes the `GeminiClient` — changing the env var requires restarting the server.
+
+For **per-request** overrides without restart, send `gemini_request_timeout` (seconds) on `/v1/chat/completions`:
+
+```json
+{
+  "model": "gemini-3-flash",
+  "messages": [{"role": "user", "content": "..."}],
+  "extra_body": {"gemini_request_timeout": 600}
+}
+```
+
+Large prompts (structured JSON extraction, long documents) often need 600s or more:
 
 ```bash
-export GEMINI_REQUEST_TIMEOUT=600   # or higher
+export GEMINI_REQUEST_TIMEOUT=600   # startup default
 export GEMINI_SERVER_API_KEY="change-me-to-a-long-random-secret"
 gemini-webapi-server --transport http --host 127.0.0.1 --port 8765
 ```
 
-Match your OpenAI client timeout to `GEMINI_REQUEST_TIMEOUT` (e.g. `timeout=600` in the Python SDK).
+Match your OpenAI client HTTP timeout to whichever value applies (startup default or per-request override).
 
-### Concurrency
+### Concurrency and session hardening
 
-The HTTP shim serializes `generate_content` calls with an asyncio lock — **one in-flight generation per server process**. Parallel OpenAI clients should expect queueing, not parallel Gemini requests on a single account.
+The server uses **one cookie-backed Gemini web session** per process. All MCP tools and `/v1/chat/completions` calls share a single session gate:
+
+- **One in-flight generation at a time.** A second concurrent request receives **`503 Service Unavailable`** with `Retry-After` (default 5s) and `error.type: server_busy` — not silent queueing.
+- **Per-request timeout.** Each call is bounded by `gemini_request_timeout` (or `GEMINI_REQUEST_TIMEOUT`). On timeout the upstream session is torn down and re-initialized.
+- **Client disconnect cancel.** If the HTTP client drops the connection mid-generation, the in-flight work is cancelled and the session is reset so it cannot wedge the server.
+- **Stuck-session self-heal.** A background watchdog aborts and re-inits the session when a generation exceeds `GEMINI_SESSION_MAX_SECONDS`.
+- **`GET /healthz`** reports session state: `ready`, `generating` (with holder label and elapsed seconds), or `stuck` (HTTP 503). Use this for fail-fast probes instead of timing out on wedged servers.
+
+Large prompts (tens of thousands of tokens) can take **many minutes** per call. This backend is single-session and not parallel — size workloads accordingly. For bulk extraction at scale, prefer the paid Gemini API. See [Known issue: bulk extraction wedge](./KNOWN-ISSUE-bulk-extraction-wedge-2026-06-29.md) for background and mitigation history.
 
 ### Supported `/v1/chat/completions` fields
 
@@ -160,7 +183,8 @@ The HTTP shim serializes `generate_content` calls with an asyncio lock — **one
 | `messages` | Yes | Text roles; multimodal `image_url` data-URIs (`data:image/...;base64,...`) |
 | `model` | Yes | Must match `GET /v1/models` |
 | `stream` | Yes | SSE chunks + `[DONE]` |
-| `max_completion_tokens` / `max_tokens` | Partial | Used for `finish_reason: "length"` estimate; Gemini web may not hard-cap output |
+| `max_completion_tokens` / `max_tokens` | Partial | Heuristic only — see finish_reason below |
+| `gemini_request_timeout` | Yes | Per-request timeout in seconds (also via `extra_body.gemini_request_timeout`); overrides startup default for that call |
 | `temporary` | Yes | Default **true** (via `GEMINI_OPENAI_TEMPORARY=1`); set `"temporary": false` to keep chats in Gemini history |
 | `extra_body.temporary` | Yes | Same as top-level `temporary` |
 | `tools`, `response_format`, `seed` | No | Ignored |
@@ -177,9 +201,20 @@ Upstream Gemini errors map to OpenAI-style bodies:
 | `401` | `auth_error` | Cookie/auth failure |
 | `429` | `rate_limit_error` | Usage limit / IP block |
 | `502` | `upstream_error` | Gemini web API failure |
-| `504` | `timeout` | Request timeout |
+| `503` | `server_busy` | Session already serving another request (`Retry-After` header set) |
+| `504` | `timeout` | Request timeout or client disconnect cancel |
 
 Non-streaming responses include `usage` token estimates and `finish_reason` (`stop` or `length`).
+
+### `finish_reason` semantics
+
+The OpenAI shim maps Gemini web signals as follows:
+
+1. **Native (preferred)** — Gemini stream frames include a completion indicator (`candidate_data[8][0] == 2`). When the final candidate has `completed=False`, the shim returns `finish_reason: "length"` (response ended before Gemini marked the turn complete).
+2. **Heuristic (fallback)** — If the client sends `max_completion_tokens` / `max_tokens`, a rough token estimate (`len(text) // 4`) may also yield `"length"`. Gemini web does not enforce OpenAI-style output caps.
+3. **Default** — `"stop"` when the candidate is marked complete and no limit heuristic applies.
+
+Token counts in `usage` are estimates, not billing-grade metrics.
 
 ### Python SDK example
 
@@ -236,13 +271,13 @@ Then point graphify's custom provider at the same base URL and API key. This is 
 ### HTTP bearer auth (fail closed)
 
 - `GEMINI_SERVER_API_KEY` must be set before HTTP transport starts; otherwise the process exits with an error.
-- `BearerAuthMiddleware` applies to **all** HTTP routes, including MCP (`/mcp`) and OpenAI (`/v1/*`).
+- `BearerAuthMiddleware` applies to **all** HTTP routes, including MCP (`/mcp`), OpenAI (`/v1/*`), and `/healthz`.
 - Requests without a matching `Authorization: Bearer <key>` header receive `401` with `{"error": "Unauthorized"}`.
 - stdio transport does not use this key — it is intended for trusted local use (e.g. Cursor).
 
 ### Local image uploads (`gemini_generate`)
 
-When `image_path` is provided, `upload_guard.resolve_allowed_image` validates the file before upload:
+When `image_path` or `image_paths` is provided, `upload_guard.resolve_allowed_image` validates each file before upload:
 
 - Path must resolve to a regular file under an allowed root (`GEMINI_UPLOAD_ROOTS`, default: cwd).
 - Extension must be an image: `.png`, `.jpg`, `.jpeg`, `.gif`, `.webp`, `.bmp`, `.svg`.

@@ -17,9 +17,11 @@ from gemini_webapi.server.openai_helpers import (
     exception_to_http,
     finish_reason,
     parse_messages,
+    resolve_request_timeout,
     resolve_temporary,
 )
 from gemini_webapi.server.runtime import GeminiRuntime
+from gemini_webapi.server.session_gate import SessionGate
 from gemini_webapi.server.settings import ServerSettings
 from gemini_webapi.types import Candidate, ModelOutput
 
@@ -40,15 +42,27 @@ def _settings(tmp_path: Path | None = None) -> ServerSettings:
         upload_roots=(tmp_path.resolve(),) if tmp_path else base.upload_roots,
         max_upload_bytes=base.max_upload_bytes,
         openai_temporary=True,
+        session_max_seconds=900.0,
+        busy_retry_after=5,
     )
 
 
 def _runtime(client: MagicMock | None = None) -> GeminiRuntime:
     settings = _settings()
+    if client is None:
+        client = MagicMock()
+    client.close = AsyncMock()
+    client.init = AsyncMock()
+    if not getattr(client, "client", None):
+        client.client = MagicMock()
+        client.client.timeout = settings.request_timeout
+    if not hasattr(client, "timeout"):
+        client.timeout = settings.request_timeout
     return GeminiRuntime(
         settings=settings,
-        client=client or MagicMock(),
+        client=client,
         json_cookies={},
+        gate=SessionGate(retry_after=settings.busy_retry_after),
     )
 
 
@@ -124,14 +138,40 @@ def test_resolve_temporary_honors_body_flag():
     assert resolve_temporary({"extra_body": {"temporary": False}}, settings) is False
 
 
+def test_resolve_temporary_parses_string_false():
+    settings = _settings()
+    assert resolve_temporary({"temporary": "false"}, settings) is False
+    assert resolve_temporary({"extra_body": {"temporary": "false"}}, settings) is False
+    assert resolve_temporary({"temporary": "true"}, settings) is True
+
+
 def test_finish_reason_length_when_max_tokens_exceeded():
     output = _output("word " * 100)
+    output.candidates[0].completed = True
     assert finish_reason(output, max_completion_tokens=10) == "length"
 
 
-def test_finish_reason_stop_when_under_limit():
+def test_finish_reason_length_when_gemini_incomplete():
     output = _output("short reply")
+    output.candidates[0].completed = False
+    assert finish_reason(output, max_completion_tokens=100) == "length"
+
+
+def test_finish_reason_stop_when_complete():
+    output = _output("short reply")
+    output.candidates[0].completed = True
     assert finish_reason(output, max_completion_tokens=100) == "stop"
+
+
+def test_resolve_request_timeout_from_extra_body():
+    assert resolve_request_timeout({"extra_body": {"gemini_request_timeout": 600}}) == 600.0
+    assert resolve_request_timeout({"gemini_request_timeout": 900}) == 900.0
+    assert resolve_request_timeout({}) is None
+
+
+def test_resolve_request_timeout_rejects_invalid():
+    with pytest.raises(ValueError, match="positive"):
+        resolve_request_timeout({"gemini_request_timeout": 0})
 
 
 def test_chat_completion_payload_shape():
@@ -158,6 +198,9 @@ def test_exception_to_http_maps_usage_limit():
 def test_handle_chat_completions_non_streaming():
     async def run():
         client = MagicMock()
+        client.timeout = 300
+        client.client = MagicMock()
+        client.client.timeout = 300
         client.generate_content = AsyncMock(return_value=_output("Done"))
         runtime = _runtime(client)
 
@@ -166,6 +209,7 @@ def test_handle_chat_completions_non_streaming():
             {
                 "model": "gemini-3-flash",
                 "messages": [{"role": "user", "content": "Hi"}],
+                "gemini_request_timeout": 600,
             },
         )
         body = json.loads(response.body)
@@ -174,6 +218,8 @@ def test_handle_chat_completions_non_streaming():
         kwargs = client.generate_content.await_args.kwargs
         assert kwargs["temporary"] is True
         assert kwargs["model"] == "gemini-3-flash"
+        assert client.timeout == 300
+        assert client.client.timeout == 300
 
     asyncio.run(run())
 
@@ -229,6 +275,30 @@ def test_handle_chat_completions_maps_upstream_errors():
             {"messages": [{"role": "user", "content": "Hi"}]},
         )
         assert response.status_code == 429
+
+    asyncio.run(run())
+
+
+def test_handle_chat_completions_streaming_upstream_error_before_first_chunk():
+    async def run():
+        async def failing_stream(*args, **kwargs):
+            raise UsageLimitExceeded("limit")
+            yield  # pragma: no cover
+
+        client = MagicMock()
+        client.generate_content_stream = failing_stream
+        runtime = _runtime(client)
+
+        response = await handle_chat_completions(
+            runtime,
+            {
+                "messages": [{"role": "user", "content": "Hi"}],
+                "stream": True,
+            },
+        )
+        assert response.status_code == 429
+        body = json.loads(response.body)
+        assert body["error"]["type"] == "rate_limit_error"
 
     asyncio.run(run())
 
