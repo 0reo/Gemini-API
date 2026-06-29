@@ -93,6 +93,7 @@ Server-side mitigations landed on `feature/mcp-server`:
 2. **`run_session_work`** — per-request timeout, client-disconnect cancel, upstream abort + re-init.
 3. **`GET /healthz`** — reports `ready` / `generating` / `stuck`.
 4. **Watchdog** — auto-heals sessions exceeding `GEMINI_SESSION_MAX_SECONDS`.
+5. **Auth-aware health** — `/healthz` returns `unauthenticated` (503) when cookies are expired; `/readyz` live-probes upstream; generation fails fast with 401 instead of HTTP 000 hangs.
 
 See `docs/MCP_SERVER.md` (Concurrency and session hardening) for env vars and client guidance.
 

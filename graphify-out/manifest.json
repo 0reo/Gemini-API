@@ -255,18 +255,18 @@
     "semantic_hash": ""
   },
   "src/gemini_webapi/server/mcp_app.py": {
-    "mtime": 1782752541.2920573,
-    "ast_hash": "7a6e256150b87521dec0fa18bf0b8da4",
+    "mtime": 1782754364.7076728,
+    "ast_hash": "5e89f2fead2c64b4eb5bd226898c44d2",
     "semantic_hash": ""
   },
   "src/gemini_webapi/server/openai_api.py": {
-    "mtime": 1782752551.214724,
-    "ast_hash": "23429c90595a663d5fe78d9329fdf27f",
+    "mtime": 1782754373.890508,
+    "ast_hash": "6846571ec59b04db21f0eae550d23584",
     "semantic_hash": ""
   },
   "src/gemini_webapi/server/runtime.py": {
-    "mtime": 1782752522.7937143,
-    "ast_hash": "2aa04d023f2fe846178e23416fb43a67",
+    "mtime": 1782754371.7057736,
+    "ast_hash": "8cc3083c01bc33cae2d6c03fdd5f473c",
     "semantic_hash": ""
   },
   "src/gemini_webapi/server/serialize.py": {
@@ -275,8 +275,8 @@
     "semantic_hash": ""
   },
   "src/gemini_webapi/server/settings.py": {
-    "mtime": 1782752500.5008154,
-    "ast_hash": "a81c40d4b5b11806c8866be7c5bdec10",
+    "mtime": 1782754363.6936584,
+    "ast_hash": "baa8590e8ed0c429833d1a37cbd46aba",
     "semantic_hash": ""
   },
   "src/gemini_webapi/server/upload_guard.py": {
@@ -285,8 +285,8 @@
     "semantic_hash": ""
   },
   "tests/test_server_security.py": {
-    "mtime": 1782752629.4343336,
-    "ast_hash": "70442ceb47ba979cac2cbea8692edf88",
+    "mtime": 1782754393.5438502,
+    "ast_hash": "db173335ab90acdfff1e5923aa6cdd10",
     "semantic_hash": ""
   },
   ".cursor/skills/build-mcp-app/SKILL.md": {
@@ -390,8 +390,8 @@
     "semantic_hash": ""
   },
   "docs/MCP_SERVER.md": {
-    "mtime": 1782752665.4989574,
-    "ast_hash": "acda430b8d0c81727b241cfc923c796b",
+    "mtime": 1782754408.5983043,
+    "ast_hash": "66f52ebb64c1f107791084c48ee62ebc",
     "semantic_hash": ""
   },
   "src/gemini_webapi/server/openai_helpers.py": {
@@ -400,8 +400,8 @@
     "semantic_hash": ""
   },
   "tests/test_openai_api.py": {
-    "mtime": 1782752631.4985147,
-    "ast_hash": "297053f2c2c9e0ff9bb423d386fc9365",
+    "mtime": 1782754378.546954,
+    "ast_hash": "bb9ab42c71f11b6aaedd6a649daa9304",
     "semantic_hash": ""
   },
   ".cursor/plans/gemini-api_graphify_gaps_3cfe6a70.plan.md": {
@@ -420,13 +420,18 @@
     "semantic_hash": ""
   },
   "tests/test_session_hardening.py": {
-    "mtime": 1782752642.906911,
-    "ast_hash": "62be4ea4da697d8efa1c466ed6dac7fc",
+    "mtime": 1782754424.8473032,
+    "ast_hash": "5997ab14de933376b8d9a47b116bdd19",
     "semantic_hash": ""
   },
   "docs/KNOWN-ISSUE-bulk-extraction-wedge-2026-06-29.md": {
-    "mtime": 1782752243.3120542,
-    "ast_hash": "5c9c897e8d22bd64665dcd152b8d6a5b",
+    "mtime": 1782754410.4313307,
+    "ast_hash": "f8705af1162a96c35f0db5888f7b55bd",
+    "semantic_hash": ""
+  },
+  "src/gemini_webapi/server/session_health.py": {
+    "mtime": 1782754336.3863049,
+    "ast_hash": "fcb66ad20488237e58c19829144f2926",
     "semantic_hash": ""
   }
 }

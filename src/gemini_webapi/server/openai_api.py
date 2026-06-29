@@ -22,6 +22,7 @@ from .openai_helpers import (
 )
 from .runtime import GeminiRuntime
 from .session_gate import ServiceBusyError
+from .session_health import readiness_http_code
 
 
 def _runtime_from_mcp(mcp) -> GeminiRuntime:
@@ -63,8 +64,30 @@ def openai_models_payload(runtime: GeminiRuntime) -> dict[str, Any]:
 def health_payload(runtime: GeminiRuntime) -> tuple[dict[str, Any], int]:
     status = runtime.health_status()
     state = status.get("state", "ready")
-    code = 503 if state == "stuck" else 200
-    return {"status": state, **status}, code
+    return {"status": state, **status}, readiness_http_code(state)
+
+
+async def ready_payload(
+    runtime: GeminiRuntime,
+    *,
+    probe_timeout: float,
+) -> tuple[dict[str, Any], int]:
+    try:
+        status = await runtime.probe_upstream(probe_timeout)
+    except Exception as exc:
+        http_status, payload = exception_to_http(exc)
+        return (
+            {
+                "status": "probe_failed",
+                **runtime.health_status(),
+                "probe_error": payload["error"],
+            },
+            http_status,
+        )
+    state = status.get("state", "ready")
+    if status.get("probe") == "skipped_busy":
+        return status, 503
+    return status, readiness_http_code(state)
 
 
 async def _stream_chat_events(
@@ -164,6 +187,7 @@ async def handle_chat_completions(
 
     if stream:
         try:
+            await runtime.ensure_can_generate()
             stream_gen = _stream_chat_events(
                 runtime,
                 request,
@@ -229,6 +253,13 @@ def register_openai_routes(mcp) -> None:
     async def healthz(request: Request) -> JSONResponse:
         runtime = _runtime_from_mcp(mcp)
         payload, code = health_payload(runtime)
+        return JSONResponse(payload, status_code=code)
+
+    @mcp.custom_route("/readyz", methods=["GET"])
+    async def readyz(request: Request) -> JSONResponse:
+        runtime = _runtime_from_mcp(mcp)
+        timeout = runtime.settings.health_probe_timeout
+        payload, code = await ready_payload(runtime, probe_timeout=timeout)
         return JSONResponse(payload, status_code=code)
 
     @mcp.custom_route("/v1/models", methods=["GET"])

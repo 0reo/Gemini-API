@@ -9,11 +9,13 @@ from pathlib import Path
 from typing import Any
 
 from ..client import GeminiClient
+from ..constants import AccountStatus
 from ..exceptions import AuthError, TimeoutError as GeminiTimeoutError
 from ..utils import set_log_level
-from ..utils.load_browser_cookies import HAS_BC3
+from ..utils.load_browser_cookies import HAS_BC3, load_browser_cookies
 from .cookies import load_cookies_with_meta, persist_cookies
 from .session_gate import ServiceBusyError, SessionGate
+from .session_health import is_account_ready, merge_session_health
 from .settings import ServerSettings
 
 
@@ -114,9 +116,73 @@ class GeminiRuntime:
         return self.client
 
     def health_status(self) -> dict[str, Any]:
-        status = self.gate.status()
-        if self.gate.is_stuck(self.settings.session_max_seconds):
-            status = {**status, "state": "stuck"}
+        return merge_session_health(
+            self.gate.status(),
+            client_running=self.client._running,
+            account_status=self.client.account_status,
+            stuck=self.gate.is_stuck(self.settings.session_max_seconds),
+        )
+
+    async def try_refresh_auth(self) -> bool:
+        """Reload cookies from disk/browser and re-init when the session is not authenticated."""
+        if is_account_ready(self.client.account_status):
+            return True
+
+        if self.settings.cookies_json and self.settings.cookies_json.is_file():
+            self.json_cookies, _ = load_cookies_with_meta(self.settings.cookies_json)
+            for name, value in self.json_cookies.items():
+                if value:
+                    self.client.cookies[name] = value
+
+        if HAS_BC3:
+            browser_cookies = load_browser_cookies(
+                domain_name="google.com",
+                verbose=self.settings.verbose,
+            )
+            for cookie_list in browser_cookies.values():
+                for cookie in cookie_list:
+                    name = cookie.get("name")
+                    value = cookie.get("value")
+                    if name and value:
+                        self.client.cookies[name] = value
+                        self.json_cookies[name] = value
+
+        await self.client.close()
+        await self._init_client()
+
+        if (
+            is_account_ready(self.client.account_status)
+            and self.settings.persist_cookies
+            and self.settings.cookies_json
+        ):
+            persist_cookies(
+                self.settings.cookies_json,
+                self.json_cookies,
+                dict(self.client.cookies),
+                verbose=self.settings.verbose,
+            )
+        return is_account_ready(self.client.account_status)
+
+    async def ensure_can_generate(self) -> None:
+        """Fail fast (or refresh cookies) before starting a long upstream generation."""
+        if is_account_ready(self.client.account_status):
+            return
+        if await self.try_refresh_auth():
+            return
+        raise AuthError(self.client.account_status.description)
+
+    async def probe_upstream(self, timeout: float) -> dict[str, Any]:
+        """Live upstream check: refresh account status from Gemini."""
+        if self.gate.is_busy():
+            status = self.health_status()
+            status["probe"] = "skipped_busy"
+            return status
+        await asyncio.wait_for(
+            self.client._fetch_user_status(),
+            timeout=timeout,
+        )
+        status = self.health_status()
+        status["probe"] = "ok"
         return status
 
     @asynccontextmanager
@@ -179,6 +245,7 @@ class GeminiRuntime:
         """Run one Gemini operation under the session gate with timeout and cancel."""
         effective_timeout = timeout if timeout is not None else self.settings.request_timeout
         async with self.gate.acquire(label, wait=wait):
+            await self.ensure_can_generate()
             async with self.temporary_timeout(timeout):
                 work = asyncio.create_task(factory())
                 watchers: list[asyncio.Task] = []
@@ -236,6 +303,9 @@ class GeminiRuntime:
         while True:
             await asyncio.sleep(interval)
             try:
+                if not self.gate.is_busy():
+                    if self.client.account_status == AccountStatus.UNAUTHENTICATED:
+                        await self.try_refresh_auth()
                 await self.heal_stuck_session()
             except Exception:
                 if self.settings.verbose:

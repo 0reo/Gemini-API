@@ -423,7 +423,7 @@
       "source_location": "L275",
       "_origin": "ast",
       "id": "src_gemini_webapi_client_geminiclient_close",
-      "community": 59,
+      "community": 10,
       "norm_label": ".close()"
     },
     {
@@ -433,7 +433,7 @@
       "source_location": "L308",
       "_origin": "ast",
       "id": "src_gemini_webapi_client_geminiclient_reset_close_task",
-      "community": 59,
+      "community": 10,
       "norm_label": ".reset_close_task()"
     },
     {
@@ -483,7 +483,7 @@
       "source_location": "L470",
       "_origin": "ast",
       "id": "src_gemini_webapi_client_geminiclient_send_bard_activity",
-      "community": 10,
+      "community": 59,
       "norm_label": "._send_bard_activity()"
     },
     {
@@ -593,7 +593,7 @@
       "source_location": "L1536",
       "_origin": "ast",
       "id": "src_gemini_webapi_client_geminiclient_get_full_size_image",
-      "community": 52,
+      "community": 10,
       "norm_label": "._get_full_size_image()"
     },
     {
@@ -693,7 +693,7 @@
       "source_location": "L1854",
       "_origin": "ast",
       "id": "src_gemini_webapi_client_chatsession_choose_candidate",
-      "community": 28,
+      "community": 9,
       "norm_label": ".choose_candidate()"
     },
     {
@@ -703,7 +703,7 @@
       "source_location": "L1886",
       "_origin": "ast",
       "id": "src_gemini_webapi_client_chatsession_read_history",
-      "community": 27,
+      "community": 9,
       "norm_label": ".read_history()"
     },
     {
@@ -793,7 +793,7 @@
       "source_location": "L276",
       "_origin": "ast",
       "id": "src_gemini_webapi_client_rationale_276",
-      "community": 59,
+      "community": 10,
       "norm_label": "close the client and save cookies.          parameters         ----------"
     },
     {
@@ -803,7 +803,7 @@
       "source_location": "L309",
       "_origin": "ast",
       "id": "src_gemini_webapi_client_rationale_309",
-      "community": 59,
+      "community": 10,
       "norm_label": "reset the timer for closing the client when a new request is made."
     },
     {
@@ -853,7 +853,7 @@
       "source_location": "L471",
       "_origin": "ast",
       "id": "src_gemini_webapi_client_rationale_471",
-      "community": 10,
+      "community": 59,
       "norm_label": "send warmup rpc calls before querying."
     },
     {
@@ -933,7 +933,7 @@
       "source_location": "L1539",
       "_origin": "ast",
       "id": "src_gemini_webapi_client_rationale_1539",
-      "community": 52,
+      "community": 10,
       "norm_label": "get the full size url of an image."
     },
     {
@@ -993,7 +993,7 @@
       "source_location": "L1855",
       "_origin": "ast",
       "id": "src_gemini_webapi_client_rationale_1855",
-      "community": 28,
+      "community": 9,
       "norm_label": "choose a candidate from the last `modeloutput` to control the ongoing conversati"
     },
     {
@@ -1003,7 +1003,7 @@
       "source_location": "L1887",
       "_origin": "ast",
       "id": "src_gemini_webapi_client_rationale_1887",
-      "community": 27,
+      "community": 9,
       "norm_label": "fetch the conversation history for this session.          parameters         ---"
     },
     {
@@ -1013,7 +1013,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "src_gemini_webapi_components_init",
-      "community": 52,
+      "community": 12,
       "norm_label": "__init__.py"
     },
     {
@@ -1023,7 +1023,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "src_gemini_webapi_components_chat_mixin",
-      "community": 52,
+      "community": 12,
       "norm_label": "chat_mixin.py"
     },
     {
@@ -1033,7 +1033,7 @@
       "source_location": "L15",
       "_origin": "ast",
       "id": "src_gemini_webapi_components_chat_mixin_chatmixin",
-      "community": 52,
+      "community": 12,
       "norm_label": "chatmixin"
     },
     {
@@ -1043,7 +1043,7 @@
       "source_location": "L22",
       "_origin": "ast",
       "id": "src_gemini_webapi_components_chat_mixin_chatmixin_init",
-      "community": 52,
+      "community": 12,
       "norm_label": ".__init__()"
     },
     {
@@ -1053,7 +1053,7 @@
       "source_location": "L26",
       "_origin": "ast",
       "id": "src_gemini_webapi_components_chat_mixin_chatmixin_fetch_recent_chats",
-      "community": 52,
+      "community": 12,
       "norm_label": "._fetch_recent_chats()"
     },
     {
@@ -1073,7 +1073,7 @@
       "source_location": "L104",
       "_origin": "ast",
       "id": "src_gemini_webapi_components_chat_mixin_chatmixin_read_chat",
-      "community": 52,
+      "community": 28,
       "norm_label": ".read_chat()"
     },
     {
@@ -1083,7 +1083,7 @@
       "source_location": "L230",
       "_origin": "ast",
       "id": "src_gemini_webapi_components_chat_mixin_chatmixin_fetch_latest_chat_response",
-      "community": 52,
+      "community": 28,
       "norm_label": ".fetch_latest_chat_response()"
     },
     {
@@ -1093,7 +1093,7 @@
       "source_location": "L271",
       "_origin": "ast",
       "id": "src_gemini_webapi_components_chat_mixin_chatmixin_delete_chat",
-      "community": 52,
+      "community": 12,
       "norm_label": ".delete_chat()"
     },
     {
@@ -1103,7 +1103,7 @@
       "source_location": "L16",
       "_origin": "ast",
       "id": "src_gemini_webapi_components_chat_mixin_rationale_16",
-      "community": 52,
+      "community": 12,
       "norm_label": "mixin class providing chat management functionality for geminiclient.      handl"
     },
     {
@@ -1113,7 +1113,7 @@
       "source_location": "L27",
       "_origin": "ast",
       "id": "src_gemini_webapi_components_chat_mixin_rationale_27",
-      "community": 52,
+      "community": 12,
       "norm_label": "fetch and parse recent chats."
     },
     {
@@ -1133,7 +1133,7 @@
       "source_location": "L105",
       "_origin": "ast",
       "id": "src_gemini_webapi_components_chat_mixin_rationale_105",
-      "community": 52,
+      "community": 28,
       "norm_label": "fetch the complete conversation history by chat id, ordered from the latest turn"
     },
     {
@@ -1143,7 +1143,7 @@
       "source_location": "L231",
       "_origin": "ast",
       "id": "src_gemini_webapi_components_chat_mixin_rationale_231",
-      "community": 52,
+      "community": 28,
       "norm_label": "fetch the latest model response from a chat by its cid.          ``read_chat`` r"
     },
     {
@@ -1153,7 +1153,7 @@
       "source_location": "L272",
       "_origin": "ast",
       "id": "src_gemini_webapi_components_chat_mixin_rationale_272",
-      "community": 52,
+      "community": 12,
       "norm_label": "delete a specific conversation by chat id.          parameters         ---------"
     },
     {
@@ -1193,7 +1193,7 @@
       "source_location": "L21",
       "_origin": "ast",
       "id": "src_gemini_webapi_components_gem_mixin_gemmixin_gems",
-      "community": 6,
+      "community": 18,
       "norm_label": ".gems()"
     },
     {
@@ -1253,7 +1253,7 @@
       "source_location": "L22",
       "_origin": "ast",
       "id": "src_gemini_webapi_components_gem_mixin_rationale_22",
-      "community": 6,
+      "community": 18,
       "norm_label": "returns a `gemjar` object containing cached gems.         only available after c"
     },
     {
@@ -1383,7 +1383,7 @@
       "source_location": "L278",
       "_origin": "ast",
       "id": "src_gemini_webapi_components_research_mixin_researchmixin_get_deep_research_status",
-      "community": 52,
+      "community": 34,
       "norm_label": ".get_deep_research_status()"
     },
     {
@@ -1393,7 +1393,7 @@
       "source_location": "L303",
       "_origin": "ast",
       "id": "src_gemini_webapi_components_research_mixin_researchmixin_wait_for_deep_research",
-      "community": 5,
+      "community": 34,
       "norm_label": ".wait_for_deep_research()"
     },
     {
@@ -1403,7 +1403,7 @@
       "source_location": "L373",
       "_origin": "ast",
       "id": "src_gemini_webapi_components_research_mixin_researchmixin_deep_research",
-      "community": 5,
+      "community": 34,
       "norm_label": ".deep_research()"
     },
     {
@@ -1453,7 +1453,7 @@
       "source_location": "L310",
       "_origin": "ast",
       "id": "src_gemini_webapi_components_research_mixin_rationale_310",
-      "community": 5,
+      "community": 34,
       "norm_label": "poll deep research status until completion or timeout.          parameters"
     },
     {
@@ -1463,7 +1463,7 @@
       "source_location": "L380",
       "_origin": "ast",
       "id": "src_gemini_webapi_components_research_mixin_rationale_380",
-      "community": 5,
+      "community": 34,
       "norm_label": "run a full deep research cycle: plan \u2192 start \u2192 wait \u2192 result.          parameter"
     },
     {
@@ -1473,7 +1473,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "src_gemini_webapi_constants",
-      "community": 11,
+      "community": 9,
       "norm_label": "constants.py"
     },
     {
@@ -1483,7 +1483,7 @@
       "source_location": "L17",
       "_origin": "ast",
       "id": "src_gemini_webapi_constants_build_model_header",
-      "community": 11,
+      "community": 54,
       "norm_label": "build_model_header()"
     },
     {
@@ -1493,7 +1493,7 @@
       "source_location": "L29",
       "_origin": "ast",
       "id": "src_gemini_webapi_constants_endpoint",
-      "community": 11,
+      "community": 9,
       "norm_label": "endpoint"
     },
     {
@@ -1503,7 +1503,7 @@
       "source_location": "",
       "_origin": "ast",
       "id": "strenum",
-      "community": 11,
+      "community": 9,
       "norm_label": "strenum"
     },
     {
@@ -1513,7 +1513,7 @@
       "source_location": "L38",
       "_origin": "ast",
       "id": "src_gemini_webapi_constants_grpc",
-      "community": 11,
+      "community": 9,
       "norm_label": "grpc"
     },
     {
@@ -1523,7 +1523,7 @@
       "source_location": "L72",
       "_origin": "ast",
       "id": "src_gemini_webapi_constants_headers",
-      "community": 11,
+      "community": 9,
       "norm_label": "headers"
     },
     {
@@ -1533,7 +1533,7 @@
       "source_location": "",
       "_origin": "ast",
       "id": "enum",
-      "community": 11,
+      "community": 9,
       "norm_label": "enum"
     },
     {
@@ -1563,7 +1563,7 @@
       "source_location": "L149",
       "_origin": "ast",
       "id": "src_gemini_webapi_constants_model_model_id",
-      "community": 52,
+      "community": 58,
       "norm_label": ".model_id()"
     },
     {
@@ -1603,7 +1603,7 @@
       "source_location": "",
       "_origin": "ast",
       "id": "intenum",
-      "community": 11,
+      "community": 9,
       "norm_label": "intenum"
     },
     {
@@ -1633,7 +1633,7 @@
       "source_location": "L277",
       "_origin": "ast",
       "id": "src_gemini_webapi_constants_errorcode",
-      "community": 11,
+      "community": 9,
       "norm_label": "errorcode"
     },
     {
@@ -1643,7 +1643,7 @@
       "source_location": "L18",
       "_origin": "ast",
       "id": "src_gemini_webapi_constants_rationale_18",
-      "community": 11,
+      "community": 54,
       "norm_label": "builds the complete http header dictionary required for model selection."
     },
     {
@@ -1653,7 +1653,7 @@
       "source_location": "L39",
       "_origin": "ast",
       "id": "src_gemini_webapi_constants_rationale_39",
-      "community": 11,
+      "community": 9,
       "norm_label": "google rpc ids used in gemini api."
     },
     {
@@ -1663,7 +1663,7 @@
       "source_location": "L150",
       "_origin": "ast",
       "id": "src_gemini_webapi_constants_rationale_150",
-      "community": 52,
+      "community": 58,
       "norm_label": "extract the internal model_id from the model_header."
     },
     {
@@ -1693,7 +1693,7 @@
       "source_location": "L278",
       "_origin": "ast",
       "id": "src_gemini_webapi_constants_rationale_278",
-      "community": 11,
+      "community": 9,
       "norm_label": "known error codes returned from server."
     },
     {
@@ -1933,7 +1933,7 @@
       "source_location": "L20",
       "_origin": "ast",
       "id": "src_gemini_webapi_server_auth_bearer_token_ok",
-      "community": 42,
+      "community": 53,
       "norm_label": "bearer_token_ok()"
     },
     {
@@ -1943,7 +1943,7 @@
       "source_location": "",
       "_origin": "ast",
       "id": "src_gemini_webapi_server_auth_py_request",
-      "community": 42,
+      "community": 53,
       "norm_label": "request"
     },
     {
@@ -1953,7 +1953,7 @@
       "source_location": "L27",
       "_origin": "ast",
       "id": "src_gemini_webapi_server_auth_bearerauthmiddleware",
-      "community": 42,
+      "community": 53,
       "norm_label": "bearerauthmiddleware"
     },
     {
@@ -1963,7 +1963,7 @@
       "source_location": "",
       "_origin": "ast",
       "id": "basehttpmiddleware",
-      "community": 42,
+      "community": 53,
       "norm_label": "basehttpmiddleware"
     },
     {
@@ -1973,7 +1973,7 @@
       "source_location": "L30",
       "_origin": "ast",
       "id": "src_gemini_webapi_server_auth_bearerauthmiddleware_init",
-      "community": 42,
+      "community": 53,
       "norm_label": ".__init__()"
     },
     {
@@ -1983,7 +1983,7 @@
       "source_location": "L34",
       "_origin": "ast",
       "id": "src_gemini_webapi_server_auth_bearerauthmiddleware_dispatch",
-      "community": 42,
+      "community": 53,
       "norm_label": ".dispatch()"
     },
     {
@@ -2023,7 +2023,7 @@
       "source_location": "L28",
       "_origin": "ast",
       "id": "src_gemini_webapi_server_auth_rationale_28",
-      "community": 42,
+      "community": 53,
       "norm_label": "require authorization: bearer on all http routes (mcp + openai)."
     },
     {
@@ -2033,7 +2033,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "src_gemini_webapi_server_cookies",
-      "community": 0,
+      "community": 11,
       "norm_label": "cookies.py"
     },
     {
@@ -2043,7 +2043,7 @@
       "source_location": "L9",
       "_origin": "ast",
       "id": "src_gemini_webapi_server_cookies_parse_expiry",
-      "community": 0,
+      "community": 11,
       "norm_label": "parse_expiry()"
     },
     {
@@ -2053,7 +2053,7 @@
       "source_location": "L37",
       "_origin": "ast",
       "id": "src_gemini_webapi_server_cookies_load_cookies_with_meta",
-      "community": 0,
+      "community": 11,
       "norm_label": "load_cookies_with_meta()"
     },
     {
@@ -2063,7 +2063,7 @@
       "source_location": "",
       "_origin": "ast",
       "id": "src_gemini_webapi_server_cookies_py_path",
-      "community": 0,
+      "community": 11,
       "norm_label": "path"
     },
     {
@@ -2073,7 +2073,7 @@
       "source_location": "L81",
       "_origin": "ast",
       "id": "src_gemini_webapi_server_cookies_persist_cookies",
-      "community": 0,
+      "community": 11,
       "norm_label": "persist_cookies()"
     },
     {
@@ -2103,7 +2103,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "src_gemini_webapi_server_mcp_app",
-      "community": 12,
+      "community": 53,
       "norm_label": "mcp_app.py"
     },
     {
@@ -2113,7 +2113,7 @@
       "source_location": "L24",
       "_origin": "ast",
       "id": "src_gemini_webapi_server_mcp_app_runtime",
-      "community": 12,
+      "community": 53,
       "norm_label": "_runtime()"
     },
     {
@@ -2123,7 +2123,7 @@
       "source_location": "",
       "_origin": "ast",
       "id": "context",
-      "community": 12,
+      "community": 53,
       "norm_label": "context"
     },
     {
@@ -2133,17 +2133,17 @@
       "source_location": "L29",
       "_origin": "ast",
       "id": "src_gemini_webapi_server_mcp_app_locked",
-      "community": 12,
+      "community": 53,
       "norm_label": "_locked()"
     },
     {
       "label": "build_mcp()",
       "file_type": "code",
       "source_file": "src/gemini_webapi/server/mcp_app.py",
-      "source_location": "L40",
+      "source_location": "L41",
       "_origin": "ast",
       "id": "src_gemini_webapi_server_mcp_app_build_mcp",
-      "community": 12,
+      "community": 53,
       "norm_label": "build_mcp()"
     },
     {
@@ -2153,7 +2153,7 @@
       "source_location": "",
       "_origin": "ast",
       "id": "fastmcp",
-      "community": 12,
+      "community": 53,
       "norm_label": "fastmcp"
     },
     {
@@ -2170,17 +2170,17 @@
       "label": "_runtime_from_mcp()",
       "file_type": "code",
       "source_file": "src/gemini_webapi/server/openai_api.py",
-      "source_location": "L27",
+      "source_location": "L28",
       "_origin": "ast",
       "id": "src_gemini_webapi_server_openai_api_runtime_from_mcp",
-      "community": 0,
+      "community": 7,
       "norm_label": "_runtime_from_mcp()"
     },
     {
       "label": "_busy_response()",
       "file_type": "code",
       "source_file": "src/gemini_webapi/server/openai_api.py",
-      "source_location": "L35",
+      "source_location": "L36",
       "_origin": "ast",
       "id": "src_gemini_webapi_server_openai_api_busy_response",
       "community": 7,
@@ -2200,10 +2200,10 @@
       "label": "openai_models_payload()",
       "file_type": "code",
       "source_file": "src/gemini_webapi/server/openai_api.py",
-      "source_location": "L46",
+      "source_location": "L47",
       "_origin": "ast",
       "id": "src_gemini_webapi_server_openai_api_openai_models_payload",
-      "community": 2,
+      "community": 7,
       "norm_label": "openai_models_payload()"
     },
     {
@@ -2213,24 +2213,34 @@
       "source_location": "",
       "_origin": "ast",
       "id": "src_gemini_webapi_server_openai_api_py_any",
-      "community": 2,
+      "community": 7,
       "norm_label": "any"
     },
     {
       "label": "health_payload()",
       "file_type": "code",
       "source_file": "src/gemini_webapi/server/openai_api.py",
-      "source_location": "L63",
+      "source_location": "L64",
       "_origin": "ast",
       "id": "src_gemini_webapi_server_openai_api_health_payload",
-      "community": 2,
+      "community": 7,
       "norm_label": "health_payload()"
+    },
+    {
+      "label": "ready_payload()",
+      "file_type": "code",
+      "source_file": "src/gemini_webapi/server/openai_api.py",
+      "source_location": "L70",
+      "_origin": "ast",
+      "id": "src_gemini_webapi_server_openai_api_ready_payload",
+      "community": 7,
+      "norm_label": "ready_payload()"
     },
     {
       "label": "_stream_chat_events()",
       "file_type": "code",
       "source_file": "src/gemini_webapi/server/openai_api.py",
-      "source_location": "L70",
+      "source_location": "L93",
       "_origin": "ast",
       "id": "src_gemini_webapi_server_openai_api_stream_chat_events",
       "community": 7,
@@ -2250,7 +2260,7 @@
       "label": "handle_chat_completions()",
       "file_type": "code",
       "source_file": "src/gemini_webapi/server/openai_api.py",
-      "source_location": "L137",
+      "source_location": "L160",
       "_origin": "ast",
       "id": "src_gemini_webapi_server_openai_api_handle_chat_completions",
       "community": 7,
@@ -2270,20 +2280,20 @@
       "label": "register_openai_routes()",
       "file_type": "code",
       "source_file": "src/gemini_webapi/server/openai_api.py",
-      "source_location": "L225",
+      "source_location": "L249",
       "_origin": "ast",
       "id": "src_gemini_webapi_server_openai_api_register_openai_routes",
-      "community": 7,
+      "community": 53,
       "norm_label": "register_openai_routes()"
     },
     {
       "label": "Attach OpenAI-compatible routes (HTTP transport only).",
       "file_type": "rationale",
       "source_file": "src/gemini_webapi/server/openai_api.py",
-      "source_location": "L226",
+      "source_location": "L250",
       "_origin": "ast",
-      "id": "src_gemini_webapi_server_openai_api_rationale_226",
-      "community": 7,
+      "id": "src_gemini_webapi_server_openai_api_rationale_250",
+      "community": 53,
       "norm_label": "attach openai-compatible routes (http transport only)."
     },
     {
@@ -2293,7 +2303,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "src_gemini_webapi_server_openai_helpers",
-      "community": 7,
+      "community": 9,
       "norm_label": "openai_helpers.py"
     },
     {
@@ -2343,7 +2353,7 @@
       "source_location": "L56",
       "_origin": "ast",
       "id": "src_gemini_webapi_server_openai_helpers_parse_messages",
-      "community": 26,
+      "community": 2,
       "norm_label": "parse_messages()"
     },
     {
@@ -2353,7 +2363,7 @@
       "source_location": "",
       "_origin": "ast",
       "id": "src_gemini_webapi_server_openai_helpers_py_bytesio",
-      "community": 26,
+      "community": 2,
       "norm_label": "bytesio"
     },
     {
@@ -2373,7 +2383,7 @@
       "source_location": "L104",
       "_origin": "ast",
       "id": "src_gemini_webapi_server_openai_helpers_parse_bool",
-      "community": 26,
+      "community": 7,
       "norm_label": "_parse_bool()"
     },
     {
@@ -2383,7 +2393,7 @@
       "source_location": "L117",
       "_origin": "ast",
       "id": "src_gemini_webapi_server_openai_helpers_resolve_temporary",
-      "community": 26,
+      "community": 2,
       "norm_label": "resolve_temporary()"
     },
     {
@@ -2413,7 +2423,7 @@
       "source_location": "L155",
       "_origin": "ast",
       "id": "src_gemini_webapi_server_openai_helpers_estimate_token_count",
-      "community": 7,
+      "community": 2,
       "norm_label": "estimate_token_count()"
     },
     {
@@ -2423,7 +2433,7 @@
       "source_location": "L161",
       "_origin": "ast",
       "id": "src_gemini_webapi_server_openai_helpers_finish_reason",
-      "community": 18,
+      "community": 2,
       "norm_label": "finish_reason()"
     },
     {
@@ -2433,7 +2443,7 @@
       "source_location": "L180",
       "_origin": "ast",
       "id": "src_gemini_webapi_server_openai_helpers_usage_payload",
-      "community": 7,
+      "community": 2,
       "norm_label": "usage_payload()"
     },
     {
@@ -2443,7 +2453,7 @@
       "source_location": "L193",
       "_origin": "ast",
       "id": "src_gemini_webapi_server_openai_helpers_chat_completion_payload",
-      "community": 7,
+      "community": 2,
       "norm_label": "chat_completion_payload()"
     },
     {
@@ -2453,7 +2463,7 @@
       "source_location": "L60",
       "_origin": "ast",
       "id": "src_gemini_webapi_server_openai_helpers_rationale_60",
-      "community": 26,
+      "community": 2,
       "norm_label": "flatten openai chat messages to a prompt and optional image attachments."
     },
     {
@@ -2473,14 +2483,14 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "src_gemini_webapi_server_runtime",
-      "community": 0,
+      "community": 11,
       "norm_label": "runtime.py"
     },
     {
       "label": "GeminiRuntime",
       "file_type": "code",
       "source_file": "src/gemini_webapi/server/runtime.py",
-      "source_location": "L21",
+      "source_location": "L23",
       "_origin": "ast",
       "id": "src_gemini_webapi_server_runtime_geminiruntime",
       "community": 0,
@@ -2490,7 +2500,7 @@
       "label": ".build_client()",
       "file_type": "code",
       "source_file": "src/gemini_webapi/server/runtime.py",
-      "source_location": "L29",
+      "source_location": "L31",
       "_origin": "ast",
       "id": "src_gemini_webapi_server_runtime_geminiruntime_build_client",
       "community": 0,
@@ -2500,7 +2510,7 @@
       "label": ".create()",
       "file_type": "code",
       "source_file": "src/gemini_webapi/server/runtime.py",
-      "source_location": "L59",
+      "source_location": "L61",
       "_origin": "ast",
       "id": "src_gemini_webapi_server_runtime_geminiruntime_create",
       "community": 0,
@@ -2510,7 +2520,7 @@
       "label": "._init_client()",
       "file_type": "code",
       "source_file": "src/gemini_webapi/server/runtime.py",
-      "source_location": "L83",
+      "source_location": "L85",
       "_origin": "ast",
       "id": "src_gemini_webapi_server_runtime_geminiruntime_init_client",
       "community": 0,
@@ -2520,7 +2530,7 @@
       "label": ".close()",
       "file_type": "code",
       "source_file": "src/gemini_webapi/server/runtime.py",
-      "source_location": "L90",
+      "source_location": "L92",
       "_origin": "ast",
       "id": "src_gemini_webapi_server_runtime_geminiruntime_close",
       "community": 0,
@@ -2530,7 +2540,7 @@
       "label": ".gemini()",
       "file_type": "code",
       "source_file": "src/gemini_webapi/server/runtime.py",
-      "source_location": "L113",
+      "source_location": "L115",
       "_origin": "ast",
       "id": "src_gemini_webapi_server_runtime_geminiruntime_gemini",
       "community": 0,
@@ -2540,10 +2550,10 @@
       "label": ".health_status()",
       "file_type": "code",
       "source_file": "src/gemini_webapi/server/runtime.py",
-      "source_location": "L116",
+      "source_location": "L118",
       "_origin": "ast",
       "id": "src_gemini_webapi_server_runtime_geminiruntime_health_status",
-      "community": 0,
+      "community": 26,
       "norm_label": ".health_status()"
     },
     {
@@ -2553,14 +2563,44 @@
       "source_location": "",
       "_origin": "ast",
       "id": "src_gemini_webapi_server_runtime_py_any",
-      "community": 0,
+      "community": 26,
       "norm_label": "any"
+    },
+    {
+      "label": ".try_refresh_auth()",
+      "file_type": "code",
+      "source_file": "src/gemini_webapi/server/runtime.py",
+      "source_location": "L126",
+      "_origin": "ast",
+      "id": "src_gemini_webapi_server_runtime_geminiruntime_try_refresh_auth",
+      "community": 0,
+      "norm_label": ".try_refresh_auth()"
+    },
+    {
+      "label": ".ensure_can_generate()",
+      "file_type": "code",
+      "source_file": "src/gemini_webapi/server/runtime.py",
+      "source_location": "L166",
+      "_origin": "ast",
+      "id": "src_gemini_webapi_server_runtime_geminiruntime_ensure_can_generate",
+      "community": 0,
+      "norm_label": ".ensure_can_generate()"
+    },
+    {
+      "label": ".probe_upstream()",
+      "file_type": "code",
+      "source_file": "src/gemini_webapi/server/runtime.py",
+      "source_location": "L174",
+      "_origin": "ast",
+      "id": "src_gemini_webapi_server_runtime_geminiruntime_probe_upstream",
+      "community": 26,
+      "norm_label": ".probe_upstream()"
     },
     {
       "label": ".locked()",
       "file_type": "code",
       "source_file": "src/gemini_webapi/server/runtime.py",
-      "source_location": "L123",
+      "source_location": "L189",
       "_origin": "ast",
       "id": "src_gemini_webapi_server_runtime_geminiruntime_locked",
       "community": 0,
@@ -2570,7 +2610,7 @@
       "label": ".temporary_timeout()",
       "file_type": "code",
       "source_file": "src/gemini_webapi/server/runtime.py",
-      "source_location": "L129",
+      "source_location": "L195",
       "_origin": "ast",
       "id": "src_gemini_webapi_server_runtime_geminiruntime_temporary_timeout",
       "community": 0,
@@ -2580,7 +2620,7 @@
       "label": ".abort_upstream()",
       "file_type": "code",
       "source_file": "src/gemini_webapi/server/runtime.py",
-      "source_location": "L147",
+      "source_location": "L213",
       "_origin": "ast",
       "id": "src_gemini_webapi_server_runtime_geminiruntime_abort_upstream",
       "community": 0,
@@ -2590,7 +2630,7 @@
       "label": ".reinit_session()",
       "file_type": "code",
       "source_file": "src/gemini_webapi/server/runtime.py",
-      "source_location": "L153",
+      "source_location": "L219",
       "_origin": "ast",
       "id": "src_gemini_webapi_server_runtime_geminiruntime_reinit_session",
       "community": 0,
@@ -2600,7 +2640,7 @@
       "label": ".heal_stuck_session()",
       "file_type": "code",
       "source_file": "src/gemini_webapi/server/runtime.py",
-      "source_location": "L161",
+      "source_location": "L227",
       "_origin": "ast",
       "id": "src_gemini_webapi_server_runtime_geminiruntime_heal_stuck_session",
       "community": 0,
@@ -2610,7 +2650,7 @@
       "label": ".run_session_work()",
       "file_type": "code",
       "source_file": "src/gemini_webapi/server/runtime.py",
-      "source_location": "L170",
+      "source_location": "L236",
       "_origin": "ast",
       "id": "src_gemini_webapi_server_runtime_geminiruntime_run_session_work",
       "community": 0,
@@ -2620,7 +2660,7 @@
       "label": "._cancel_on_disconnect()",
       "file_type": "code",
       "source_file": "src/gemini_webapi/server/runtime.py",
-      "source_location": "L216",
+      "source_location": "L283",
       "_origin": "ast",
       "id": "src_gemini_webapi_server_runtime_geminiruntime_cancel_on_disconnect",
       "community": 0,
@@ -2640,7 +2680,7 @@
       "label": "._cancel_on_gate()",
       "file_type": "code",
       "source_file": "src/gemini_webapi/server/runtime.py",
-      "source_location": "L229",
+      "source_location": "L296",
       "_origin": "ast",
       "id": "src_gemini_webapi_server_runtime_geminiruntime_cancel_on_gate",
       "community": 0,
@@ -2650,19 +2690,49 @@
       "label": "._session_watchdog()",
       "file_type": "code",
       "source_file": "src/gemini_webapi/server/runtime.py",
-      "source_location": "L234",
+      "source_location": "L301",
       "_origin": "ast",
       "id": "src_gemini_webapi_server_runtime_geminiruntime_session_watchdog",
       "community": 0,
       "norm_label": "._session_watchdog()"
     },
     {
+      "label": "Reload cookies from disk/browser and re-init when the session is not authenticat",
+      "file_type": "rationale",
+      "source_file": "src/gemini_webapi/server/runtime.py",
+      "source_location": "L127",
+      "_origin": "ast",
+      "id": "src_gemini_webapi_server_runtime_rationale_127",
+      "community": 0,
+      "norm_label": "reload cookies from disk/browser and re-init when the session is not authenticat"
+    },
+    {
+      "label": "Fail fast (or refresh cookies) before starting a long upstream generation.",
+      "file_type": "rationale",
+      "source_file": "src/gemini_webapi/server/runtime.py",
+      "source_location": "L167",
+      "_origin": "ast",
+      "id": "src_gemini_webapi_server_runtime_rationale_167",
+      "community": 0,
+      "norm_label": "fail fast (or refresh cookies) before starting a long upstream generation."
+    },
+    {
+      "label": "Live upstream check: refresh account status from Gemini.",
+      "file_type": "rationale",
+      "source_file": "src/gemini_webapi/server/runtime.py",
+      "source_location": "L175",
+      "_origin": "ast",
+      "id": "src_gemini_webapi_server_runtime_rationale_175",
+      "community": 26,
+      "norm_label": "live upstream check: refresh account status from gemini."
+    },
+    {
       "label": "Acquire the session gate (503 via ServiceBusyError when wait=False).",
       "file_type": "rationale",
       "source_file": "src/gemini_webapi/server/runtime.py",
-      "source_location": "L124",
+      "source_location": "L190",
       "_origin": "ast",
-      "id": "src_gemini_webapi_server_runtime_rationale_124",
+      "id": "src_gemini_webapi_server_runtime_rationale_190",
       "community": 0,
       "norm_label": "acquire the session gate (503 via servicebusyerror when wait=false)."
     },
@@ -2670,9 +2740,9 @@
       "label": "Override GeminiClient timeout for a single request.",
       "file_type": "rationale",
       "source_file": "src/gemini_webapi/server/runtime.py",
-      "source_location": "L130",
+      "source_location": "L196",
       "_origin": "ast",
-      "id": "src_gemini_webapi_server_runtime_rationale_130",
+      "id": "src_gemini_webapi_server_runtime_rationale_196",
       "community": 0,
       "norm_label": "override geminiclient timeout for a single request."
     },
@@ -2680,9 +2750,9 @@
       "label": "Tear down the live HTTP session to stop an in-flight generation.",
       "file_type": "rationale",
       "source_file": "src/gemini_webapi/server/runtime.py",
-      "source_location": "L148",
+      "source_location": "L214",
       "_origin": "ast",
-      "id": "src_gemini_webapi_server_runtime_rationale_148",
+      "id": "src_gemini_webapi_server_runtime_rationale_214",
       "community": 0,
       "norm_label": "tear down the live http session to stop an in-flight generation."
     },
@@ -2690,9 +2760,9 @@
       "label": "Re-create the Gemini client after abort or stuck detection.",
       "file_type": "rationale",
       "source_file": "src/gemini_webapi/server/runtime.py",
-      "source_location": "L154",
+      "source_location": "L220",
       "_origin": "ast",
-      "id": "src_gemini_webapi_server_runtime_rationale_154",
+      "id": "src_gemini_webapi_server_runtime_rationale_220",
       "community": 0,
       "norm_label": "re-create the gemini client after abort or stuck detection."
     },
@@ -2700,9 +2770,9 @@
       "label": "Force-cancel, abort upstream, and re-init if stuck beyond session_max_seconds.",
       "file_type": "rationale",
       "source_file": "src/gemini_webapi/server/runtime.py",
-      "source_location": "L162",
+      "source_location": "L228",
       "_origin": "ast",
-      "id": "src_gemini_webapi_server_runtime_rationale_162",
+      "id": "src_gemini_webapi_server_runtime_rationale_228",
       "community": 0,
       "norm_label": "force-cancel, abort upstream, and re-init if stuck beyond session_max_seconds."
     },
@@ -2710,9 +2780,9 @@
       "label": "Run one Gemini operation under the session gate with timeout and cancel.",
       "file_type": "rationale",
       "source_file": "src/gemini_webapi/server/runtime.py",
-      "source_location": "L179",
+      "source_location": "L245",
       "_origin": "ast",
-      "id": "src_gemini_webapi_server_runtime_rationale_179",
+      "id": "src_gemini_webapi_server_runtime_rationale_245",
       "community": 0,
       "norm_label": "run one gemini operation under the session gate with timeout and cancel."
     },
@@ -2723,7 +2793,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "src_gemini_webapi_server_serialize",
-      "community": 12,
+      "community": 53,
       "norm_label": "serialize.py"
     },
     {
@@ -2733,7 +2803,7 @@
       "source_location": "L10",
       "_origin": "ast",
       "id": "src_gemini_webapi_server_serialize_image_dict",
-      "community": 12,
+      "community": 53,
       "norm_label": "_image_dict()"
     },
     {
@@ -2743,7 +2813,7 @@
       "source_location": "",
       "_origin": "ast",
       "id": "src_gemini_webapi_server_serialize_py_any",
-      "community": 12,
+      "community": 53,
       "norm_label": "any"
     },
     {
@@ -2753,7 +2823,7 @@
       "source_location": "L18",
       "_origin": "ast",
       "id": "src_gemini_webapi_server_serialize_model_output_to_dict",
-      "community": 12,
+      "community": 53,
       "norm_label": "model_output_to_dict()"
     },
     {
@@ -2763,7 +2833,7 @@
       "source_location": "L30",
       "_origin": "ast",
       "id": "src_gemini_webapi_server_serialize_chat_history_to_dict",
-      "community": 12,
+      "community": 53,
       "norm_label": "chat_history_to_dict()"
     },
     {
@@ -2773,7 +2843,7 @@
       "source_location": "L41",
       "_origin": "ast",
       "id": "src_gemini_webapi_server_serialize_chat_info_list",
-      "community": 12,
+      "community": 53,
       "norm_label": "chat_info_list()"
     },
     {
@@ -2783,7 +2853,7 @@
       "source_location": "L54",
       "_origin": "ast",
       "id": "src_gemini_webapi_server_serialize_gem_to_dict",
-      "community": 12,
+      "community": 53,
       "norm_label": "gem_to_dict()"
     },
     {
@@ -2793,7 +2863,7 @@
       "source_location": "L64",
       "_origin": "ast",
       "id": "src_gemini_webapi_server_serialize_research_result_to_dict",
-      "community": 12,
+      "community": 53,
       "norm_label": "research_result_to_dict()"
     },
     {
@@ -2803,7 +2873,7 @@
       "source_location": "L77",
       "_origin": "ast",
       "id": "src_gemini_webapi_server_serialize_dumps",
-      "community": 12,
+      "community": 53,
       "norm_label": "dumps()"
     },
     {
@@ -2813,7 +2883,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "src_gemini_webapi_server_session_gate",
-      "community": 0,
+      "community": 16,
       "norm_label": "session_gate.py"
     },
     {
@@ -2823,7 +2893,7 @@
       "source_location": "L9",
       "_origin": "ast",
       "id": "src_gemini_webapi_server_session_gate_servicebusyerror",
-      "community": 0,
+      "community": 16,
       "norm_label": "servicebusyerror"
     },
     {
@@ -2833,7 +2903,7 @@
       "source_location": "L12",
       "_origin": "ast",
       "id": "src_gemini_webapi_server_session_gate_servicebusyerror_init",
-      "community": 0,
+      "community": 16,
       "norm_label": ".__init__()"
     },
     {
@@ -2843,7 +2913,7 @@
       "source_location": "L18",
       "_origin": "ast",
       "id": "src_gemini_webapi_server_session_gate_sessiongate",
-      "community": 0,
+      "community": 16,
       "norm_label": "sessiongate"
     },
     {
@@ -2853,7 +2923,7 @@
       "source_location": "L28",
       "_origin": "ast",
       "id": "src_gemini_webapi_server_session_gate_sessiongate_status",
-      "community": 0,
+      "community": 16,
       "norm_label": ".status()"
     },
     {
@@ -2863,7 +2933,7 @@
       "source_location": "L39",
       "_origin": "ast",
       "id": "src_gemini_webapi_server_session_gate_sessiongate_is_busy",
-      "community": 0,
+      "community": 16,
       "norm_label": ".is_busy()"
     },
     {
@@ -2873,7 +2943,7 @@
       "source_location": "L42",
       "_origin": "ast",
       "id": "src_gemini_webapi_server_session_gate_sessiongate_is_stuck",
-      "community": 0,
+      "community": 16,
       "norm_label": ".is_stuck()"
     },
     {
@@ -2883,7 +2953,7 @@
       "source_location": "L47",
       "_origin": "ast",
       "id": "src_gemini_webapi_server_session_gate_sessiongate_request_cancel",
-      "community": 0,
+      "community": 16,
       "norm_label": ".request_cancel()"
     },
     {
@@ -2893,7 +2963,7 @@
       "source_location": "L50",
       "_origin": "ast",
       "id": "src_gemini_webapi_server_session_gate_sessiongate_clear_cancel",
-      "community": 0,
+      "community": 16,
       "norm_label": ".clear_cancel()"
     },
     {
@@ -2903,7 +2973,7 @@
       "source_location": "L53",
       "_origin": "ast",
       "id": "src_gemini_webapi_server_session_gate_sessiongate_wait_cancelled",
-      "community": 0,
+      "community": 16,
       "norm_label": ".wait_cancelled()"
     },
     {
@@ -2913,7 +2983,7 @@
       "source_location": "L57",
       "_origin": "ast",
       "id": "src_gemini_webapi_server_session_gate_sessiongate_acquire",
-      "community": 0,
+      "community": 16,
       "norm_label": ".acquire()"
     },
     {
@@ -2923,7 +2993,7 @@
       "source_location": "L77",
       "_origin": "ast",
       "id": "src_gemini_webapi_server_session_gate_sessiongate_force_release",
-      "community": 0,
+      "community": 16,
       "norm_label": ".force_release()"
     },
     {
@@ -2933,7 +3003,7 @@
       "source_location": "L10",
       "_origin": "ast",
       "id": "src_gemini_webapi_server_session_gate_rationale_10",
-      "community": 0,
+      "community": 16,
       "norm_label": "raised when the single gemini session is already serving a request."
     },
     {
@@ -2943,7 +3013,7 @@
       "source_location": "L19",
       "_origin": "ast",
       "id": "src_gemini_webapi_server_session_gate_rationale_19",
-      "community": 0,
+      "community": 16,
       "norm_label": "non-blocking gate for one in-flight gemini session operation."
     },
     {
@@ -2953,8 +3023,68 @@
       "source_location": "L78",
       "_origin": "ast",
       "id": "src_gemini_webapi_server_session_gate_rationale_78",
-      "community": 0,
+      "community": 16,
       "norm_label": "cancel the active task and release the gate (session heal only)."
+    },
+    {
+      "label": "session_health.py",
+      "file_type": "code",
+      "source_file": "src/gemini_webapi/server/session_health.py",
+      "source_location": "L1",
+      "_origin": "ast",
+      "id": "src_gemini_webapi_server_session_health",
+      "community": 11,
+      "norm_label": "session_health.py"
+    },
+    {
+      "label": "account_state_name()",
+      "file_type": "code",
+      "source_file": "src/gemini_webapi/server/session_health.py",
+      "source_location": "L19",
+      "_origin": "ast",
+      "id": "src_gemini_webapi_server_session_health_account_state_name",
+      "community": 11,
+      "norm_label": "account_state_name()"
+    },
+    {
+      "label": "is_account_ready()",
+      "file_type": "code",
+      "source_file": "src/gemini_webapi/server/session_health.py",
+      "source_location": "L27",
+      "_origin": "ast",
+      "id": "src_gemini_webapi_server_session_health_is_account_ready",
+      "community": 11,
+      "norm_label": "is_account_ready()"
+    },
+    {
+      "label": "readiness_http_code()",
+      "file_type": "code",
+      "source_file": "src/gemini_webapi/server/session_health.py",
+      "source_location": "L31",
+      "_origin": "ast",
+      "id": "src_gemini_webapi_server_session_health_readiness_http_code",
+      "community": 7,
+      "norm_label": "readiness_http_code()"
+    },
+    {
+      "label": "merge_session_health()",
+      "file_type": "code",
+      "source_file": "src/gemini_webapi/server/session_health.py",
+      "source_location": "L40",
+      "_origin": "ast",
+      "id": "src_gemini_webapi_server_session_health_merge_session_health",
+      "community": 11,
+      "norm_label": "merge_session_health()"
+    },
+    {
+      "label": "Any",
+      "file_type": "code",
+      "source_file": "",
+      "source_location": "",
+      "_origin": "ast",
+      "id": "src_gemini_webapi_server_session_health_py_any",
+      "community": 11,
+      "norm_label": "any"
     },
     {
       "label": "settings.py",
@@ -3000,7 +3130,7 @@
       "label": ".from_env()",
       "file_type": "code",
       "source_file": "src/gemini_webapi/server/settings.py",
-      "source_location": "L40",
+      "source_location": "L41",
       "_origin": "ast",
       "id": "src_gemini_webapi_server_settings_serversettings_from_env",
       "community": 53,
@@ -3023,7 +3153,7 @@
       "source_location": "L33",
       "_origin": "ast",
       "id": "src_gemini_webapi_server_upload_guard_is_under_root",
-      "community": 32,
+      "community": 53,
       "norm_label": "_is_under_root()"
     },
     {
@@ -3033,7 +3163,7 @@
       "source_location": "",
       "_origin": "ast",
       "id": "src_gemini_webapi_server_upload_guard_py_path",
-      "community": 32,
+      "community": 53,
       "norm_label": "path"
     },
     {
@@ -3043,7 +3173,7 @@
       "source_location": "L41",
       "_origin": "ast",
       "id": "src_gemini_webapi_server_upload_guard_resolve_allowed_image",
-      "community": 32,
+      "community": 53,
       "norm_label": "resolve_allowed_image()"
     },
     {
@@ -3063,7 +3193,7 @@
       "source_location": "L42",
       "_origin": "ast",
       "id": "src_gemini_webapi_server_upload_guard_rationale_42",
-      "community": 32,
+      "community": 53,
       "norm_label": "resolve and validate a local image path before upload to gemini."
     },
     {
@@ -3093,7 +3223,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "src_gemini_webapi_types_availablemodel",
-      "community": 11,
+      "community": 54,
       "norm_label": "availablemodel.py"
     },
     {
@@ -3313,7 +3443,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "src_gemini_webapi_types_chathistory",
-      "community": 25,
+      "community": 28,
       "norm_label": "chathistory.py"
     },
     {
@@ -3323,7 +3453,7 @@
       "source_location": "L9",
       "_origin": "ast",
       "id": "src_gemini_webapi_types_chathistory_chatturn",
-      "community": 5,
+      "community": 28,
       "norm_label": "chatturn"
     },
     {
@@ -3333,7 +3463,7 @@
       "source_location": "L27",
       "_origin": "ast",
       "id": "src_gemini_webapi_types_chathistory_chatturn_str",
-      "community": 5,
+      "community": 28,
       "norm_label": ".__str__()"
     },
     {
@@ -3343,7 +3473,7 @@
       "source_location": "L30",
       "_origin": "ast",
       "id": "src_gemini_webapi_types_chathistory_chatturn_repr",
-      "community": 5,
+      "community": 28,
       "norm_label": ".__repr__()"
     },
     {
@@ -3353,7 +3483,7 @@
       "source_location": "L34",
       "_origin": "ast",
       "id": "src_gemini_webapi_types_chathistory_chathistory",
-      "community": 27,
+      "community": 28,
       "norm_label": "chathistory"
     },
     {
@@ -3363,7 +3493,7 @@
       "source_location": "L49",
       "_origin": "ast",
       "id": "src_gemini_webapi_types_chathistory_chathistory_str",
-      "community": 27,
+      "community": 28,
       "norm_label": ".__str__()"
     },
     {
@@ -3373,7 +3503,7 @@
       "source_location": "L52",
       "_origin": "ast",
       "id": "src_gemini_webapi_types_chathistory_chathistory_repr",
-      "community": 27,
+      "community": 28,
       "norm_label": ".__repr__()"
     },
     {
@@ -3383,7 +3513,7 @@
       "source_location": "L10",
       "_origin": "ast",
       "id": "src_gemini_webapi_types_chathistory_rationale_10",
-      "community": 5,
+      "community": 28,
       "norm_label": "represents a single turn (message) in a chat conversation.      parameters     -"
     },
     {
@@ -3393,7 +3523,7 @@
       "source_location": "L35",
       "_origin": "ast",
       "id": "src_gemini_webapi_types_chathistory_rationale_35",
-      "community": 27,
+      "community": 28,
       "norm_label": "represents the complete history of a chat conversation, ordered from the latest"
     },
     {
@@ -3403,7 +3533,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "src_gemini_webapi_types_chatinfo",
-      "community": 12,
+      "community": 5,
       "norm_label": "chatinfo.py"
     },
     {
@@ -3413,7 +3543,7 @@
       "source_location": "L6",
       "_origin": "ast",
       "id": "src_gemini_webapi_types_chatinfo_chatinfo",
-      "community": 12,
+      "community": 5,
       "norm_label": "chatinfo"
     },
     {
@@ -3423,7 +3553,7 @@
       "source_location": "L27",
       "_origin": "ast",
       "id": "src_gemini_webapi_types_chatinfo_chatinfo_str",
-      "community": 12,
+      "community": 5,
       "norm_label": ".__str__()"
     },
     {
@@ -3433,7 +3563,7 @@
       "source_location": "L33",
       "_origin": "ast",
       "id": "src_gemini_webapi_types_chatinfo_chatinfo_repr",
-      "community": 12,
+      "community": 5,
       "norm_label": ".__repr__()"
     },
     {
@@ -3443,7 +3573,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "src_gemini_webapi_types_chatinfo_rationale_7",
-      "community": 12,
+      "community": 5,
       "norm_label": "chat information from the user's account.      parameters     ----------     cid"
     },
     {
@@ -3453,7 +3583,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "src_gemini_webapi_types_gem",
-      "community": 6,
+      "community": 18,
       "norm_label": "gem.py"
     },
     {
@@ -3463,7 +3593,7 @@
       "source_location": "L6",
       "_origin": "ast",
       "id": "src_gemini_webapi_types_gem_gem",
-      "community": 6,
+      "community": 52,
       "norm_label": "gem"
     },
     {
@@ -3473,7 +3603,7 @@
       "source_location": "L31",
       "_origin": "ast",
       "id": "src_gemini_webapi_types_gem_gem_str",
-      "community": 6,
+      "community": 52,
       "norm_label": ".__str__()"
     },
     {
@@ -3483,7 +3613,7 @@
       "source_location": "L34",
       "_origin": "ast",
       "id": "src_gemini_webapi_types_gem_gem_repr",
-      "community": 6,
+      "community": 52,
       "norm_label": ".__repr__()"
     },
     {
@@ -3493,7 +3623,7 @@
       "source_location": "L47",
       "_origin": "ast",
       "id": "src_gemini_webapi_types_gem_gemjar",
-      "community": 6,
+      "community": 18,
       "norm_label": "gemjar"
     },
     {
@@ -3503,7 +3633,7 @@
       "source_location": "L53",
       "_origin": "ast",
       "id": "src_gemini_webapi_types_gem_gemjar_iter",
-      "community": 6,
+      "community": 18,
       "norm_label": ".__iter__()"
     },
     {
@@ -3513,7 +3643,7 @@
       "source_location": "L60",
       "_origin": "ast",
       "id": "src_gemini_webapi_types_gem_gemjar_get",
-      "community": 6,
+      "community": 18,
       "norm_label": ".get()"
     },
     {
@@ -3523,7 +3653,7 @@
       "source_location": "L114",
       "_origin": "ast",
       "id": "src_gemini_webapi_types_gem_gemjar_filter",
-      "community": 6,
+      "community": 18,
       "norm_label": ".filter()"
     },
     {
@@ -3533,7 +3663,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "src_gemini_webapi_types_gem_rationale_7",
-      "community": 6,
+      "community": 52,
       "norm_label": "reusable gemini gem object working as a system prompt, providing additional cont"
     },
     {
@@ -3543,7 +3673,7 @@
       "source_location": "L48",
       "_origin": "ast",
       "id": "src_gemini_webapi_types_gem_rationale_48",
-      "community": 6,
+      "community": 18,
       "norm_label": "helper class for handling a collection of `gem` objects, stored by their id."
     },
     {
@@ -3553,7 +3683,7 @@
       "source_location": "L54",
       "_origin": "ast",
       "id": "src_gemini_webapi_types_gem_rationale_54",
-      "community": 6,
+      "community": 18,
       "norm_label": "iter over the gems in the jar."
     },
     {
@@ -3563,7 +3693,7 @@
       "source_location": "L63",
       "_origin": "ast",
       "id": "src_gemini_webapi_types_gem_rationale_63",
-      "community": 6,
+      "community": 18,
       "norm_label": "retrieves a gem by its id and/or name.         if both id and name are provided,"
     },
     {
@@ -3573,7 +3703,7 @@
       "source_location": "L117",
       "_origin": "ast",
       "id": "src_gemini_webapi_types_gem_rationale_117",
-      "community": 6,
+      "community": 18,
       "norm_label": "returns a new `gemjar` containing gems that match the given filters.          pa"
     },
     {
@@ -3583,7 +3713,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "src_gemini_webapi_types_grpc",
-      "community": 11,
+      "community": 9,
       "norm_label": "grpc.py"
     },
     {
@@ -3913,7 +4043,7 @@
       "source_location": "L59",
       "_origin": "ast",
       "id": "src_gemini_webapi_types_modeloutput_modeloutput_videos",
-      "community": 25,
+      "community": 28,
       "norm_label": ".videos()"
     },
     {
@@ -3923,7 +4053,7 @@
       "source_location": "L63",
       "_origin": "ast",
       "id": "src_gemini_webapi_types_modeloutput_modeloutput_media",
-      "community": 28,
+      "community": 23,
       "norm_label": ".media()"
     },
     {
@@ -3933,7 +4063,7 @@
       "source_location": "L67",
       "_origin": "ast",
       "id": "src_gemini_webapi_types_modeloutput_modeloutput_deep_research_plan",
-      "community": 5,
+      "community": 25,
       "norm_label": ".deep_research_plan()"
     },
     {
@@ -3963,7 +4093,7 @@
       "source_location": "L4",
       "_origin": "ast",
       "id": "src_gemini_webapi_types_research_deepresearchplan",
-      "community": 5,
+      "community": 25,
       "norm_label": "deepresearchplan"
     },
     {
@@ -3973,7 +4103,7 @@
       "source_location": "L22",
       "_origin": "ast",
       "id": "src_gemini_webapi_types_research_deepresearchplan_repr",
-      "community": 5,
+      "community": 25,
       "norm_label": ".__repr__()"
     },
     {
@@ -4003,7 +4133,7 @@
       "source_location": "L5",
       "_origin": "ast",
       "id": "src_gemini_webapi_types_research_rationale_5",
-      "community": 5,
+      "community": 25,
       "norm_label": "structured deep research plan extracted from gemini's confirmation response."
     },
     {
@@ -4193,7 +4323,7 @@
       "source_location": "L222",
       "_origin": "ast",
       "id": "src_gemini_webapi_types_video_generatedmedia",
-      "community": 28,
+      "community": 23,
       "norm_label": "generatedmedia"
     },
     {
@@ -4213,7 +4343,7 @@
       "source_location": "L247",
       "_origin": "ast",
       "id": "src_gemini_webapi_types_video_generatedmedia_mp4_url",
-      "community": 28,
+      "community": 23,
       "norm_label": ".mp4_url()"
     },
     {
@@ -4223,7 +4353,7 @@
       "source_location": "L255",
       "_origin": "ast",
       "id": "src_gemini_webapi_types_video_generatedmedia_mp4_thumbnail",
-      "community": 28,
+      "community": 23,
       "norm_label": ".mp4_thumbnail()"
     },
     {
@@ -4233,7 +4363,7 @@
       "source_location": "L262",
       "_origin": "ast",
       "id": "src_gemini_webapi_types_video_generatedmedia_repr",
-      "community": 28,
+      "community": 23,
       "norm_label": ".__repr__()"
     },
     {
@@ -4333,7 +4463,7 @@
       "source_location": "L223",
       "_origin": "ast",
       "id": "src_gemini_webapi_types_video_rationale_223",
-      "community": 28,
+      "community": 23,
       "norm_label": "media (audio/video) generated by google's ai.      parameters     ----------"
     },
     {
@@ -4493,7 +4623,7 @@
       "source_location": "L95",
       "_origin": "ast",
       "id": "src_gemini_webapi_utils_parsing_get_nested_value",
-      "community": 52,
+      "community": 12,
       "norm_label": "get_nested_value()"
     },
     {
@@ -4523,7 +4653,7 @@
       "source_location": "L216",
       "_origin": "ast",
       "id": "src_gemini_webapi_utils_parsing_extract_json_from_response",
-      "community": 52,
+      "community": 1,
       "norm_label": "extract_json_from_response()"
     },
     {
@@ -4563,7 +4693,7 @@
       "source_location": "L98",
       "_origin": "ast",
       "id": "src_gemini_webapi_utils_parsing_rationale_98",
-      "community": 52,
+      "community": 12,
       "norm_label": "safely navigate through a nested structure (list or dict) using a sequence of ke"
     },
     {
@@ -4583,7 +4713,7 @@
       "source_location": "L217",
       "_origin": "ast",
       "id": "src_gemini_webapi_utils_parsing_rationale_217",
-      "community": 52,
+      "community": 1,
       "norm_label": "extract and normalize json content from a google api response."
     },
     {
@@ -4713,7 +4843,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "src_gemini_webapi_utils_rotate_1psidts",
-      "community": 11,
+      "community": 9,
       "norm_label": "rotate_1psidts.py"
     },
     {
@@ -4723,7 +4853,7 @@
       "source_location": "L14",
       "_origin": "ast",
       "id": "src_gemini_webapi_utils_rotate_1psidts_extract_cookie_value",
-      "community": 40,
+      "community": 9,
       "norm_label": "_extract_cookie_value()"
     },
     {
@@ -4733,7 +4863,7 @@
       "source_location": "",
       "_origin": "ast",
       "id": "src_gemini_webapi_utils_rotate_1psidts_py_cookies",
-      "community": 40,
+      "community": 9,
       "norm_label": "cookies"
     },
     {
@@ -4743,7 +4873,7 @@
       "source_location": "L26",
       "_origin": "ast",
       "id": "src_gemini_webapi_utils_rotate_1psidts_get_cookie_cache_dir",
-      "community": 40,
+      "community": 9,
       "norm_label": "_get_cookie_cache_dir()"
     },
     {
@@ -4753,7 +4883,7 @@
       "source_location": "",
       "_origin": "ast",
       "id": "src_gemini_webapi_utils_rotate_1psidts_py_path",
-      "community": 40,
+      "community": 9,
       "norm_label": "path"
     },
     {
@@ -4763,7 +4893,7 @@
       "source_location": "L35",
       "_origin": "ast",
       "id": "src_gemini_webapi_utils_rotate_1psidts_get_cookies_cache_path",
-      "community": 40,
+      "community": 9,
       "norm_label": "_get_cookies_cache_path()"
     },
     {
@@ -4773,7 +4903,7 @@
       "source_location": "L49",
       "_origin": "ast",
       "id": "src_gemini_webapi_utils_rotate_1psidts_rotate_1psidts",
-      "community": 40,
+      "community": 9,
       "norm_label": "rotate_1psidts()"
     },
     {
@@ -4783,7 +4913,7 @@
       "source_location": "",
       "_origin": "ast",
       "id": "src_gemini_webapi_utils_rotate_1psidts_py_asyncsession",
-      "community": 40,
+      "community": 9,
       "norm_label": "asyncsession"
     },
     {
@@ -4793,7 +4923,7 @@
       "source_location": "L109",
       "_origin": "ast",
       "id": "src_gemini_webapi_utils_rotate_1psidts_save_cookies",
-      "community": 40,
+      "community": 9,
       "norm_label": "save_cookies()"
     },
     {
@@ -4803,7 +4933,7 @@
       "source_location": "L15",
       "_origin": "ast",
       "id": "src_gemini_webapi_utils_rotate_1psidts_rationale_15",
-      "community": 40,
+      "community": 9,
       "norm_label": "extract a cookie value from a curl_cffi cookies jar."
     },
     {
@@ -4813,7 +4943,7 @@
       "source_location": "L27",
       "_origin": "ast",
       "id": "src_gemini_webapi_utils_rotate_1psidts_rationale_27",
-      "community": 40,
+      "community": 9,
       "norm_label": "lazy helper to get the cookie cache directory."
     },
     {
@@ -4823,7 +4953,7 @@
       "source_location": "L36",
       "_origin": "ast",
       "id": "src_gemini_webapi_utils_rotate_1psidts_rationale_36",
-      "community": 40,
+      "community": 9,
       "norm_label": "helper to get and ensure the cache file path based on __secure-1psid."
     },
     {
@@ -4833,7 +4963,7 @@
       "source_location": "L50",
       "_origin": "ast",
       "id": "src_gemini_webapi_utils_rotate_1psidts_rationale_50",
-      "community": 40,
+      "community": 9,
       "norm_label": "refresh the __secure-1psidts cookie and store the refreshed cookie value in cach"
     },
     {
@@ -4843,7 +4973,7 @@
       "source_location": "L110",
       "_origin": "ast",
       "id": "src_gemini_webapi_utils_rotate_1psidts_rationale_110",
-      "community": 40,
+      "community": 9,
       "norm_label": "save persistent cookies to cache file."
     },
     {
@@ -4853,7 +4983,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "src_gemini_webapi_utils_upload_file",
-      "community": 11,
+      "community": 9,
       "norm_label": "upload_file.py"
     },
     {
@@ -5033,7 +5163,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "tests_test_client_features",
-      "community": 11,
+      "community": 9,
       "norm_label": "test_client_features.py"
     },
     {
@@ -5183,7 +5313,7 @@
       "source_location": "L161",
       "_origin": "ast",
       "id": "tests_test_client_features_testgeminiclient_test_generation_with_gem",
-      "community": 6,
+      "community": 52,
       "norm_label": ".test_generation_with_gem()"
     },
     {
@@ -5313,7 +5443,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "tests_test_cookies",
-      "community": 0,
+      "community": 11,
       "norm_label": "test_cookies.py"
     },
     {
@@ -5323,7 +5453,7 @@
       "source_location": "L9",
       "_origin": "ast",
       "id": "tests_test_cookies_test_persist_cookies_creates_parent_directory",
-      "community": 0,
+      "community": 11,
       "norm_label": "test_persist_cookies_creates_parent_directory()"
     },
     {
@@ -5333,7 +5463,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "tests_test_cookies_rationale_1",
-      "community": 0,
+      "community": 11,
       "norm_label": "tests for cookie persistence helpers."
     },
     {
@@ -5343,7 +5473,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "tests_test_deep_research",
-      "community": 50,
+      "community": 9,
       "norm_label": "test_deep_research.py"
     },
     {
@@ -5353,7 +5483,7 @@
       "source_location": "L12",
       "_origin": "ast",
       "id": "tests_test_deep_research_testresearchmixin",
-      "community": 50,
+      "community": 9,
       "norm_label": "testresearchmixin"
     },
     {
@@ -5363,7 +5493,7 @@
       "source_location": "L13",
       "_origin": "ast",
       "id": "tests_test_deep_research_testresearchmixin_asyncsetup",
-      "community": 50,
+      "community": 9,
       "norm_label": ".asyncsetup()"
     },
     {
@@ -5373,7 +5503,7 @@
       "source_location": "L23",
       "_origin": "ast",
       "id": "tests_test_deep_research_testresearchmixin_asyncteardown",
-      "community": 50,
+      "community": 9,
       "norm_label": ".asyncteardown()"
     },
     {
@@ -5383,7 +5513,7 @@
       "source_location": "L27",
       "_origin": "ast",
       "id": "tests_test_deep_research_testresearchmixin_test_feature_availability",
-      "community": 50,
+      "community": 9,
       "norm_label": ".test_feature_availability()"
     },
     {
@@ -5393,7 +5523,7 @@
       "source_location": "L35",
       "_origin": "ast",
       "id": "tests_test_deep_research_testresearchmixin_test_create_research_plan",
-      "community": 50,
+      "community": 9,
       "norm_label": ".test_create_research_plan()"
     },
     {
@@ -5403,7 +5533,7 @@
       "source_location": "L45",
       "_origin": "ast",
       "id": "tests_test_deep_research_testresearchmixin_test_full_research_flow",
-      "community": 50,
+      "community": 9,
       "norm_label": ".test_full_research_flow()"
     },
     {
@@ -5413,7 +5543,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "tests_test_gem_mixin",
-      "community": 16,
+      "community": 9,
       "norm_label": "test_gem_mixin.py"
     },
     {
@@ -5423,7 +5553,7 @@
       "source_location": "L13",
       "_origin": "ast",
       "id": "tests_test_gem_mixin_testgemmixin",
-      "community": 16,
+      "community": 9,
       "norm_label": "testgemmixin"
     },
     {
@@ -5433,7 +5563,7 @@
       "source_location": "L14",
       "_origin": "ast",
       "id": "tests_test_gem_mixin_testgemmixin_asyncsetup",
-      "community": 16,
+      "community": 9,
       "norm_label": ".asyncsetup()"
     },
     {
@@ -5443,7 +5573,7 @@
       "source_location": "L24",
       "_origin": "ast",
       "id": "tests_test_gem_mixin_testgemmixin_asyncteardown",
-      "community": 16,
+      "community": 9,
       "norm_label": ".asyncteardown()"
     },
     {
@@ -5453,7 +5583,7 @@
       "source_location": "L28",
       "_origin": "ast",
       "id": "tests_test_gem_mixin_testgemmixin_test_fetch_gems",
-      "community": 16,
+      "community": 9,
       "norm_label": ".test_fetch_gems()"
     },
     {
@@ -5463,7 +5593,7 @@
       "source_location": "L42",
       "_origin": "ast",
       "id": "tests_test_gem_mixin_testgemmixin_test_create_gem",
-      "community": 16,
+      "community": 9,
       "norm_label": ".test_create_gem()"
     },
     {
@@ -5473,7 +5603,7 @@
       "source_location": "L51",
       "_origin": "ast",
       "id": "tests_test_gem_mixin_testgemmixin_test_update_gem",
-      "community": 16,
+      "community": 9,
       "norm_label": ".test_update_gem()"
     },
     {
@@ -5483,7 +5613,7 @@
       "source_location": "L73",
       "_origin": "ast",
       "id": "tests_test_gem_mixin_testgemmixin_test_delete_gem",
-      "community": 16,
+      "community": 9,
       "norm_label": ".test_delete_gem()"
     },
     {
@@ -5493,17 +5623,17 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "tests_test_openai_api",
-      "community": 18,
+      "community": 2,
       "norm_label": "test_openai_api.py"
     },
     {
       "label": "_settings()",
       "file_type": "code",
       "source_file": "tests/test_openai_api.py",
-      "source_location": "L29",
+      "source_location": "L30",
       "_origin": "ast",
       "id": "tests_test_openai_api_settings",
-      "community": 26,
+      "community": 2,
       "norm_label": "_settings()"
     },
     {
@@ -5513,14 +5643,14 @@
       "source_location": "",
       "_origin": "ast",
       "id": "tests_test_openai_api_py_path",
-      "community": 26,
+      "community": 2,
       "norm_label": "path"
     },
     {
       "label": "_runtime()",
       "file_type": "code",
       "source_file": "tests/test_openai_api.py",
-      "source_location": "L50",
+      "source_location": "L52",
       "_origin": "ast",
       "id": "tests_test_openai_api_runtime",
       "community": 2,
@@ -5530,107 +5660,107 @@
       "label": "_output()",
       "file_type": "code",
       "source_file": "tests/test_openai_api.py",
-      "source_location": "L69",
+      "source_location": "L73",
       "_origin": "ast",
       "id": "tests_test_openai_api_output",
-      "community": 18,
+      "community": 2,
       "norm_label": "_output()"
     },
     {
       "label": "test_parse_messages_flattens_system_and_user()",
       "file_type": "code",
       "source_file": "tests/test_openai_api.py",
-      "source_location": "L76",
+      "source_location": "L80",
       "_origin": "ast",
       "id": "tests_test_openai_api_test_parse_messages_flattens_system_and_user",
-      "community": 26,
+      "community": 2,
       "norm_label": "test_parse_messages_flattens_system_and_user()"
     },
     {
       "label": "test_parse_messages_decodes_image_url_data_uri()",
       "file_type": "code",
       "source_file": "tests/test_openai_api.py",
-      "source_location": "L89",
+      "source_location": "L93",
       "_origin": "ast",
       "id": "tests_test_openai_api_test_parse_messages_decodes_image_url_data_uri",
-      "community": 26,
+      "community": 2,
       "norm_label": "test_parse_messages_decodes_image_url_data_uri()"
     },
     {
       "label": "test_parse_messages_rejects_http_image_url()",
       "file_type": "code",
       "source_file": "tests/test_openai_api.py",
-      "source_location": "L112",
+      "source_location": "L116",
       "_origin": "ast",
       "id": "tests_test_openai_api_test_parse_messages_rejects_http_image_url",
-      "community": 26,
+      "community": 2,
       "norm_label": "test_parse_messages_rejects_http_image_url()"
     },
     {
       "label": "test_resolve_temporary_defaults_true()",
       "file_type": "code",
       "source_file": "tests/test_openai_api.py",
-      "source_location": "L130",
+      "source_location": "L134",
       "_origin": "ast",
       "id": "tests_test_openai_api_test_resolve_temporary_defaults_true",
-      "community": 26,
+      "community": 2,
       "norm_label": "test_resolve_temporary_defaults_true()"
     },
     {
       "label": "test_resolve_temporary_honors_body_flag()",
       "file_type": "code",
       "source_file": "tests/test_openai_api.py",
-      "source_location": "L135",
+      "source_location": "L139",
       "_origin": "ast",
       "id": "tests_test_openai_api_test_resolve_temporary_honors_body_flag",
-      "community": 26,
+      "community": 2,
       "norm_label": "test_resolve_temporary_honors_body_flag()"
     },
     {
       "label": "test_resolve_temporary_parses_string_false()",
       "file_type": "code",
       "source_file": "tests/test_openai_api.py",
-      "source_location": "L141",
+      "source_location": "L145",
       "_origin": "ast",
       "id": "tests_test_openai_api_test_resolve_temporary_parses_string_false",
-      "community": 26,
+      "community": 2,
       "norm_label": "test_resolve_temporary_parses_string_false()"
     },
     {
       "label": "test_finish_reason_length_when_max_tokens_exceeded()",
       "file_type": "code",
       "source_file": "tests/test_openai_api.py",
-      "source_location": "L148",
+      "source_location": "L152",
       "_origin": "ast",
       "id": "tests_test_openai_api_test_finish_reason_length_when_max_tokens_exceeded",
-      "community": 18,
+      "community": 2,
       "norm_label": "test_finish_reason_length_when_max_tokens_exceeded()"
     },
     {
       "label": "test_finish_reason_length_when_gemini_incomplete()",
       "file_type": "code",
       "source_file": "tests/test_openai_api.py",
-      "source_location": "L154",
+      "source_location": "L158",
       "_origin": "ast",
       "id": "tests_test_openai_api_test_finish_reason_length_when_gemini_incomplete",
-      "community": 18,
+      "community": 2,
       "norm_label": "test_finish_reason_length_when_gemini_incomplete()"
     },
     {
       "label": "test_finish_reason_stop_when_complete()",
       "file_type": "code",
       "source_file": "tests/test_openai_api.py",
-      "source_location": "L160",
+      "source_location": "L164",
       "_origin": "ast",
       "id": "tests_test_openai_api_test_finish_reason_stop_when_complete",
-      "community": 18,
+      "community": 2,
       "norm_label": "test_finish_reason_stop_when_complete()"
     },
     {
       "label": "test_resolve_request_timeout_from_extra_body()",
       "file_type": "code",
       "source_file": "tests/test_openai_api.py",
-      "source_location": "L166",
+      "source_location": "L170",
       "_origin": "ast",
       "id": "tests_test_openai_api_test_resolve_request_timeout_from_extra_body",
       "community": 7,
@@ -5640,7 +5770,7 @@
       "label": "test_resolve_request_timeout_rejects_invalid()",
       "file_type": "code",
       "source_file": "tests/test_openai_api.py",
-      "source_location": "L172",
+      "source_location": "L176",
       "_origin": "ast",
       "id": "tests_test_openai_api_test_resolve_request_timeout_rejects_invalid",
       "community": 7,
@@ -5650,87 +5780,87 @@
       "label": "test_chat_completion_payload_shape()",
       "file_type": "code",
       "source_file": "tests/test_openai_api.py",
-      "source_location": "L177",
+      "source_location": "L181",
       "_origin": "ast",
       "id": "tests_test_openai_api_test_chat_completion_payload_shape",
-      "community": 18,
+      "community": 2,
       "norm_label": "test_chat_completion_payload_shape()"
     },
     {
       "label": "test_exception_to_http_maps_usage_limit()",
       "file_type": "code",
       "source_file": "tests/test_openai_api.py",
-      "source_location": "L192",
+      "source_location": "L196",
       "_origin": "ast",
       "id": "tests_test_openai_api_test_exception_to_http_maps_usage_limit",
-      "community": 18,
+      "community": 7,
       "norm_label": "test_exception_to_http_maps_usage_limit()"
     },
     {
       "label": "test_handle_chat_completions_non_streaming()",
       "file_type": "code",
       "source_file": "tests/test_openai_api.py",
-      "source_location": "L198",
+      "source_location": "L202",
       "_origin": "ast",
       "id": "tests_test_openai_api_test_handle_chat_completions_non_streaming",
-      "community": 18,
+      "community": 2,
       "norm_label": "test_handle_chat_completions_non_streaming()"
     },
     {
       "label": "test_handle_chat_completions_passes_files_from_image_url()",
       "file_type": "code",
       "source_file": "tests/test_openai_api.py",
-      "source_location": "L227",
+      "source_location": "L231",
       "_origin": "ast",
       "id": "tests_test_openai_api_test_handle_chat_completions_passes_files_from_image_url",
-      "community": 18,
+      "community": 2,
       "norm_label": "test_handle_chat_completions_passes_files_from_image_url()"
     },
     {
       "label": "test_handle_chat_completions_requires_messages()",
       "file_type": "code",
       "source_file": "tests/test_openai_api.py",
-      "source_location": "L258",
+      "source_location": "L262",
       "_origin": "ast",
       "id": "tests_test_openai_api_test_handle_chat_completions_requires_messages",
-      "community": 18,
+      "community": 2,
       "norm_label": "test_handle_chat_completions_requires_messages()"
     },
     {
       "label": "test_handle_chat_completions_maps_upstream_errors()",
       "file_type": "code",
       "source_file": "tests/test_openai_api.py",
-      "source_location": "L267",
+      "source_location": "L271",
       "_origin": "ast",
       "id": "tests_test_openai_api_test_handle_chat_completions_maps_upstream_errors",
-      "community": 18,
+      "community": 2,
       "norm_label": "test_handle_chat_completions_maps_upstream_errors()"
     },
     {
       "label": "test_handle_chat_completions_streaming_upstream_error_before_first_chunk()",
       "file_type": "code",
       "source_file": "tests/test_openai_api.py",
-      "source_location": "L282",
+      "source_location": "L286",
       "_origin": "ast",
       "id": "tests_test_openai_api_test_handle_chat_completions_streaming_upstream_error_before_first_chunk",
-      "community": 18,
+      "community": 2,
       "norm_label": "test_handle_chat_completions_streaming_upstream_error_before_first_chunk()"
     },
     {
       "label": "test_handle_chat_completions_streaming_chunks()",
       "file_type": "code",
       "source_file": "tests/test_openai_api.py",
-      "source_location": "L306",
+      "source_location": "L310",
       "_origin": "ast",
       "id": "tests_test_openai_api_test_handle_chat_completions_streaming_chunks",
-      "community": 18,
+      "community": 2,
       "norm_label": "test_handle_chat_completions_streaming_chunks()"
     },
     {
       "label": "test_openai_models_payload_uses_model_name()",
       "file_type": "code",
       "source_file": "tests/test_openai_api.py",
-      "source_location": "L335",
+      "source_location": "L339",
       "_origin": "ast",
       "id": "tests_test_openai_api_test_openai_models_payload_uses_model_name",
       "community": 2,
@@ -5743,7 +5873,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "tests_test_openai_api_rationale_1",
-      "community": 18,
+      "community": 2,
       "norm_label": "tests for openai-compatible http shim helpers and handlers."
     },
     {
@@ -5823,7 +5953,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "tests_test_server_security",
-      "community": 32,
+      "community": 53,
       "norm_label": "test_server_security.py"
     },
     {
@@ -5833,7 +5963,7 @@
       "source_location": "L12",
       "_origin": "ast",
       "id": "tests_test_server_security_settings",
-      "community": 32,
+      "community": 53,
       "norm_label": "_settings()"
     },
     {
@@ -5843,14 +5973,14 @@
       "source_location": "",
       "_origin": "ast",
       "id": "tests_test_server_security_py_path",
-      "community": 32,
+      "community": 53,
       "norm_label": "path"
     },
     {
       "label": "test_http_startup_requires_api_key()",
       "file_type": "code",
       "source_file": "tests/test_server_security.py",
-      "source_location": "L33",
+      "source_location": "L34",
       "_origin": "ast",
       "id": "tests_test_server_security_test_http_startup_requires_api_key",
       "community": 53,
@@ -5860,40 +5990,40 @@
       "label": "test_resolve_allowed_image_accepts_png()",
       "file_type": "code",
       "source_file": "tests/test_server_security.py",
-      "source_location": "L56",
+      "source_location": "L58",
       "_origin": "ast",
       "id": "tests_test_server_security_test_resolve_allowed_image_accepts_png",
-      "community": 32,
+      "community": 53,
       "norm_label": "test_resolve_allowed_image_accepts_png()"
     },
     {
       "label": "test_resolve_allowed_image_rejects_outside_root()",
       "file_type": "code",
       "source_file": "tests/test_server_security.py",
-      "source_location": "L63",
+      "source_location": "L65",
       "_origin": "ast",
       "id": "tests_test_server_security_test_resolve_allowed_image_rejects_outside_root",
-      "community": 32,
+      "community": 53,
       "norm_label": "test_resolve_allowed_image_rejects_outside_root()"
     },
     {
       "label": "test_resolve_allowed_image_rejects_non_image()",
       "file_type": "code",
       "source_file": "tests/test_server_security.py",
-      "source_location": "L70",
+      "source_location": "L72",
       "_origin": "ast",
       "id": "tests_test_server_security_test_resolve_allowed_image_rejects_non_image",
-      "community": 32,
+      "community": 53,
       "norm_label": "test_resolve_allowed_image_rejects_non_image()"
     },
     {
       "label": "test_resolve_allowed_image_rejects_env_file()",
       "file_type": "code",
       "source_file": "tests/test_server_security.py",
-      "source_location": "L77",
+      "source_location": "L79",
       "_origin": "ast",
       "id": "tests_test_server_security_test_resolve_allowed_image_rejects_env_file",
-      "community": 32,
+      "community": 53,
       "norm_label": "test_resolve_allowed_image_rejects_env_file()"
     },
     {
@@ -5903,7 +6033,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "tests_test_server_security_rationale_1",
-      "community": 32,
+      "community": 53,
       "norm_label": "tests for mcp server security helpers."
     },
     {
@@ -5920,7 +6050,7 @@
       "label": "test_gate_rejects_second_acquire()",
       "file_type": "code",
       "source_file": "tests/test_session_hardening.py",
-      "source_location": "L15",
+      "source_location": "L17",
       "_origin": "ast",
       "id": "tests_test_session_hardening_test_gate_rejects_second_acquire",
       "community": 2,
@@ -5930,7 +6060,7 @@
       "label": "test_gate_force_release_allows_reacquire()",
       "file_type": "code",
       "source_file": "tests/test_session_hardening.py",
-      "source_location": "L27",
+      "source_location": "L29",
       "_origin": "ast",
       "id": "tests_test_session_hardening_test_gate_force_release_allows_reacquire",
       "community": 2,
@@ -5940,17 +6070,37 @@
       "label": "test_health_ready()",
       "file_type": "code",
       "source_file": "tests/test_session_hardening.py",
-      "source_location": "L47",
+      "source_location": "L49",
       "_origin": "ast",
       "id": "tests_test_session_hardening_test_health_ready",
       "community": 2,
       "norm_label": "test_health_ready()"
     },
     {
+      "label": "test_health_unauthenticated()",
+      "file_type": "code",
+      "source_file": "tests/test_session_hardening.py",
+      "source_location": "L56",
+      "_origin": "ast",
+      "id": "tests_test_session_hardening_test_health_unauthenticated",
+      "community": 2,
+      "norm_label": "test_health_unauthenticated()"
+    },
+    {
+      "label": "test_handle_chat_completions_fails_fast_when_unauthenticated()",
+      "file_type": "code",
+      "source_file": "tests/test_session_hardening.py",
+      "source_location": "L65",
+      "_origin": "ast",
+      "id": "tests_test_session_hardening_test_handle_chat_completions_fails_fast_when_unauthenticated",
+      "community": 2,
+      "norm_label": "test_handle_chat_completions_fails_fast_when_unauthenticated()"
+    },
+    {
       "label": "test_health_stuck()",
       "file_type": "code",
       "source_file": "tests/test_session_hardening.py",
-      "source_location": "L54",
+      "source_location": "L85",
       "_origin": "ast",
       "id": "tests_test_session_hardening_test_health_stuck",
       "community": 2,
@@ -5960,7 +6110,7 @@
       "label": "test_handle_chat_completions_returns_503_when_busy()",
       "file_type": "code",
       "source_file": "tests/test_session_hardening.py",
-      "source_location": "L75",
+      "source_location": "L106",
       "_origin": "ast",
       "id": "tests_test_session_hardening_test_handle_chat_completions_returns_503_when_busy",
       "community": 2,
@@ -8437,6 +8587,16 @@
       "norm_label": "cross-reference"
     },
     {
+      "label": "Resolution (2026-06-29)",
+      "file_type": "document",
+      "source_file": "docs/KNOWN-ISSUE-bulk-extraction-wedge-2026-06-29.md",
+      "source_location": "L88",
+      "_origin": "ast",
+      "id": "docs_known_issue_bulk_extraction_wedge_2026_06_29_resolution_2026_06_29",
+      "community": 35,
+      "norm_label": "resolution (2026-06-29)"
+    },
+    {
       "label": "MCP_SERVER.md",
       "file_type": "document",
       "source_file": "docs/MCP_SERVER.md",
@@ -8510,7 +8670,7 @@
       "label": "Environment variables",
       "file_type": "document",
       "source_file": "docs/MCP_SERVER.md",
-      "source_location": "L85",
+      "source_location": "L86",
       "_origin": "ast",
       "id": "docs_mcp_server_environment_variables",
       "community": 35,
@@ -8520,7 +8680,7 @@
       "label": "MCP tools (15)",
       "file_type": "document",
       "source_file": "docs/MCP_SERVER.md",
-      "source_location": "L110",
+      "source_location": "L112",
       "_origin": "ast",
       "id": "docs_mcp_server_mcp_tools_15",
       "community": 35,
@@ -8530,7 +8690,7 @@
       "label": "OpenAI-compatible client",
       "file_type": "document",
       "source_file": "docs/MCP_SERVER.md",
-      "source_location": "L132",
+      "source_location": "L134",
       "_origin": "ast",
       "id": "docs_mcp_server_openai_compatible_client",
       "community": 35,
@@ -8540,7 +8700,7 @@
       "label": "When to use HTTP vs MCP stdio",
       "file_type": "document",
       "source_file": "docs/MCP_SERVER.md",
-      "source_location": "L136",
+      "source_location": "L138",
       "_origin": "ast",
       "id": "docs_mcp_server_when_to_use_http_vs_mcp_stdio",
       "community": 35,
@@ -8550,7 +8710,7 @@
       "label": "Recommended environment for long jobs",
       "file_type": "document",
       "source_file": "docs/MCP_SERVER.md",
-      "source_location": "L143",
+      "source_location": "L145",
       "_origin": "ast",
       "id": "docs_mcp_server_recommended_environment_for_long_jobs",
       "community": 35,
@@ -8560,7 +8720,7 @@
       "label": "Concurrency and session hardening",
       "file_type": "document",
       "source_file": "docs/MCP_SERVER.md",
-      "source_location": "L167",
+      "source_location": "L169",
       "_origin": "ast",
       "id": "docs_mcp_server_concurrency_and_session_hardening",
       "community": 35,
@@ -8570,7 +8730,7 @@
       "label": "Supported `/v1/chat/completions` fields",
       "file_type": "document",
       "source_file": "docs/MCP_SERVER.md",
-      "source_location": "L179",
+      "source_location": "L184",
       "_origin": "ast",
       "id": "docs_mcp_server_supported_v1_chat_completions_fields",
       "community": 35,
@@ -8580,7 +8740,7 @@
       "label": "Error responses",
       "file_type": "document",
       "source_file": "docs/MCP_SERVER.md",
-      "source_location": "L194",
+      "source_location": "L199",
       "_origin": "ast",
       "id": "docs_mcp_server_error_responses",
       "community": 35,
@@ -8590,7 +8750,7 @@
       "label": "`finish_reason` semantics",
       "file_type": "document",
       "source_file": "docs/MCP_SERVER.md",
-      "source_location": "L209",
+      "source_location": "L214",
       "_origin": "ast",
       "id": "docs_mcp_server_finish_reason_semantics",
       "community": 35,
@@ -8600,7 +8760,7 @@
       "label": "Python SDK example",
       "file_type": "document",
       "source_file": "docs/MCP_SERVER.md",
-      "source_location": "L219",
+      "source_location": "L224",
       "_origin": "ast",
       "id": "docs_mcp_server_python_sdk_example",
       "community": 35,
@@ -8610,7 +8770,7 @@
       "label": "Example: graphify via custom OpenAI provider",
       "file_type": "document",
       "source_file": "docs/MCP_SERVER.md",
-      "source_location": "L256",
+      "source_location": "L261",
       "_origin": "ast",
       "id": "docs_mcp_server_example_graphify_via_custom_openai_provider",
       "community": 35,
@@ -8620,7 +8780,7 @@
       "label": "Security",
       "file_type": "document",
       "source_file": "docs/MCP_SERVER.md",
-      "source_location": "L269",
+      "source_location": "L274",
       "_origin": "ast",
       "id": "docs_mcp_server_security",
       "community": 35,
@@ -8630,7 +8790,7 @@
       "label": "HTTP bearer auth (fail closed)",
       "file_type": "document",
       "source_file": "docs/MCP_SERVER.md",
-      "source_location": "L271",
+      "source_location": "L276",
       "_origin": "ast",
       "id": "docs_mcp_server_http_bearer_auth_fail_closed",
       "community": 35,
@@ -8640,7 +8800,7 @@
       "label": "Local image uploads (`gemini_generate`)",
       "file_type": "document",
       "source_file": "docs/MCP_SERVER.md",
-      "source_location": "L278",
+      "source_location": "L283",
       "_origin": "ast",
       "id": "docs_mcp_server_local_image_uploads_gemini_generate",
       "community": 35,
@@ -8650,7 +8810,7 @@
       "label": "Cursor wiring",
       "file_type": "document",
       "source_file": "docs/MCP_SERVER.md",
-      "source_location": "L291",
+      "source_location": "L296",
       "_origin": "ast",
       "id": "docs_mcp_server_cursor_wiring",
       "community": 35,
@@ -8660,7 +8820,7 @@
       "label": "User-level install (recommended)",
       "file_type": "document",
       "source_file": "docs/MCP_SERVER.md",
-      "source_location": "L293",
+      "source_location": "L298",
       "_origin": "ast",
       "id": "docs_mcp_server_user_level_install_recommended",
       "community": 35,
@@ -8670,7 +8830,7 @@
       "label": "Project-level config (dev checkout)",
       "file_type": "document",
       "source_file": "docs/MCP_SERVER.md",
-      "source_location": "L316",
+      "source_location": "L321",
       "_origin": "ast",
       "id": "docs_mcp_server_project_level_config_dev_checkout",
       "community": 35,
@@ -8680,7 +8840,7 @@
       "label": "MCP development skills",
       "file_type": "document",
       "source_file": "docs/MCP_SERVER.md",
-      "source_location": "L337",
+      "source_location": "L342",
       "_origin": "ast",
       "id": "docs_mcp_server_mcp_development_skills",
       "community": 35,
@@ -8690,7 +8850,7 @@
       "label": "Troubleshooting",
       "file_type": "document",
       "source_file": "docs/MCP_SERVER.md",
-      "source_location": "L347",
+      "source_location": "L352",
       "_origin": "ast",
       "id": "docs_mcp_server_troubleshooting",
       "community": 35,
@@ -8700,7 +8860,7 @@
       "label": "Browser cookie auth on Linux",
       "file_type": "document",
       "source_file": "docs/MCP_SERVER.md",
-      "source_location": "L349",
+      "source_location": "L354",
       "_origin": "ast",
       "id": "docs_mcp_server_browser_cookie_auth_on_linux",
       "community": 35,
@@ -8710,7 +8870,7 @@
       "label": "Package layout",
       "file_type": "document",
       "source_file": "docs/MCP_SERVER.md",
-      "source_location": "L361",
+      "source_location": "L366",
       "_origin": "ast",
       "id": "docs_mcp_server_package_layout",
       "community": 35,
@@ -10122,7 +10282,7 @@
       "confidence": "INFERRED",
       "confidence_score": 0.8,
       "source_file": "tests/test_openai_api.py",
-      "source_location": "L279",
+      "source_location": "L283",
       "weight": 1.0,
       "source": "tests_test_openai_api_test_handle_chat_completions_maps_upstream_errors",
       "target": "cli_run"
@@ -10133,7 +10293,7 @@
       "confidence": "INFERRED",
       "confidence_score": 0.8,
       "source_file": "tests/test_openai_api.py",
-      "source_location": "L224",
+      "source_location": "L228",
       "weight": 1.0,
       "source": "tests_test_openai_api_test_handle_chat_completions_non_streaming",
       "target": "cli_run"
@@ -10144,7 +10304,7 @@
       "confidence": "INFERRED",
       "confidence_score": 0.8,
       "source_file": "tests/test_openai_api.py",
-      "source_location": "L255",
+      "source_location": "L259",
       "weight": 1.0,
       "source": "tests_test_openai_api_test_handle_chat_completions_passes_files_from_image_url",
       "target": "cli_run"
@@ -10155,7 +10315,7 @@
       "confidence": "INFERRED",
       "confidence_score": 0.8,
       "source_file": "tests/test_openai_api.py",
-      "source_location": "L264",
+      "source_location": "L268",
       "weight": 1.0,
       "source": "tests_test_openai_api_test_handle_chat_completions_requires_messages",
       "target": "cli_run"
@@ -10166,7 +10326,7 @@
       "confidence": "INFERRED",
       "confidence_score": 0.8,
       "source_file": "tests/test_openai_api.py",
-      "source_location": "L332",
+      "source_location": "L336",
       "weight": 1.0,
       "source": "tests_test_openai_api_test_handle_chat_completions_streaming_chunks",
       "target": "cli_run"
@@ -10177,7 +10337,7 @@
       "confidence": "INFERRED",
       "confidence_score": 0.8,
       "source_file": "tests/test_openai_api.py",
-      "source_location": "L303",
+      "source_location": "L307",
       "weight": 1.0,
       "source": "tests_test_openai_api_test_handle_chat_completions_streaming_upstream_error_before_first_chunk",
       "target": "cli_run"
@@ -10188,7 +10348,7 @@
       "confidence": "INFERRED",
       "confidence_score": 0.8,
       "source_file": "tests/test_session_hardening.py",
-      "source_location": "L44",
+      "source_location": "L46",
       "weight": 1.0,
       "source": "tests_test_session_hardening_test_gate_force_release_allows_reacquire",
       "target": "cli_run"
@@ -10199,7 +10359,7 @@
       "confidence": "INFERRED",
       "confidence_score": 0.8,
       "source_file": "tests/test_session_hardening.py",
-      "source_location": "L24",
+      "source_location": "L26",
       "weight": 1.0,
       "source": "tests_test_session_hardening_test_gate_rejects_second_acquire",
       "target": "cli_run"
@@ -10210,7 +10370,18 @@
       "confidence": "INFERRED",
       "confidence_score": 0.8,
       "source_file": "tests/test_session_hardening.py",
-      "source_location": "L95",
+      "source_location": "L82",
+      "weight": 1.0,
+      "source": "tests_test_session_hardening_test_handle_chat_completions_fails_fast_when_unauthenticated",
+      "target": "cli_run"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": "tests/test_session_hardening.py",
+      "source_location": "L126",
       "weight": 1.0,
       "source": "tests_test_session_hardening_test_handle_chat_completions_returns_503_when_busy",
       "target": "cli_run"
@@ -10221,7 +10392,7 @@
       "confidence": "INFERRED",
       "confidence_score": 0.8,
       "source_file": "tests/test_session_hardening.py",
-      "source_location": "L72",
+      "source_location": "L103",
       "weight": 1.0,
       "source": "tests_test_session_hardening_test_health_stuck",
       "target": "cli_run"
@@ -11183,7 +11354,7 @@
       "context": "generic_arg",
       "confidence": "EXTRACTED",
       "source_file": "src/gemini_webapi/server/runtime.py",
-      "source_location": "L29",
+      "source_location": "L31",
       "weight": 1.0,
       "source": "src_gemini_webapi_server_runtime_geminiruntime_build_client",
       "target": "src_gemini_webapi_client_geminiclient",
@@ -11194,7 +11365,7 @@
       "context": "return_type",
       "confidence": "EXTRACTED",
       "source_file": "src/gemini_webapi/server/runtime.py",
-      "source_location": "L113",
+      "source_location": "L115",
       "weight": 1.0,
       "source": "src_gemini_webapi_server_runtime_geminiruntime_gemini",
       "target": "src_gemini_webapi_client_geminiclient",
@@ -14582,6 +14753,28 @@
       "relation": "imports_from",
       "context": "import",
       "confidence": "EXTRACTED",
+      "source_file": "src/gemini_webapi/server/runtime.py",
+      "source_location": "L12",
+      "weight": 1.0,
+      "source": "src_gemini_webapi_server_runtime",
+      "target": "src_gemini_webapi_constants",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "src/gemini_webapi/server/session_health.py",
+      "source_location": "L5",
+      "weight": 1.0,
+      "source": "src_gemini_webapi_server_session_health",
+      "target": "src_gemini_webapi_constants",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
       "source_file": "src/gemini_webapi/types/availablemodel.py",
       "source_location": "L4",
       "weight": 1.0,
@@ -14652,6 +14845,28 @@
       "source_location": "L7",
       "weight": 1.0,
       "source": "tests_test_client_features",
+      "target": "src_gemini_webapi_constants",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "tests/test_openai_api.py",
+      "source_location": "L13",
+      "weight": 1.0,
+      "source": "tests_test_openai_api",
+      "target": "src_gemini_webapi_constants",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "tests/test_session_hardening.py",
+      "source_location": "L11",
+      "weight": 1.0,
+      "source": "tests_test_session_hardening",
       "target": "src_gemini_webapi_constants",
       "confidence_score": 1.0
     },
@@ -14959,6 +15174,61 @@
       "confidence_score": 1.0
     },
     {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "src/gemini_webapi/server/runtime.py",
+      "source_location": "L12",
+      "weight": 1.0,
+      "source": "src_gemini_webapi_server_runtime",
+      "target": "src_gemini_webapi_constants_accountstatus",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "src/gemini_webapi/server/session_health.py",
+      "source_location": "L5",
+      "weight": 1.0,
+      "source": "src_gemini_webapi_server_session_health",
+      "target": "src_gemini_webapi_constants_accountstatus",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "references",
+      "context": "parameter_type",
+      "confidence": "EXTRACTED",
+      "source_file": "src/gemini_webapi/server/session_health.py",
+      "source_location": "L19",
+      "weight": 1.0,
+      "source": "src_gemini_webapi_server_session_health_account_state_name",
+      "target": "src_gemini_webapi_constants_accountstatus",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "references",
+      "context": "parameter_type",
+      "confidence": "EXTRACTED",
+      "source_file": "src/gemini_webapi/server/session_health.py",
+      "source_location": "L27",
+      "weight": 1.0,
+      "source": "src_gemini_webapi_server_session_health_is_account_ready",
+      "target": "src_gemini_webapi_constants_accountstatus",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "references",
+      "context": "parameter_type",
+      "confidence": "EXTRACTED",
+      "source_file": "src/gemini_webapi/server/session_health.py",
+      "source_location": "L40",
+      "weight": 1.0,
+      "source": "src_gemini_webapi_server_session_health_merge_session_health",
+      "target": "src_gemini_webapi_constants_accountstatus",
+      "confidence_score": 1.0
+    },
+    {
       "relation": "inherits",
       "confidence": "EXTRACTED",
       "source_file": "src/gemini_webapi/constants.py",
@@ -15095,7 +15365,7 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "src/gemini_webapi/server/runtime.py",
-      "source_location": "L12",
+      "source_location": "L13",
       "weight": 1.0,
       "source": "src_gemini_webapi_server_runtime",
       "target": "src_gemini_webapi_exceptions",
@@ -15161,7 +15431,7 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "tests/test_openai_api.py",
-      "source_location": "L13",
+      "source_location": "L14",
       "weight": 1.0,
       "source": "tests_test_openai_api",
       "target": "src_gemini_webapi_exceptions",
@@ -15203,7 +15473,7 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "src/gemini_webapi/server/runtime.py",
-      "source_location": "L12",
+      "source_location": "L13",
       "weight": 1.0,
       "source": "src_gemini_webapi_server_runtime",
       "target": "src_gemini_webapi_exceptions_autherror",
@@ -15215,9 +15485,20 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/gemini_webapi/server/runtime.py",
-      "source_location": "L39",
+      "source_location": "L41",
       "weight": 1.0,
       "source": "src_gemini_webapi_server_runtime_geminiruntime_build_client",
+      "target": "src_gemini_webapi_exceptions_autherror"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "src/gemini_webapi/server/runtime.py",
+      "source_location": "L172",
+      "weight": 1.0,
+      "source": "src_gemini_webapi_server_runtime_geminiruntime_ensure_can_generate",
       "target": "src_gemini_webapi_exceptions_autherror"
     },
     {
@@ -15451,7 +15732,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "src/gemini_webapi/server/openai_api.py",
-      "source_location": "L102",
+      "source_location": "L125",
       "weight": 1.0,
       "source": "src_gemini_webapi_server_openai_api_stream_chat_events",
       "target": "src_gemini_webapi_exceptions_timeouterror",
@@ -15473,7 +15754,7 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "src/gemini_webapi/server/runtime.py",
-      "source_location": "L12",
+      "source_location": "L13",
       "weight": 1.0,
       "source": "src_gemini_webapi_server_runtime",
       "target": "src_gemini_webapi_exceptions_timeouterror",
@@ -15516,7 +15797,7 @@
       "confidence": "INFERRED",
       "confidence_score": 0.8,
       "source_file": "tests/test_openai_api.py",
-      "source_location": "L193",
+      "source_location": "L197",
       "weight": 1.0,
       "source": "tests_test_openai_api_test_exception_to_http_maps_usage_limit",
       "target": "src_gemini_webapi_exceptions_usagelimitexceeded"
@@ -15705,7 +15986,7 @@
       "confidence": "INFERRED",
       "confidence_score": 0.8,
       "source_file": "tests/test_server_security.py",
-      "source_location": "L53",
+      "source_location": "L55",
       "weight": 1.0,
       "source": "tests_test_server_security_test_http_startup_requires_api_key",
       "target": "src_gemini_webapi_server_auth_validate_http_startup"
@@ -15883,7 +16164,7 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "src/gemini_webapi/server/runtime.py",
-      "source_location": "L15",
+      "source_location": "L16",
       "weight": 1.0,
       "source": "src_gemini_webapi_server_runtime",
       "target": "src_gemini_webapi_server_cookies",
@@ -15905,7 +16186,7 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "src/gemini_webapi/server/runtime.py",
-      "source_location": "L15",
+      "source_location": "L16",
       "weight": 1.0,
       "source": "src_gemini_webapi_server_runtime",
       "target": "src_gemini_webapi_server_cookies_load_cookies_with_meta",
@@ -15917,9 +16198,20 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/gemini_webapi/server/runtime.py",
-      "source_location": "L32",
+      "source_location": "L34",
       "weight": 1.0,
       "source": "src_gemini_webapi_server_runtime_geminiruntime_build_client",
+      "target": "src_gemini_webapi_server_cookies_load_cookies_with_meta"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "src/gemini_webapi/server/runtime.py",
+      "source_location": "L132",
+      "weight": 1.0,
+      "source": "src_gemini_webapi_server_runtime_geminiruntime_try_refresh_auth",
       "target": "src_gemini_webapi_server_cookies_load_cookies_with_meta"
     },
     {
@@ -15938,7 +16230,7 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "src/gemini_webapi/server/runtime.py",
-      "source_location": "L15",
+      "source_location": "L16",
       "weight": 1.0,
       "source": "src_gemini_webapi_server_runtime",
       "target": "src_gemini_webapi_server_cookies_persist_cookies",
@@ -15950,7 +16242,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/gemini_webapi/server/runtime.py",
-      "source_location": "L103",
+      "source_location": "L105",
       "weight": 1.0,
       "source": "src_gemini_webapi_server_runtime_geminiruntime_close",
       "target": "src_gemini_webapi_server_cookies_persist_cookies"
@@ -15961,9 +16253,20 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/gemini_webapi/server/runtime.py",
-      "source_location": "L74",
+      "source_location": "L76",
       "weight": 1.0,
       "source": "src_gemini_webapi_server_runtime_geminiruntime_create",
+      "target": "src_gemini_webapi_server_cookies_persist_cookies"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "src/gemini_webapi/server/runtime.py",
+      "source_location": "L158",
+      "weight": 1.0,
+      "source": "src_gemini_webapi_server_runtime_geminiruntime_try_refresh_auth",
       "target": "src_gemini_webapi_server_cookies_persist_cookies"
     },
     {
@@ -16068,7 +16371,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "src/gemini_webapi/server/mcp_app.py",
-      "source_location": "L40",
+      "source_location": "L41",
       "weight": 1.0,
       "source": "src_gemini_webapi_server_mcp_app",
       "target": "src_gemini_webapi_server_mcp_app_build_mcp",
@@ -16330,7 +16633,7 @@
       "context": "return_type",
       "confidence": "EXTRACTED",
       "source_file": "src/gemini_webapi/server/mcp_app.py",
-      "source_location": "L40",
+      "source_location": "L41",
       "weight": 1.0,
       "source": "src_gemini_webapi_server_mcp_app_build_mcp",
       "target": "fastmcp",
@@ -16341,7 +16644,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "src/gemini_webapi/server/mcp_app.py",
-      "source_location": "L288",
+      "source_location": "L289",
       "weight": 1.0,
       "source": "src_gemini_webapi_server_mcp_app_build_mcp",
       "target": "src_gemini_webapi_server_openai_api_register_openai_routes",
@@ -16352,7 +16655,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "src/gemini_webapi/server/mcp_app.py",
-      "source_location": "L133",
+      "source_location": "L134",
       "weight": 1.0,
       "source": "src_gemini_webapi_server_mcp_app_build_mcp",
       "target": "src_gemini_webapi_server_serialize_chat_history_to_dict",
@@ -16363,7 +16666,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "src/gemini_webapi/server/mcp_app.py",
-      "source_location": "L122",
+      "source_location": "L123",
       "weight": 1.0,
       "source": "src_gemini_webapi_server_mcp_app_build_mcp",
       "target": "src_gemini_webapi_server_serialize_chat_info_list",
@@ -16374,7 +16677,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "src/gemini_webapi/server/mcp_app.py",
-      "source_location": "L92",
+      "source_location": "L93",
       "weight": 1.0,
       "source": "src_gemini_webapi_server_mcp_app_build_mcp",
       "target": "src_gemini_webapi_server_serialize_dumps",
@@ -16385,7 +16688,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "src/gemini_webapi/server/mcp_app.py",
-      "source_location": "L242",
+      "source_location": "L243",
       "weight": 1.0,
       "source": "src_gemini_webapi_server_mcp_app_build_mcp",
       "target": "src_gemini_webapi_server_serialize_gem_to_dict",
@@ -16396,7 +16699,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "src/gemini_webapi/server/mcp_app.py",
-      "source_location": "L92",
+      "source_location": "L93",
       "weight": 1.0,
       "source": "src_gemini_webapi_server_mcp_app_build_mcp",
       "target": "src_gemini_webapi_server_serialize_model_output_to_dict",
@@ -16407,7 +16710,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "src/gemini_webapi/server/mcp_app.py",
-      "source_location": "L232",
+      "source_location": "L233",
       "weight": 1.0,
       "source": "src_gemini_webapi_server_mcp_app_build_mcp",
       "target": "src_gemini_webapi_server_serialize_research_result_to_dict",
@@ -16418,7 +16721,7 @@
       "context": "parameter_type",
       "confidence": "EXTRACTED",
       "source_file": "src/gemini_webapi/server/mcp_app.py",
-      "source_location": "L40",
+      "source_location": "L41",
       "weight": 1.0,
       "source": "src_gemini_webapi_server_mcp_app_build_mcp",
       "target": "src_gemini_webapi_server_settings_serversettings",
@@ -16429,7 +16732,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "src/gemini_webapi/server/mcp_app.py",
-      "source_location": "L84",
+      "source_location": "L85",
       "weight": 1.0,
       "source": "src_gemini_webapi_server_mcp_app_build_mcp",
       "target": "src_gemini_webapi_server_upload_guard_resolve_allowed_image",
@@ -16439,7 +16742,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "src/gemini_webapi/server/openai_api.py",
-      "source_location": "L35",
+      "source_location": "L36",
       "weight": 1.0,
       "source": "src_gemini_webapi_server_openai_api",
       "target": "src_gemini_webapi_server_openai_api_busy_response",
@@ -16449,7 +16752,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "src/gemini_webapi/server/openai_api.py",
-      "source_location": "L137",
+      "source_location": "L160",
       "weight": 1.0,
       "source": "src_gemini_webapi_server_openai_api",
       "target": "src_gemini_webapi_server_openai_api_handle_chat_completions",
@@ -16459,7 +16762,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "src/gemini_webapi/server/openai_api.py",
-      "source_location": "L63",
+      "source_location": "L64",
       "weight": 1.0,
       "source": "src_gemini_webapi_server_openai_api",
       "target": "src_gemini_webapi_server_openai_api_health_payload",
@@ -16469,7 +16772,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "src/gemini_webapi/server/openai_api.py",
-      "source_location": "L46",
+      "source_location": "L47",
       "weight": 1.0,
       "source": "src_gemini_webapi_server_openai_api",
       "target": "src_gemini_webapi_server_openai_api_openai_models_payload",
@@ -16479,7 +16782,17 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "src/gemini_webapi/server/openai_api.py",
-      "source_location": "L225",
+      "source_location": "L70",
+      "weight": 1.0,
+      "source": "src_gemini_webapi_server_openai_api",
+      "target": "src_gemini_webapi_server_openai_api_ready_payload",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/gemini_webapi/server/openai_api.py",
+      "source_location": "L249",
       "weight": 1.0,
       "source": "src_gemini_webapi_server_openai_api",
       "target": "src_gemini_webapi_server_openai_api_register_openai_routes",
@@ -16489,7 +16802,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "src/gemini_webapi/server/openai_api.py",
-      "source_location": "L27",
+      "source_location": "L28",
       "weight": 1.0,
       "source": "src_gemini_webapi_server_openai_api",
       "target": "src_gemini_webapi_server_openai_api_runtime_from_mcp",
@@ -16499,7 +16812,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "src/gemini_webapi/server/openai_api.py",
-      "source_location": "L70",
+      "source_location": "L93",
       "weight": 1.0,
       "source": "src_gemini_webapi_server_openai_api",
       "target": "src_gemini_webapi_server_openai_api_stream_chat_events",
@@ -16649,11 +16962,33 @@
       "confidence_score": 1.0
     },
     {
+      "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "src/gemini_webapi/server/openai_api.py",
+      "source_location": "L25",
+      "weight": 1.0,
+      "source": "src_gemini_webapi_server_openai_api",
+      "target": "src_gemini_webapi_server_session_health",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "src/gemini_webapi/server/openai_api.py",
+      "source_location": "L25",
+      "weight": 1.0,
+      "source": "src_gemini_webapi_server_openai_api",
+      "target": "src_gemini_webapi_server_session_health_readiness_http_code",
+      "confidence_score": 1.0
+    },
+    {
       "relation": "references",
       "context": "return_type",
       "confidence": "EXTRACTED",
       "source_file": "src/gemini_webapi/server/openai_api.py",
-      "source_location": "L27",
+      "source_location": "L28",
       "weight": 1.0,
       "source": "src_gemini_webapi_server_openai_api_runtime_from_mcp",
       "target": "src_gemini_webapi_server_runtime_geminiruntime",
@@ -16664,7 +16999,7 @@
       "context": "return_type",
       "confidence": "EXTRACTED",
       "source_file": "src/gemini_webapi/server/openai_api.py",
-      "source_location": "L35",
+      "source_location": "L36",
       "weight": 1.0,
       "source": "src_gemini_webapi_server_openai_api_busy_response",
       "target": "jsonresponse",
@@ -16675,7 +17010,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "src/gemini_webapi/server/openai_api.py",
-      "source_location": "L37",
+      "source_location": "L38",
       "weight": 1.0,
       "source": "src_gemini_webapi_server_openai_api_busy_response",
       "target": "src_gemini_webapi_server_openai_helpers_openai_error_payload",
@@ -16686,7 +17021,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "src/gemini_webapi/server/openai_api.py",
-      "source_location": "L179",
+      "source_location": "L203",
       "weight": 1.0,
       "source": "src_gemini_webapi_server_openai_api_handle_chat_completions",
       "target": "src_gemini_webapi_server_openai_api_busy_response",
@@ -16697,7 +17032,7 @@
       "context": "return_type",
       "confidence": "EXTRACTED",
       "source_file": "src/gemini_webapi/server/openai_api.py",
-      "source_location": "L137",
+      "source_location": "L160",
       "weight": 1.0,
       "source": "src_gemini_webapi_server_openai_api_handle_chat_completions",
       "target": "jsonresponse",
@@ -16708,7 +17043,7 @@
       "context": "generic_arg",
       "confidence": "EXTRACTED",
       "source_file": "src/gemini_webapi/server/openai_api.py",
-      "source_location": "L46",
+      "source_location": "L47",
       "weight": 1.0,
       "source": "src_gemini_webapi_server_openai_api_openai_models_payload",
       "target": "src_gemini_webapi_server_openai_api_py_any",
@@ -16719,7 +17054,7 @@
       "context": "parameter_type",
       "confidence": "EXTRACTED",
       "source_file": "src/gemini_webapi/server/openai_api.py",
-      "source_location": "L46",
+      "source_location": "L47",
       "weight": 1.0,
       "source": "src_gemini_webapi_server_openai_api_openai_models_payload",
       "target": "src_gemini_webapi_server_runtime_geminiruntime",
@@ -16731,7 +17066,7 @@
       "confidence": "INFERRED",
       "confidence_score": 0.8,
       "source_file": "tests/test_openai_api.py",
-      "source_location": "L341",
+      "source_location": "L345",
       "weight": 1.0,
       "source": "tests_test_openai_api_test_openai_models_payload_uses_model_name",
       "target": "src_gemini_webapi_server_openai_api_openai_models_payload"
@@ -16741,7 +17076,7 @@
       "context": "generic_arg",
       "confidence": "EXTRACTED",
       "source_file": "src/gemini_webapi/server/openai_api.py",
-      "source_location": "L137",
+      "source_location": "L160",
       "weight": 1.0,
       "source": "src_gemini_webapi_server_openai_api_handle_chat_completions",
       "target": "src_gemini_webapi_server_openai_api_py_any",
@@ -16752,9 +17087,20 @@
       "context": "generic_arg",
       "confidence": "EXTRACTED",
       "source_file": "src/gemini_webapi/server/openai_api.py",
-      "source_location": "L63",
+      "source_location": "L64",
       "weight": 1.0,
       "source": "src_gemini_webapi_server_openai_api_health_payload",
+      "target": "src_gemini_webapi_server_openai_api_py_any",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "references",
+      "context": "generic_arg",
+      "confidence": "EXTRACTED",
+      "source_file": "src/gemini_webapi/server/openai_api.py",
+      "source_location": "L70",
+      "weight": 1.0,
+      "source": "src_gemini_webapi_server_openai_api_ready_payload",
       "target": "src_gemini_webapi_server_openai_api_py_any",
       "confidence_score": 1.0
     },
@@ -16763,7 +17109,7 @@
       "context": "parameter_type",
       "confidence": "EXTRACTED",
       "source_file": "src/gemini_webapi/server/openai_api.py",
-      "source_location": "L63",
+      "source_location": "L64",
       "weight": 1.0,
       "source": "src_gemini_webapi_server_openai_api_health_payload",
       "target": "src_gemini_webapi_server_runtime_geminiruntime",
@@ -16772,10 +17118,21 @@
     {
       "relation": "calls",
       "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "src/gemini_webapi/server/openai_api.py",
+      "source_location": "L67",
+      "weight": 1.0,
+      "source": "src_gemini_webapi_server_openai_api_health_payload",
+      "target": "src_gemini_webapi_server_session_health_readiness_http_code",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
       "confidence": "INFERRED",
       "confidence_score": 0.8,
       "source_file": "tests/test_session_hardening.py",
-      "source_location": "L49",
+      "source_location": "L51",
       "weight": 1.0,
       "source": "tests_test_session_hardening_test_health_ready",
       "target": "src_gemini_webapi_server_openai_api_health_payload"
@@ -16783,9 +17140,53 @@
     {
       "relation": "calls",
       "context": "call",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": "tests/test_session_hardening.py",
+      "source_location": "L59",
+      "weight": 1.0,
+      "source": "tests_test_session_hardening_test_health_unauthenticated",
+      "target": "src_gemini_webapi_server_openai_api_health_payload"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "src/gemini_webapi/server/openai_api.py",
-      "source_location": "L167",
+      "source_location": "L78",
+      "weight": 1.0,
+      "source": "src_gemini_webapi_server_openai_api_ready_payload",
+      "target": "src_gemini_webapi_server_openai_helpers_exception_to_http",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "references",
+      "context": "parameter_type",
+      "confidence": "EXTRACTED",
+      "source_file": "src/gemini_webapi/server/openai_api.py",
+      "source_location": "L70",
+      "weight": 1.0,
+      "source": "src_gemini_webapi_server_openai_api_ready_payload",
+      "target": "src_gemini_webapi_server_runtime_geminiruntime",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "src/gemini_webapi/server/openai_api.py",
+      "source_location": "L90",
+      "weight": 1.0,
+      "source": "src_gemini_webapi_server_openai_api_ready_payload",
+      "target": "src_gemini_webapi_server_session_health_readiness_http_code",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "src/gemini_webapi/server/openai_api.py",
+      "source_location": "L191",
       "weight": 1.0,
       "source": "src_gemini_webapi_server_openai_api_handle_chat_completions",
       "target": "src_gemini_webapi_server_openai_api_stream_chat_events",
@@ -16796,7 +17197,7 @@
       "context": "parameter_type",
       "confidence": "EXTRACTED",
       "source_file": "src/gemini_webapi/server/openai_api.py",
-      "source_location": "L70",
+      "source_location": "L93",
       "weight": 1.0,
       "source": "src_gemini_webapi_server_openai_api_stream_chat_events",
       "target": "src_gemini_webapi_server_openai_api_py_request",
@@ -16807,7 +17208,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "src/gemini_webapi/server/openai_api.py",
-      "source_location": "L122",
+      "source_location": "L145",
       "weight": 1.0,
       "source": "src_gemini_webapi_server_openai_api_stream_chat_events",
       "target": "src_gemini_webapi_server_openai_helpers_finish_reason",
@@ -16818,7 +17219,7 @@
       "context": "parameter_type",
       "confidence": "EXTRACTED",
       "source_file": "src/gemini_webapi/server/openai_api.py",
-      "source_location": "L70",
+      "source_location": "L93",
       "weight": 1.0,
       "source": "src_gemini_webapi_server_openai_api_stream_chat_events",
       "target": "src_gemini_webapi_server_runtime_geminiruntime",
@@ -16829,7 +17230,7 @@
       "context": "parameter_type",
       "confidence": "EXTRACTED",
       "source_file": "src/gemini_webapi/server/openai_api.py",
-      "source_location": "L137",
+      "source_location": "L160",
       "weight": 1.0,
       "source": "src_gemini_webapi_server_openai_api_handle_chat_completions",
       "target": "src_gemini_webapi_server_openai_api_py_request",
@@ -16840,7 +17241,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "src/gemini_webapi/server/openai_api.py",
-      "source_location": "L216",
+      "source_location": "L240",
       "weight": 1.0,
       "source": "src_gemini_webapi_server_openai_api_handle_chat_completions",
       "target": "src_gemini_webapi_server_openai_helpers_chat_completion_payload",
@@ -16851,7 +17252,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "src/gemini_webapi/server/openai_api.py",
-      "source_location": "L186",
+      "source_location": "L210",
       "weight": 1.0,
       "source": "src_gemini_webapi_server_openai_api_handle_chat_completions",
       "target": "src_gemini_webapi_server_openai_helpers_exception_to_http",
@@ -16862,7 +17263,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "src/gemini_webapi/server/openai_api.py",
-      "source_location": "L145",
+      "source_location": "L168",
       "weight": 1.0,
       "source": "src_gemini_webapi_server_openai_api_handle_chat_completions",
       "target": "src_gemini_webapi_server_openai_helpers_openai_error_payload",
@@ -16873,7 +17274,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "src/gemini_webapi/server/openai_api.py",
-      "source_location": "L150",
+      "source_location": "L173",
       "weight": 1.0,
       "source": "src_gemini_webapi_server_openai_api_handle_chat_completions",
       "target": "src_gemini_webapi_server_openai_helpers_parse_messages",
@@ -16884,7 +17285,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "src/gemini_webapi/server/openai_api.py",
-      "source_location": "L151",
+      "source_location": "L174",
       "weight": 1.0,
       "source": "src_gemini_webapi_server_openai_api_handle_chat_completions",
       "target": "src_gemini_webapi_server_openai_helpers_resolve_max_completion_tokens",
@@ -16895,7 +17296,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "src/gemini_webapi/server/openai_api.py",
-      "source_location": "L153",
+      "source_location": "L176",
       "weight": 1.0,
       "source": "src_gemini_webapi_server_openai_api_handle_chat_completions",
       "target": "src_gemini_webapi_server_openai_helpers_resolve_request_timeout",
@@ -16906,7 +17307,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "src/gemini_webapi/server/openai_api.py",
-      "source_location": "L152",
+      "source_location": "L175",
       "weight": 1.0,
       "source": "src_gemini_webapi_server_openai_api_handle_chat_completions",
       "target": "src_gemini_webapi_server_openai_helpers_resolve_temporary",
@@ -16917,7 +17318,7 @@
       "context": "parameter_type",
       "confidence": "EXTRACTED",
       "source_file": "src/gemini_webapi/server/openai_api.py",
-      "source_location": "L137",
+      "source_location": "L160",
       "weight": 1.0,
       "source": "src_gemini_webapi_server_openai_api_handle_chat_completions",
       "target": "src_gemini_webapi_server_runtime_geminiruntime",
@@ -16928,7 +17329,7 @@
       "context": "return_type",
       "confidence": "EXTRACTED",
       "source_file": "src/gemini_webapi/server/openai_api.py",
-      "source_location": "L137",
+      "source_location": "L160",
       "weight": 1.0,
       "source": "src_gemini_webapi_server_openai_api_handle_chat_completions",
       "target": "streamingresponse",
@@ -16938,9 +17339,9 @@
       "relation": "rationale_for",
       "confidence": "EXTRACTED",
       "source_file": "src/gemini_webapi/server/openai_api.py",
-      "source_location": "L226",
+      "source_location": "L250",
       "weight": 1.0,
-      "source": "src_gemini_webapi_server_openai_api_rationale_226",
+      "source": "src_gemini_webapi_server_openai_api_rationale_250",
       "target": "src_gemini_webapi_server_openai_api_register_openai_routes",
       "confidence_score": 1.0
     },
@@ -16949,7 +17350,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "src/gemini_webapi/server/openai_api.py",
-      "source_location": "L246",
+      "source_location": "L277",
       "weight": 1.0,
       "source": "src_gemini_webapi_server_openai_api_register_openai_routes",
       "target": "src_gemini_webapi_server_openai_helpers_openai_error_payload",
@@ -17279,7 +17680,7 @@
       "confidence": "INFERRED",
       "confidence_score": 0.8,
       "source_file": "tests/test_openai_api.py",
-      "source_location": "L193",
+      "source_location": "L197",
       "weight": 1.0,
       "source": "tests_test_openai_api_test_exception_to_http_maps_usage_limit",
       "target": "src_gemini_webapi_server_openai_helpers_exception_to_http"
@@ -17333,7 +17734,7 @@
       "confidence": "INFERRED",
       "confidence_score": 0.8,
       "source_file": "tests/test_openai_api.py",
-      "source_location": "L92",
+      "source_location": "L96",
       "weight": 1.0,
       "source": "tests_test_openai_api_test_parse_messages_decodes_image_url_data_uri",
       "target": "src_gemini_webapi_server_openai_helpers_parse_messages"
@@ -17344,7 +17745,7 @@
       "confidence": "INFERRED",
       "confidence_score": 0.8,
       "source_file": "tests/test_openai_api.py",
-      "source_location": "L77",
+      "source_location": "L81",
       "weight": 1.0,
       "source": "tests_test_openai_api_test_parse_messages_flattens_system_and_user",
       "target": "src_gemini_webapi_server_openai_helpers_parse_messages"
@@ -17355,7 +17756,7 @@
       "confidence": "INFERRED",
       "confidence_score": 0.8,
       "source_file": "tests/test_openai_api.py",
-      "source_location": "L114",
+      "source_location": "L118",
       "weight": 1.0,
       "source": "tests_test_openai_api_test_parse_messages_rejects_http_image_url",
       "target": "src_gemini_webapi_server_openai_helpers_parse_messages"
@@ -17410,7 +17811,7 @@
       "confidence": "INFERRED",
       "confidence_score": 0.8,
       "source_file": "tests/test_openai_api.py",
-      "source_location": "L132",
+      "source_location": "L136",
       "weight": 1.0,
       "source": "tests_test_openai_api_test_resolve_temporary_defaults_true",
       "target": "src_gemini_webapi_server_openai_helpers_resolve_temporary"
@@ -17421,7 +17822,7 @@
       "confidence": "INFERRED",
       "confidence_score": 0.8,
       "source_file": "tests/test_openai_api.py",
-      "source_location": "L137",
+      "source_location": "L141",
       "weight": 1.0,
       "source": "tests_test_openai_api_test_resolve_temporary_honors_body_flag",
       "target": "src_gemini_webapi_server_openai_helpers_resolve_temporary"
@@ -17432,7 +17833,7 @@
       "confidence": "INFERRED",
       "confidence_score": 0.8,
       "source_file": "tests/test_openai_api.py",
-      "source_location": "L143",
+      "source_location": "L147",
       "weight": 1.0,
       "source": "tests_test_openai_api_test_resolve_temporary_parses_string_false",
       "target": "src_gemini_webapi_server_openai_helpers_resolve_temporary"
@@ -17453,7 +17854,7 @@
       "confidence": "INFERRED",
       "confidence_score": 0.8,
       "source_file": "tests/test_openai_api.py",
-      "source_location": "L167",
+      "source_location": "L171",
       "weight": 1.0,
       "source": "tests_test_openai_api_test_resolve_request_timeout_from_extra_body",
       "target": "src_gemini_webapi_server_openai_helpers_resolve_request_timeout"
@@ -17464,7 +17865,7 @@
       "confidence": "INFERRED",
       "confidence_score": 0.8,
       "source_file": "tests/test_openai_api.py",
-      "source_location": "L174",
+      "source_location": "L178",
       "weight": 1.0,
       "source": "tests_test_openai_api_test_resolve_request_timeout_rejects_invalid",
       "target": "src_gemini_webapi_server_openai_helpers_resolve_request_timeout"
@@ -17519,7 +17920,7 @@
       "confidence": "INFERRED",
       "confidence_score": 0.8,
       "source_file": "tests/test_openai_api.py",
-      "source_location": "L157",
+      "source_location": "L161",
       "weight": 1.0,
       "source": "tests_test_openai_api_test_finish_reason_length_when_gemini_incomplete",
       "target": "src_gemini_webapi_server_openai_helpers_finish_reason"
@@ -17530,7 +17931,7 @@
       "confidence": "INFERRED",
       "confidence_score": 0.8,
       "source_file": "tests/test_openai_api.py",
-      "source_location": "L151",
+      "source_location": "L155",
       "weight": 1.0,
       "source": "tests_test_openai_api_test_finish_reason_length_when_max_tokens_exceeded",
       "target": "src_gemini_webapi_server_openai_helpers_finish_reason"
@@ -17541,7 +17942,7 @@
       "confidence": "INFERRED",
       "confidence_score": 0.8,
       "source_file": "tests/test_openai_api.py",
-      "source_location": "L163",
+      "source_location": "L167",
       "weight": 1.0,
       "source": "tests_test_openai_api_test_finish_reason_stop_when_complete",
       "target": "src_gemini_webapi_server_openai_helpers_finish_reason"
@@ -17596,7 +17997,7 @@
       "confidence": "INFERRED",
       "confidence_score": 0.8,
       "source_file": "tests/test_openai_api.py",
-      "source_location": "L179",
+      "source_location": "L183",
       "weight": 1.0,
       "source": "tests_test_openai_api_test_chat_completion_payload_shape",
       "target": "src_gemini_webapi_server_openai_helpers_chat_completion_payload"
@@ -17605,7 +18006,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "src/gemini_webapi/server/runtime.py",
-      "source_location": "L21",
+      "source_location": "L23",
       "weight": 1.0,
       "source": "src_gemini_webapi_server_runtime",
       "target": "src_gemini_webapi_server_runtime_geminiruntime",
@@ -17616,7 +18017,7 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "src/gemini_webapi/server/runtime.py",
-      "source_location": "L16",
+      "source_location": "L17",
       "weight": 1.0,
       "source": "src_gemini_webapi_server_runtime",
       "target": "src_gemini_webapi_server_session_gate",
@@ -17627,7 +18028,7 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "src/gemini_webapi/server/runtime.py",
-      "source_location": "L16",
+      "source_location": "L17",
       "weight": 1.0,
       "source": "src_gemini_webapi_server_runtime",
       "target": "src_gemini_webapi_server_session_gate_servicebusyerror",
@@ -17638,7 +18039,7 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "src/gemini_webapi/server/runtime.py",
-      "source_location": "L16",
+      "source_location": "L17",
       "weight": 1.0,
       "source": "src_gemini_webapi_server_runtime",
       "target": "src_gemini_webapi_server_session_gate_sessiongate",
@@ -17649,7 +18050,40 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "src/gemini_webapi/server/runtime.py",
-      "source_location": "L17",
+      "source_location": "L18",
+      "weight": 1.0,
+      "source": "src_gemini_webapi_server_runtime",
+      "target": "src_gemini_webapi_server_session_health",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "src/gemini_webapi/server/runtime.py",
+      "source_location": "L18",
+      "weight": 1.0,
+      "source": "src_gemini_webapi_server_runtime",
+      "target": "src_gemini_webapi_server_session_health_is_account_ready",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "src/gemini_webapi/server/runtime.py",
+      "source_location": "L18",
+      "weight": 1.0,
+      "source": "src_gemini_webapi_server_runtime",
+      "target": "src_gemini_webapi_server_session_health_merge_session_health",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "src/gemini_webapi/server/runtime.py",
+      "source_location": "L19",
       "weight": 1.0,
       "source": "src_gemini_webapi_server_runtime",
       "target": "src_gemini_webapi_server_settings",
@@ -17660,7 +18094,7 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "src/gemini_webapi/server/runtime.py",
-      "source_location": "L17",
+      "source_location": "L19",
       "weight": 1.0,
       "source": "src_gemini_webapi_server_runtime",
       "target": "src_gemini_webapi_server_settings_serversettings",
@@ -17671,7 +18105,7 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "src/gemini_webapi/server/runtime.py",
-      "source_location": "L14",
+      "source_location": "L15",
       "weight": 1.0,
       "source": "src_gemini_webapi_server_runtime",
       "target": "src_gemini_webapi_utils_load_browser_cookies",
@@ -17682,7 +18116,18 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "src/gemini_webapi/server/runtime.py",
-      "source_location": "L13",
+      "source_location": "L15",
+      "weight": 1.0,
+      "source": "src_gemini_webapi_server_runtime",
+      "target": "src_gemini_webapi_utils_load_browser_cookies_load_browser_cookies",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "src/gemini_webapi/server/runtime.py",
+      "source_location": "L14",
       "weight": 1.0,
       "source": "src_gemini_webapi_server_runtime",
       "target": "src_gemini_webapi_utils_logger_set_log_level",
@@ -17692,7 +18137,7 @@
       "relation": "method",
       "confidence": "EXTRACTED",
       "source_file": "src/gemini_webapi/server/runtime.py",
-      "source_location": "L147",
+      "source_location": "L213",
       "weight": 1.0,
       "source": "src_gemini_webapi_server_runtime_geminiruntime",
       "target": "src_gemini_webapi_server_runtime_geminiruntime_abort_upstream",
@@ -17702,7 +18147,7 @@
       "relation": "method",
       "confidence": "EXTRACTED",
       "source_file": "src/gemini_webapi/server/runtime.py",
-      "source_location": "L29",
+      "source_location": "L31",
       "weight": 1.0,
       "source": "src_gemini_webapi_server_runtime_geminiruntime",
       "target": "src_gemini_webapi_server_runtime_geminiruntime_build_client",
@@ -17712,7 +18157,7 @@
       "relation": "method",
       "confidence": "EXTRACTED",
       "source_file": "src/gemini_webapi/server/runtime.py",
-      "source_location": "L216",
+      "source_location": "L283",
       "weight": 1.0,
       "source": "src_gemini_webapi_server_runtime_geminiruntime",
       "target": "src_gemini_webapi_server_runtime_geminiruntime_cancel_on_disconnect",
@@ -17722,7 +18167,7 @@
       "relation": "method",
       "confidence": "EXTRACTED",
       "source_file": "src/gemini_webapi/server/runtime.py",
-      "source_location": "L229",
+      "source_location": "L296",
       "weight": 1.0,
       "source": "src_gemini_webapi_server_runtime_geminiruntime",
       "target": "src_gemini_webapi_server_runtime_geminiruntime_cancel_on_gate",
@@ -17732,7 +18177,7 @@
       "relation": "method",
       "confidence": "EXTRACTED",
       "source_file": "src/gemini_webapi/server/runtime.py",
-      "source_location": "L90",
+      "source_location": "L92",
       "weight": 1.0,
       "source": "src_gemini_webapi_server_runtime_geminiruntime",
       "target": "src_gemini_webapi_server_runtime_geminiruntime_close",
@@ -17742,7 +18187,7 @@
       "relation": "references",
       "confidence": "EXTRACTED",
       "source_file": "src/gemini_webapi/server/runtime.py",
-      "source_location": "L59",
+      "source_location": "L61",
       "weight": 1.0,
       "context": "return_type",
       "source": "src_gemini_webapi_server_runtime_geminiruntime_create",
@@ -17753,7 +18198,17 @@
       "relation": "method",
       "confidence": "EXTRACTED",
       "source_file": "src/gemini_webapi/server/runtime.py",
-      "source_location": "L113",
+      "source_location": "L166",
+      "weight": 1.0,
+      "source": "src_gemini_webapi_server_runtime_geminiruntime",
+      "target": "src_gemini_webapi_server_runtime_geminiruntime_ensure_can_generate",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "src/gemini_webapi/server/runtime.py",
+      "source_location": "L115",
       "weight": 1.0,
       "source": "src_gemini_webapi_server_runtime_geminiruntime",
       "target": "src_gemini_webapi_server_runtime_geminiruntime_gemini",
@@ -17763,7 +18218,7 @@
       "relation": "method",
       "confidence": "EXTRACTED",
       "source_file": "src/gemini_webapi/server/runtime.py",
-      "source_location": "L161",
+      "source_location": "L227",
       "weight": 1.0,
       "source": "src_gemini_webapi_server_runtime_geminiruntime",
       "target": "src_gemini_webapi_server_runtime_geminiruntime_heal_stuck_session",
@@ -17773,7 +18228,7 @@
       "relation": "method",
       "confidence": "EXTRACTED",
       "source_file": "src/gemini_webapi/server/runtime.py",
-      "source_location": "L116",
+      "source_location": "L118",
       "weight": 1.0,
       "source": "src_gemini_webapi_server_runtime_geminiruntime",
       "target": "src_gemini_webapi_server_runtime_geminiruntime_health_status",
@@ -17783,7 +18238,7 @@
       "relation": "method",
       "confidence": "EXTRACTED",
       "source_file": "src/gemini_webapi/server/runtime.py",
-      "source_location": "L83",
+      "source_location": "L85",
       "weight": 1.0,
       "source": "src_gemini_webapi_server_runtime_geminiruntime",
       "target": "src_gemini_webapi_server_runtime_geminiruntime_init_client",
@@ -17793,7 +18248,7 @@
       "relation": "method",
       "confidence": "EXTRACTED",
       "source_file": "src/gemini_webapi/server/runtime.py",
-      "source_location": "L123",
+      "source_location": "L189",
       "weight": 1.0,
       "source": "src_gemini_webapi_server_runtime_geminiruntime",
       "target": "src_gemini_webapi_server_runtime_geminiruntime_locked",
@@ -17803,7 +18258,17 @@
       "relation": "method",
       "confidence": "EXTRACTED",
       "source_file": "src/gemini_webapi/server/runtime.py",
-      "source_location": "L153",
+      "source_location": "L174",
+      "weight": 1.0,
+      "source": "src_gemini_webapi_server_runtime_geminiruntime",
+      "target": "src_gemini_webapi_server_runtime_geminiruntime_probe_upstream",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "src/gemini_webapi/server/runtime.py",
+      "source_location": "L219",
       "weight": 1.0,
       "source": "src_gemini_webapi_server_runtime_geminiruntime",
       "target": "src_gemini_webapi_server_runtime_geminiruntime_reinit_session",
@@ -17813,7 +18278,7 @@
       "relation": "method",
       "confidence": "EXTRACTED",
       "source_file": "src/gemini_webapi/server/runtime.py",
-      "source_location": "L170",
+      "source_location": "L236",
       "weight": 1.0,
       "source": "src_gemini_webapi_server_runtime_geminiruntime",
       "target": "src_gemini_webapi_server_runtime_geminiruntime_run_session_work",
@@ -17823,7 +18288,7 @@
       "relation": "method",
       "confidence": "EXTRACTED",
       "source_file": "src/gemini_webapi/server/runtime.py",
-      "source_location": "L234",
+      "source_location": "L301",
       "weight": 1.0,
       "source": "src_gemini_webapi_server_runtime_geminiruntime",
       "target": "src_gemini_webapi_server_runtime_geminiruntime_session_watchdog",
@@ -17833,17 +18298,27 @@
       "relation": "method",
       "confidence": "EXTRACTED",
       "source_file": "src/gemini_webapi/server/runtime.py",
-      "source_location": "L129",
+      "source_location": "L195",
       "weight": 1.0,
       "source": "src_gemini_webapi_server_runtime_geminiruntime",
       "target": "src_gemini_webapi_server_runtime_geminiruntime_temporary_timeout",
       "confidence_score": 1.0
     },
     {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "src/gemini_webapi/server/runtime.py",
+      "source_location": "L126",
+      "weight": 1.0,
+      "source": "src_gemini_webapi_server_runtime_geminiruntime",
+      "target": "src_gemini_webapi_server_runtime_geminiruntime_try_refresh_auth",
+      "confidence_score": 1.0
+    },
+    {
       "relation": "uses",
       "confidence": "INFERRED",
       "source_file": "src/gemini_webapi/server/runtime.py",
-      "source_location": "L16",
+      "source_location": "L17",
       "weight": 0.8,
       "source": "src_gemini_webapi_server_runtime_geminiruntime",
       "target": "src_gemini_webapi_server_session_gate_servicebusyerror",
@@ -17853,7 +18328,7 @@
       "relation": "uses",
       "confidence": "INFERRED",
       "source_file": "src/gemini_webapi/server/runtime.py",
-      "source_location": "L16",
+      "source_location": "L17",
       "weight": 0.8,
       "source": "src_gemini_webapi_server_runtime_geminiruntime",
       "target": "src_gemini_webapi_server_session_gate_sessiongate",
@@ -17863,7 +18338,7 @@
       "relation": "uses",
       "confidence": "INFERRED",
       "source_file": "src/gemini_webapi/server/runtime.py",
-      "source_location": "L17",
+      "source_location": "L19",
       "weight": 0.8,
       "source": "src_gemini_webapi_server_runtime_geminiruntime",
       "target": "src_gemini_webapi_server_settings_serversettings",
@@ -17874,7 +18349,7 @@
       "context": "return_type",
       "confidence": "EXTRACTED",
       "source_file": "tests/test_openai_api.py",
-      "source_location": "L50",
+      "source_location": "L52",
       "weight": 1.0,
       "source": "tests_test_openai_api_runtime",
       "target": "src_gemini_webapi_server_runtime_geminiruntime",
@@ -17885,7 +18360,7 @@
       "context": "parameter_type",
       "confidence": "EXTRACTED",
       "source_file": "src/gemini_webapi/server/runtime.py",
-      "source_location": "L29",
+      "source_location": "L31",
       "weight": 1.0,
       "source": "src_gemini_webapi_server_runtime_geminiruntime_build_client",
       "target": "src_gemini_webapi_server_settings_serversettings",
@@ -17896,7 +18371,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "src/gemini_webapi/server/runtime.py",
-      "source_location": "L61",
+      "source_location": "L63",
       "weight": 1.0,
       "source": "src_gemini_webapi_server_runtime_geminiruntime_create",
       "target": "src_gemini_webapi_server_runtime_geminiruntime_build_client",
@@ -17907,7 +18382,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "src/gemini_webapi/server/runtime.py",
-      "source_location": "L68",
+      "source_location": "L70",
       "weight": 1.0,
       "source": "src_gemini_webapi_server_runtime_geminiruntime_create",
       "target": "src_gemini_webapi_server_runtime_geminiruntime_init_client",
@@ -17918,7 +18393,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "src/gemini_webapi/server/runtime.py",
-      "source_location": "L80",
+      "source_location": "L82",
       "weight": 1.0,
       "source": "src_gemini_webapi_server_runtime_geminiruntime_create",
       "target": "src_gemini_webapi_server_runtime_geminiruntime_session_watchdog",
@@ -17930,7 +18405,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/gemini_webapi/server/runtime.py",
-      "source_location": "L66",
+      "source_location": "L68",
       "weight": 1.0,
       "source": "src_gemini_webapi_server_runtime_geminiruntime_create",
       "target": "src_gemini_webapi_server_session_gate_sessiongate"
@@ -17940,7 +18415,7 @@
       "context": "parameter_type",
       "confidence": "EXTRACTED",
       "source_file": "src/gemini_webapi/server/runtime.py",
-      "source_location": "L59",
+      "source_location": "L61",
       "weight": 1.0,
       "source": "src_gemini_webapi_server_runtime_geminiruntime_create",
       "target": "src_gemini_webapi_server_settings_serversettings",
@@ -17952,7 +18427,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/gemini_webapi/server/runtime.py",
-      "source_location": "L60",
+      "source_location": "L62",
       "weight": 1.0,
       "source": "src_gemini_webapi_server_runtime_geminiruntime_create",
       "target": "src_gemini_webapi_utils_logger_set_log_level"
@@ -17964,7 +18439,29 @@
       "source_file": "src/gemini_webapi/server/runtime.py",
       "source_location": "L151",
       "weight": 1.0,
+      "source": "src_gemini_webapi_server_runtime_geminiruntime_try_refresh_auth",
+      "target": "src_gemini_webapi_server_runtime_geminiruntime_init_client",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "src/gemini_webapi/server/runtime.py",
+      "source_location": "L217",
+      "weight": 1.0,
       "source": "src_gemini_webapi_server_runtime_geminiruntime_abort_upstream",
+      "target": "src_gemini_webapi_server_runtime_geminiruntime_close",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "src/gemini_webapi/server/runtime.py",
+      "source_location": "L150",
+      "weight": 1.0,
+      "source": "src_gemini_webapi_server_runtime_geminiruntime_try_refresh_auth",
       "target": "src_gemini_webapi_server_runtime_geminiruntime_close",
       "confidence_score": 1.0
     },
@@ -17973,9 +18470,42 @@
       "context": "generic_arg",
       "confidence": "EXTRACTED",
       "source_file": "src/gemini_webapi/server/runtime.py",
-      "source_location": "L116",
+      "source_location": "L118",
       "weight": 1.0,
       "source": "src_gemini_webapi_server_runtime_geminiruntime_health_status",
+      "target": "src_gemini_webapi_server_runtime_py_any",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "src/gemini_webapi/server/runtime.py",
+      "source_location": "L119",
+      "weight": 1.0,
+      "source": "src_gemini_webapi_server_runtime_geminiruntime_health_status",
+      "target": "src_gemini_webapi_server_session_health_merge_session_health"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "src/gemini_webapi/server/runtime.py",
+      "source_location": "L177",
+      "weight": 1.0,
+      "source": "src_gemini_webapi_server_runtime_geminiruntime_probe_upstream",
+      "target": "src_gemini_webapi_server_runtime_geminiruntime_health_status",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "references",
+      "context": "generic_arg",
+      "confidence": "EXTRACTED",
+      "source_file": "src/gemini_webapi/server/runtime.py",
+      "source_location": "L174",
+      "weight": 1.0,
+      "source": "src_gemini_webapi_server_runtime_geminiruntime_probe_upstream",
       "target": "src_gemini_webapi_server_runtime_py_any",
       "confidence_score": 1.0
     },
@@ -17984,19 +18514,115 @@
       "context": "return_type",
       "confidence": "EXTRACTED",
       "source_file": "src/gemini_webapi/server/runtime.py",
-      "source_location": "L170",
+      "source_location": "L236",
       "weight": 1.0,
       "source": "src_gemini_webapi_server_runtime_geminiruntime_run_session_work",
       "target": "src_gemini_webapi_server_runtime_py_any",
       "confidence_score": 1.0
     },
     {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "src/gemini_webapi/server/runtime.py",
+      "source_location": "L170",
+      "weight": 1.0,
+      "source": "src_gemini_webapi_server_runtime_geminiruntime_ensure_can_generate",
+      "target": "src_gemini_webapi_server_runtime_geminiruntime_try_refresh_auth",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "src/gemini_webapi/server/runtime.py",
+      "source_location": "L308",
+      "weight": 1.0,
+      "source": "src_gemini_webapi_server_runtime_geminiruntime_session_watchdog",
+      "target": "src_gemini_webapi_server_runtime_geminiruntime_try_refresh_auth",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "src/gemini_webapi/server/runtime.py",
+      "source_location": "L128",
+      "weight": 1.0,
+      "source": "src_gemini_webapi_server_runtime_geminiruntime_try_refresh_auth",
+      "target": "src_gemini_webapi_server_session_health_is_account_ready"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "src/gemini_webapi/server/runtime.py",
+      "source_location": "L138",
+      "weight": 1.0,
+      "source": "src_gemini_webapi_server_runtime_geminiruntime_try_refresh_auth",
+      "target": "src_gemini_webapi_utils_load_browser_cookies_load_browser_cookies"
+    },
+    {
       "relation": "rationale_for",
       "confidence": "EXTRACTED",
       "source_file": "src/gemini_webapi/server/runtime.py",
-      "source_location": "L124",
+      "source_location": "L127",
       "weight": 1.0,
-      "source": "src_gemini_webapi_server_runtime_rationale_124",
+      "source": "src_gemini_webapi_server_runtime_rationale_127",
+      "target": "src_gemini_webapi_server_runtime_geminiruntime_try_refresh_auth",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "src/gemini_webapi/server/runtime.py",
+      "source_location": "L168",
+      "weight": 1.0,
+      "source": "src_gemini_webapi_server_runtime_geminiruntime_ensure_can_generate",
+      "target": "src_gemini_webapi_server_session_health_is_account_ready"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "src/gemini_webapi/server/runtime.py",
+      "source_location": "L248",
+      "weight": 1.0,
+      "source": "src_gemini_webapi_server_runtime_geminiruntime_run_session_work",
+      "target": "src_gemini_webapi_server_runtime_geminiruntime_ensure_can_generate",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "rationale_for",
+      "confidence": "EXTRACTED",
+      "source_file": "src/gemini_webapi/server/runtime.py",
+      "source_location": "L167",
+      "weight": 1.0,
+      "source": "src_gemini_webapi_server_runtime_rationale_167",
+      "target": "src_gemini_webapi_server_runtime_geminiruntime_ensure_can_generate",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "rationale_for",
+      "confidence": "EXTRACTED",
+      "source_file": "src/gemini_webapi/server/runtime.py",
+      "source_location": "L175",
+      "weight": 1.0,
+      "source": "src_gemini_webapi_server_runtime_rationale_175",
+      "target": "src_gemini_webapi_server_runtime_geminiruntime_probe_upstream",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "rationale_for",
+      "confidence": "EXTRACTED",
+      "source_file": "src/gemini_webapi/server/runtime.py",
+      "source_location": "L190",
+      "weight": 1.0,
+      "source": "src_gemini_webapi_server_runtime_rationale_190",
       "target": "src_gemini_webapi_server_runtime_geminiruntime_locked",
       "confidence_score": 1.0
     },
@@ -18005,7 +18631,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "src/gemini_webapi/server/runtime.py",
-      "source_location": "L182",
+      "source_location": "L249",
       "weight": 1.0,
       "source": "src_gemini_webapi_server_runtime_geminiruntime_run_session_work",
       "target": "src_gemini_webapi_server_runtime_geminiruntime_temporary_timeout",
@@ -18015,9 +18641,9 @@
       "relation": "rationale_for",
       "confidence": "EXTRACTED",
       "source_file": "src/gemini_webapi/server/runtime.py",
-      "source_location": "L130",
+      "source_location": "L196",
       "weight": 1.0,
-      "source": "src_gemini_webapi_server_runtime_rationale_130",
+      "source": "src_gemini_webapi_server_runtime_rationale_196",
       "target": "src_gemini_webapi_server_runtime_geminiruntime_temporary_timeout",
       "confidence_score": 1.0
     },
@@ -18026,7 +18652,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "src/gemini_webapi/server/runtime.py",
-      "source_location": "L225",
+      "source_location": "L292",
       "weight": 1.0,
       "source": "src_gemini_webapi_server_runtime_geminiruntime_cancel_on_disconnect",
       "target": "src_gemini_webapi_server_runtime_geminiruntime_abort_upstream",
@@ -18037,7 +18663,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "src/gemini_webapi/server/runtime.py",
-      "source_location": "L166",
+      "source_location": "L232",
       "weight": 1.0,
       "source": "src_gemini_webapi_server_runtime_geminiruntime_heal_stuck_session",
       "target": "src_gemini_webapi_server_runtime_geminiruntime_abort_upstream",
@@ -18048,7 +18674,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "src/gemini_webapi/server/runtime.py",
-      "source_location": "L196",
+      "source_location": "L263",
       "weight": 1.0,
       "source": "src_gemini_webapi_server_runtime_geminiruntime_run_session_work",
       "target": "src_gemini_webapi_server_runtime_geminiruntime_abort_upstream",
@@ -18058,9 +18684,9 @@
       "relation": "rationale_for",
       "confidence": "EXTRACTED",
       "source_file": "src/gemini_webapi/server/runtime.py",
-      "source_location": "L148",
+      "source_location": "L214",
       "weight": 1.0,
-      "source": "src_gemini_webapi_server_runtime_rationale_148",
+      "source": "src_gemini_webapi_server_runtime_rationale_214",
       "target": "src_gemini_webapi_server_runtime_geminiruntime_abort_upstream",
       "confidence_score": 1.0
     },
@@ -18069,7 +18695,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "src/gemini_webapi/server/runtime.py",
-      "source_location": "L167",
+      "source_location": "L233",
       "weight": 1.0,
       "source": "src_gemini_webapi_server_runtime_geminiruntime_heal_stuck_session",
       "target": "src_gemini_webapi_server_runtime_geminiruntime_reinit_session",
@@ -18080,7 +18706,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "src/gemini_webapi/server/runtime.py",
-      "source_location": "L197",
+      "source_location": "L264",
       "weight": 1.0,
       "source": "src_gemini_webapi_server_runtime_geminiruntime_run_session_work",
       "target": "src_gemini_webapi_server_runtime_geminiruntime_reinit_session",
@@ -18090,9 +18716,9 @@
       "relation": "rationale_for",
       "confidence": "EXTRACTED",
       "source_file": "src/gemini_webapi/server/runtime.py",
-      "source_location": "L154",
+      "source_location": "L220",
       "weight": 1.0,
-      "source": "src_gemini_webapi_server_runtime_rationale_154",
+      "source": "src_gemini_webapi_server_runtime_rationale_220",
       "target": "src_gemini_webapi_server_runtime_geminiruntime_reinit_session",
       "confidence_score": 1.0
     },
@@ -18101,7 +18727,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "src/gemini_webapi/server/runtime.py",
-      "source_location": "L239",
+      "source_location": "L309",
       "weight": 1.0,
       "source": "src_gemini_webapi_server_runtime_geminiruntime_session_watchdog",
       "target": "src_gemini_webapi_server_runtime_geminiruntime_heal_stuck_session",
@@ -18111,9 +18737,9 @@
       "relation": "rationale_for",
       "confidence": "EXTRACTED",
       "source_file": "src/gemini_webapi/server/runtime.py",
-      "source_location": "L162",
+      "source_location": "L228",
       "weight": 1.0,
-      "source": "src_gemini_webapi_server_runtime_rationale_162",
+      "source": "src_gemini_webapi_server_runtime_rationale_228",
       "target": "src_gemini_webapi_server_runtime_geminiruntime_heal_stuck_session",
       "confidence_score": 1.0
     },
@@ -18122,7 +18748,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "src/gemini_webapi/server/runtime.py",
-      "source_location": "L188",
+      "source_location": "L255",
       "weight": 1.0,
       "source": "src_gemini_webapi_server_runtime_geminiruntime_run_session_work",
       "target": "src_gemini_webapi_server_runtime_geminiruntime_cancel_on_disconnect",
@@ -18133,7 +18759,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "src/gemini_webapi/server/runtime.py",
-      "source_location": "L191",
+      "source_location": "L258",
       "weight": 1.0,
       "source": "src_gemini_webapi_server_runtime_geminiruntime_run_session_work",
       "target": "src_gemini_webapi_server_runtime_geminiruntime_cancel_on_gate",
@@ -18143,9 +18769,9 @@
       "relation": "rationale_for",
       "confidence": "EXTRACTED",
       "source_file": "src/gemini_webapi/server/runtime.py",
-      "source_location": "L179",
+      "source_location": "L245",
       "weight": 1.0,
-      "source": "src_gemini_webapi_server_runtime_rationale_179",
+      "source": "src_gemini_webapi_server_runtime_rationale_245",
       "target": "src_gemini_webapi_server_runtime_geminiruntime_run_session_work",
       "confidence_score": 1.0
     },
@@ -18154,7 +18780,7 @@
       "context": "parameter_type",
       "confidence": "EXTRACTED",
       "source_file": "src/gemini_webapi/server/runtime.py",
-      "source_location": "L216",
+      "source_location": "L283",
       "weight": 1.0,
       "source": "src_gemini_webapi_server_runtime_geminiruntime_cancel_on_disconnect",
       "target": "task",
@@ -18165,7 +18791,7 @@
       "context": "parameter_type",
       "confidence": "EXTRACTED",
       "source_file": "src/gemini_webapi/server/runtime.py",
-      "source_location": "L229",
+      "source_location": "L296",
       "weight": 1.0,
       "source": "src_gemini_webapi_server_runtime_geminiruntime_cancel_on_gate",
       "target": "task",
@@ -18608,7 +19234,7 @@
       "confidence": "INFERRED",
       "confidence_score": 0.8,
       "source_file": "tests/test_openai_api.py",
-      "source_location": "L65",
+      "source_location": "L69",
       "weight": 1.0,
       "source": "tests_test_openai_api_runtime",
       "target": "src_gemini_webapi_server_session_gate_sessiongate"
@@ -18643,6 +19269,79 @@
       "weight": 1.0,
       "source": "src_gemini_webapi_server_session_gate_rationale_78",
       "target": "src_gemini_webapi_server_session_gate_sessiongate_force_release",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/gemini_webapi/server/session_health.py",
+      "source_location": "L19",
+      "weight": 1.0,
+      "source": "src_gemini_webapi_server_session_health",
+      "target": "src_gemini_webapi_server_session_health_account_state_name",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/gemini_webapi/server/session_health.py",
+      "source_location": "L27",
+      "weight": 1.0,
+      "source": "src_gemini_webapi_server_session_health",
+      "target": "src_gemini_webapi_server_session_health_is_account_ready",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/gemini_webapi/server/session_health.py",
+      "source_location": "L40",
+      "weight": 1.0,
+      "source": "src_gemini_webapi_server_session_health",
+      "target": "src_gemini_webapi_server_session_health_merge_session_health",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/gemini_webapi/server/session_health.py",
+      "source_location": "L31",
+      "weight": 1.0,
+      "source": "src_gemini_webapi_server_session_health",
+      "target": "src_gemini_webapi_server_session_health_readiness_http_code",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "src/gemini_webapi/server/session_health.py",
+      "source_location": "L60",
+      "weight": 1.0,
+      "source": "src_gemini_webapi_server_session_health_merge_session_health",
+      "target": "src_gemini_webapi_server_session_health_account_state_name",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "src/gemini_webapi/server/session_health.py",
+      "source_location": "L59",
+      "weight": 1.0,
+      "source": "src_gemini_webapi_server_session_health_merge_session_health",
+      "target": "src_gemini_webapi_server_session_health_is_account_ready",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "references",
+      "context": "generic_arg",
+      "confidence": "EXTRACTED",
+      "source_file": "src/gemini_webapi/server/session_health.py",
+      "source_location": "L40",
+      "weight": 1.0,
+      "source": "src_gemini_webapi_server_session_health_merge_session_health",
+      "target": "src_gemini_webapi_server_session_health_py_any",
       "confidence_score": 1.0
     },
     {
@@ -18692,7 +19391,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "src/gemini_webapi/server/settings.py",
-      "source_location": "L62",
+      "source_location": "L63",
       "weight": 1.0,
       "source": "src_gemini_webapi_server_settings_serversettings_from_env",
       "target": "src_gemini_webapi_server_settings_parse_upload_roots",
@@ -18703,7 +19402,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "src/gemini_webapi/server/settings.py",
-      "source_location": "L51",
+      "source_location": "L52",
       "weight": 1.0,
       "source": "src_gemini_webapi_server_settings_serversettings_from_env",
       "target": "src_gemini_webapi_server_settings_py_path",
@@ -18713,7 +19412,7 @@
       "relation": "references",
       "confidence": "EXTRACTED",
       "source_file": "src/gemini_webapi/server/settings.py",
-      "source_location": "L40",
+      "source_location": "L41",
       "weight": 1.0,
       "context": "return_type",
       "source": "src_gemini_webapi_server_settings_serversettings_from_env",
@@ -18758,7 +19457,7 @@
       "context": "return_type",
       "confidence": "EXTRACTED",
       "source_file": "tests/test_openai_api.py",
-      "source_location": "L29",
+      "source_location": "L30",
       "weight": 1.0,
       "source": "tests_test_openai_api_settings",
       "target": "src_gemini_webapi_server_settings_serversettings",
@@ -18780,7 +19479,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "tests/test_server_security.py",
-      "source_location": "L35",
+      "source_location": "L36",
       "weight": 1.0,
       "source": "tests_test_server_security_test_http_startup_requires_api_key",
       "target": "src_gemini_webapi_server_settings_serversettings",
@@ -18792,7 +19491,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "tests/test_openai_api.py",
-      "source_location": "L30",
+      "source_location": "L31",
       "weight": 1.0,
       "source": "tests_test_openai_api_settings",
       "target": "src_gemini_webapi_server_settings_serversettings_from_env"
@@ -18814,7 +19513,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "tests/test_server_security.py",
-      "source_location": "L34",
+      "source_location": "L35",
       "weight": 1.0,
       "source": "tests_test_server_security_test_http_startup_requires_api_key",
       "target": "src_gemini_webapi_server_settings_serversettings_from_env"
@@ -18898,7 +19597,7 @@
       "confidence": "INFERRED",
       "confidence_score": 0.8,
       "source_file": "tests/test_server_security.py",
-      "source_location": "L59",
+      "source_location": "L61",
       "weight": 1.0,
       "source": "tests_test_server_security_test_resolve_allowed_image_accepts_png",
       "target": "src_gemini_webapi_server_upload_guard_resolve_allowed_image"
@@ -18909,7 +19608,7 @@
       "confidence": "INFERRED",
       "confidence_score": 0.8,
       "source_file": "tests/test_server_security.py",
-      "source_location": "L81",
+      "source_location": "L83",
       "weight": 1.0,
       "source": "tests_test_server_security_test_resolve_allowed_image_rejects_env_file",
       "target": "src_gemini_webapi_server_upload_guard_resolve_allowed_image"
@@ -18920,7 +19619,7 @@
       "confidence": "INFERRED",
       "confidence_score": 0.8,
       "source_file": "tests/test_server_security.py",
-      "source_location": "L74",
+      "source_location": "L76",
       "weight": 1.0,
       "source": "tests_test_server_security_test_resolve_allowed_image_rejects_non_image",
       "target": "src_gemini_webapi_server_upload_guard_resolve_allowed_image"
@@ -18931,7 +19630,7 @@
       "confidence": "INFERRED",
       "confidence_score": 0.8,
       "source_file": "tests/test_server_security.py",
-      "source_location": "L67",
+      "source_location": "L69",
       "weight": 1.0,
       "source": "tests_test_server_security_test_resolve_allowed_image_rejects_outside_root",
       "target": "src_gemini_webapi_server_upload_guard_resolve_allowed_image"
@@ -19794,7 +20493,7 @@
       "confidence": "INFERRED",
       "confidence_score": 0.8,
       "source_file": "tests/test_openai_api.py",
-      "source_location": "L72",
+      "source_location": "L76",
       "weight": 1.0,
       "source": "tests_test_openai_api_output",
       "target": "src_gemini_webapi_types_candidate_candidate"
@@ -20729,7 +21428,7 @@
       "context": "return_type",
       "confidence": "EXTRACTED",
       "source_file": "tests/test_openai_api.py",
-      "source_location": "L69",
+      "source_location": "L73",
       "weight": 1.0,
       "source": "tests_test_openai_api_output",
       "target": "src_gemini_webapi_types_modeloutput_modeloutput",
@@ -23238,7 +23937,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "tests/test_openai_api.py",
-      "source_location": "L69",
+      "source_location": "L73",
       "weight": 1.0,
       "source": "tests_test_openai_api",
       "target": "tests_test_openai_api_output",
@@ -23248,7 +23947,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "tests/test_openai_api.py",
-      "source_location": "L50",
+      "source_location": "L52",
       "weight": 1.0,
       "source": "tests_test_openai_api",
       "target": "tests_test_openai_api_runtime",
@@ -23258,7 +23957,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "tests/test_openai_api.py",
-      "source_location": "L29",
+      "source_location": "L30",
       "weight": 1.0,
       "source": "tests_test_openai_api",
       "target": "tests_test_openai_api_settings",
@@ -23268,7 +23967,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "tests/test_openai_api.py",
-      "source_location": "L177",
+      "source_location": "L181",
       "weight": 1.0,
       "source": "tests_test_openai_api",
       "target": "tests_test_openai_api_test_chat_completion_payload_shape",
@@ -23278,7 +23977,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "tests/test_openai_api.py",
-      "source_location": "L192",
+      "source_location": "L196",
       "weight": 1.0,
       "source": "tests_test_openai_api",
       "target": "tests_test_openai_api_test_exception_to_http_maps_usage_limit",
@@ -23288,7 +23987,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "tests/test_openai_api.py",
-      "source_location": "L154",
+      "source_location": "L158",
       "weight": 1.0,
       "source": "tests_test_openai_api",
       "target": "tests_test_openai_api_test_finish_reason_length_when_gemini_incomplete",
@@ -23298,7 +23997,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "tests/test_openai_api.py",
-      "source_location": "L148",
+      "source_location": "L152",
       "weight": 1.0,
       "source": "tests_test_openai_api",
       "target": "tests_test_openai_api_test_finish_reason_length_when_max_tokens_exceeded",
@@ -23308,7 +24007,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "tests/test_openai_api.py",
-      "source_location": "L160",
+      "source_location": "L164",
       "weight": 1.0,
       "source": "tests_test_openai_api",
       "target": "tests_test_openai_api_test_finish_reason_stop_when_complete",
@@ -23318,7 +24017,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "tests/test_openai_api.py",
-      "source_location": "L267",
+      "source_location": "L271",
       "weight": 1.0,
       "source": "tests_test_openai_api",
       "target": "tests_test_openai_api_test_handle_chat_completions_maps_upstream_errors",
@@ -23328,7 +24027,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "tests/test_openai_api.py",
-      "source_location": "L198",
+      "source_location": "L202",
       "weight": 1.0,
       "source": "tests_test_openai_api",
       "target": "tests_test_openai_api_test_handle_chat_completions_non_streaming",
@@ -23338,7 +24037,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "tests/test_openai_api.py",
-      "source_location": "L227",
+      "source_location": "L231",
       "weight": 1.0,
       "source": "tests_test_openai_api",
       "target": "tests_test_openai_api_test_handle_chat_completions_passes_files_from_image_url",
@@ -23348,7 +24047,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "tests/test_openai_api.py",
-      "source_location": "L258",
+      "source_location": "L262",
       "weight": 1.0,
       "source": "tests_test_openai_api",
       "target": "tests_test_openai_api_test_handle_chat_completions_requires_messages",
@@ -23358,7 +24057,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "tests/test_openai_api.py",
-      "source_location": "L306",
+      "source_location": "L310",
       "weight": 1.0,
       "source": "tests_test_openai_api",
       "target": "tests_test_openai_api_test_handle_chat_completions_streaming_chunks",
@@ -23368,7 +24067,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "tests/test_openai_api.py",
-      "source_location": "L282",
+      "source_location": "L286",
       "weight": 1.0,
       "source": "tests_test_openai_api",
       "target": "tests_test_openai_api_test_handle_chat_completions_streaming_upstream_error_before_first_chunk",
@@ -23378,7 +24077,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "tests/test_openai_api.py",
-      "source_location": "L335",
+      "source_location": "L339",
       "weight": 1.0,
       "source": "tests_test_openai_api",
       "target": "tests_test_openai_api_test_openai_models_payload_uses_model_name",
@@ -23388,7 +24087,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "tests/test_openai_api.py",
-      "source_location": "L89",
+      "source_location": "L93",
       "weight": 1.0,
       "source": "tests_test_openai_api",
       "target": "tests_test_openai_api_test_parse_messages_decodes_image_url_data_uri",
@@ -23398,7 +24097,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "tests/test_openai_api.py",
-      "source_location": "L76",
+      "source_location": "L80",
       "weight": 1.0,
       "source": "tests_test_openai_api",
       "target": "tests_test_openai_api_test_parse_messages_flattens_system_and_user",
@@ -23408,7 +24107,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "tests/test_openai_api.py",
-      "source_location": "L112",
+      "source_location": "L116",
       "weight": 1.0,
       "source": "tests_test_openai_api",
       "target": "tests_test_openai_api_test_parse_messages_rejects_http_image_url",
@@ -23418,7 +24117,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "tests/test_openai_api.py",
-      "source_location": "L166",
+      "source_location": "L170",
       "weight": 1.0,
       "source": "tests_test_openai_api",
       "target": "tests_test_openai_api_test_resolve_request_timeout_from_extra_body",
@@ -23428,7 +24127,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "tests/test_openai_api.py",
-      "source_location": "L172",
+      "source_location": "L176",
       "weight": 1.0,
       "source": "tests_test_openai_api",
       "target": "tests_test_openai_api_test_resolve_request_timeout_rejects_invalid",
@@ -23438,7 +24137,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "tests/test_openai_api.py",
-      "source_location": "L130",
+      "source_location": "L134",
       "weight": 1.0,
       "source": "tests_test_openai_api",
       "target": "tests_test_openai_api_test_resolve_temporary_defaults_true",
@@ -23448,7 +24147,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "tests/test_openai_api.py",
-      "source_location": "L135",
+      "source_location": "L139",
       "weight": 1.0,
       "source": "tests_test_openai_api",
       "target": "tests_test_openai_api_test_resolve_temporary_honors_body_flag",
@@ -23458,7 +24157,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "tests/test_openai_api.py",
-      "source_location": "L141",
+      "source_location": "L145",
       "weight": 1.0,
       "source": "tests_test_openai_api",
       "target": "tests_test_openai_api_test_resolve_temporary_parses_string_false",
@@ -23479,7 +24178,7 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "tests/test_session_hardening.py",
-      "source_location": "L12",
+      "source_location": "L14",
       "weight": 1.0,
       "source": "tests_test_session_hardening",
       "target": "tests_test_openai_api",
@@ -23490,7 +24189,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "tests/test_openai_api.py",
-      "source_location": "L51",
+      "source_location": "L53",
       "weight": 1.0,
       "source": "tests_test_openai_api_runtime",
       "target": "tests_test_openai_api_settings",
@@ -23501,7 +24200,7 @@
       "context": "parameter_type",
       "confidence": "EXTRACTED",
       "source_file": "tests/test_openai_api.py",
-      "source_location": "L29",
+      "source_location": "L30",
       "weight": 1.0,
       "source": "tests_test_openai_api_settings",
       "target": "tests_test_openai_api_py_path",
@@ -23512,7 +24211,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "tests/test_openai_api.py",
-      "source_location": "L105",
+      "source_location": "L109",
       "weight": 1.0,
       "source": "tests_test_openai_api_test_parse_messages_decodes_image_url_data_uri",
       "target": "tests_test_openai_api_settings",
@@ -23523,7 +24222,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "tests/test_openai_api.py",
-      "source_location": "L82",
+      "source_location": "L86",
       "weight": 1.0,
       "source": "tests_test_openai_api_test_parse_messages_flattens_system_and_user",
       "target": "tests_test_openai_api_settings",
@@ -23534,7 +24233,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "tests/test_openai_api.py",
-      "source_location": "L126",
+      "source_location": "L130",
       "weight": 1.0,
       "source": "tests_test_openai_api_test_parse_messages_rejects_http_image_url",
       "target": "tests_test_openai_api_settings",
@@ -23545,7 +24244,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "tests/test_openai_api.py",
-      "source_location": "L131",
+      "source_location": "L135",
       "weight": 1.0,
       "source": "tests_test_openai_api_test_resolve_temporary_defaults_true",
       "target": "tests_test_openai_api_settings",
@@ -23556,7 +24255,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "tests/test_openai_api.py",
-      "source_location": "L136",
+      "source_location": "L140",
       "weight": 1.0,
       "source": "tests_test_openai_api_test_resolve_temporary_honors_body_flag",
       "target": "tests_test_openai_api_settings",
@@ -23567,7 +24266,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "tests/test_openai_api.py",
-      "source_location": "L142",
+      "source_location": "L146",
       "weight": 1.0,
       "source": "tests_test_openai_api_test_resolve_temporary_parses_string_false",
       "target": "tests_test_openai_api_settings",
@@ -23578,7 +24277,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "tests/test_openai_api.py",
-      "source_location": "L340",
+      "source_location": "L344",
       "weight": 1.0,
       "source": "tests_test_openai_api_test_openai_models_payload_uses_model_name",
       "target": "tests_test_openai_api_runtime",
@@ -23589,7 +24288,7 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "tests/test_session_hardening.py",
-      "source_location": "L12",
+      "source_location": "L14",
       "weight": 1.0,
       "source": "tests_test_session_hardening",
       "target": "tests_test_openai_api_runtime",
@@ -23600,7 +24299,18 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "tests/test_session_hardening.py",
-      "source_location": "L77",
+      "source_location": "L72",
+      "weight": 1.0,
+      "source": "tests_test_session_hardening_test_handle_chat_completions_fails_fast_when_unauthenticated",
+      "target": "tests_test_openai_api_runtime",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "tests/test_session_hardening.py",
+      "source_location": "L108",
       "weight": 1.0,
       "source": "tests_test_session_hardening_test_handle_chat_completions_returns_503_when_busy",
       "target": "tests_test_openai_api_runtime",
@@ -23611,7 +24321,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "tests/test_session_hardening.py",
-      "source_location": "L48",
+      "source_location": "L50",
       "weight": 1.0,
       "source": "tests_test_session_hardening_test_health_ready",
       "target": "tests_test_openai_api_runtime",
@@ -23622,7 +24332,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "tests/test_session_hardening.py",
-      "source_location": "L56",
+      "source_location": "L87",
       "weight": 1.0,
       "source": "tests_test_session_hardening_test_health_stuck",
       "target": "tests_test_openai_api_runtime",
@@ -23632,8 +24342,19 @@
       "relation": "calls",
       "context": "call",
       "confidence": "EXTRACTED",
+      "source_file": "tests/test_session_hardening.py",
+      "source_location": "L57",
+      "weight": 1.0,
+      "source": "tests_test_session_hardening_test_health_unauthenticated",
+      "target": "tests_test_openai_api_runtime",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
       "source_file": "tests/test_openai_api.py",
-      "source_location": "L178",
+      "source_location": "L182",
       "weight": 1.0,
       "source": "tests_test_openai_api_test_chat_completion_payload_shape",
       "target": "tests_test_openai_api_output",
@@ -23644,7 +24365,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "tests/test_openai_api.py",
-      "source_location": "L155",
+      "source_location": "L159",
       "weight": 1.0,
       "source": "tests_test_openai_api_test_finish_reason_length_when_gemini_incomplete",
       "target": "tests_test_openai_api_output",
@@ -23655,7 +24376,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "tests/test_openai_api.py",
-      "source_location": "L149",
+      "source_location": "L153",
       "weight": 1.0,
       "source": "tests_test_openai_api_test_finish_reason_length_when_max_tokens_exceeded",
       "target": "tests_test_openai_api_output",
@@ -23666,7 +24387,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "tests/test_openai_api.py",
-      "source_location": "L161",
+      "source_location": "L165",
       "weight": 1.0,
       "source": "tests_test_openai_api_test_finish_reason_stop_when_complete",
       "target": "tests_test_openai_api_output",
@@ -23746,7 +24467,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "tests/test_server_security.py",
-      "source_location": "L33",
+      "source_location": "L34",
       "weight": 1.0,
       "source": "tests_test_server_security",
       "target": "tests_test_server_security_test_http_startup_requires_api_key",
@@ -23756,7 +24477,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "tests/test_server_security.py",
-      "source_location": "L56",
+      "source_location": "L58",
       "weight": 1.0,
       "source": "tests_test_server_security",
       "target": "tests_test_server_security_test_resolve_allowed_image_accepts_png",
@@ -23766,7 +24487,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "tests/test_server_security.py",
-      "source_location": "L77",
+      "source_location": "L79",
       "weight": 1.0,
       "source": "tests_test_server_security",
       "target": "tests_test_server_security_test_resolve_allowed_image_rejects_env_file",
@@ -23776,7 +24497,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "tests/test_server_security.py",
-      "source_location": "L70",
+      "source_location": "L72",
       "weight": 1.0,
       "source": "tests_test_server_security",
       "target": "tests_test_server_security_test_resolve_allowed_image_rejects_non_image",
@@ -23786,7 +24507,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "tests/test_server_security.py",
-      "source_location": "L63",
+      "source_location": "L65",
       "weight": 1.0,
       "source": "tests_test_server_security",
       "target": "tests_test_server_security_test_resolve_allowed_image_rejects_outside_root",
@@ -23818,7 +24539,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "tests/test_server_security.py",
-      "source_location": "L59",
+      "source_location": "L61",
       "weight": 1.0,
       "source": "tests_test_server_security_test_resolve_allowed_image_accepts_png",
       "target": "tests_test_server_security_settings",
@@ -23829,7 +24550,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "tests/test_server_security.py",
-      "source_location": "L81",
+      "source_location": "L83",
       "weight": 1.0,
       "source": "tests_test_server_security_test_resolve_allowed_image_rejects_env_file",
       "target": "tests_test_server_security_settings",
@@ -23840,7 +24561,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "tests/test_server_security.py",
-      "source_location": "L74",
+      "source_location": "L76",
       "weight": 1.0,
       "source": "tests_test_server_security_test_resolve_allowed_image_rejects_non_image",
       "target": "tests_test_server_security_settings",
@@ -23851,7 +24572,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "tests/test_server_security.py",
-      "source_location": "L67",
+      "source_location": "L69",
       "weight": 1.0,
       "source": "tests_test_server_security_test_resolve_allowed_image_rejects_outside_root",
       "target": "tests_test_server_security_settings",
@@ -23861,7 +24582,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "tests/test_session_hardening.py",
-      "source_location": "L27",
+      "source_location": "L29",
       "weight": 1.0,
       "source": "tests_test_session_hardening",
       "target": "tests_test_session_hardening_test_gate_force_release_allows_reacquire",
@@ -23871,7 +24592,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "tests/test_session_hardening.py",
-      "source_location": "L15",
+      "source_location": "L17",
       "weight": 1.0,
       "source": "tests_test_session_hardening",
       "target": "tests_test_session_hardening_test_gate_rejects_second_acquire",
@@ -23881,7 +24602,17 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "tests/test_session_hardening.py",
-      "source_location": "L75",
+      "source_location": "L65",
+      "weight": 1.0,
+      "source": "tests_test_session_hardening",
+      "target": "tests_test_session_hardening_test_handle_chat_completions_fails_fast_when_unauthenticated",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "tests/test_session_hardening.py",
+      "source_location": "L106",
       "weight": 1.0,
       "source": "tests_test_session_hardening",
       "target": "tests_test_session_hardening_test_handle_chat_completions_returns_503_when_busy",
@@ -23891,7 +24622,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "tests/test_session_hardening.py",
-      "source_location": "L47",
+      "source_location": "L49",
       "weight": 1.0,
       "source": "tests_test_session_hardening",
       "target": "tests_test_session_hardening_test_health_ready",
@@ -23901,10 +24632,20 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "tests/test_session_hardening.py",
-      "source_location": "L54",
+      "source_location": "L85",
       "weight": 1.0,
       "source": "tests_test_session_hardening",
       "target": "tests_test_session_hardening_test_health_stuck",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "tests/test_session_hardening.py",
+      "source_location": "L56",
+      "weight": 1.0,
+      "source": "tests_test_session_hardening",
+      "target": "tests_test_session_hardening_test_health_unauthenticated",
       "confidence_score": 1.0
     },
     {
@@ -26111,7 +26852,7 @@
       "relation": "references",
       "confidence": "EXTRACTED",
       "source_file": "docs/MCP_SERVER.md",
-      "source_location": "L177",
+      "source_location": "L182",
       "weight": 1.0,
       "source": "docs_mcp_server",
       "target": "docs_known_issue_bulk_extraction_wedge_2026_06_29",
@@ -26151,6 +26892,16 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "docs/KNOWN-ISSUE-bulk-extraction-wedge-2026-06-29.md",
+      "source_location": "L88",
+      "weight": 1.0,
+      "source": "docs_known_issue_bulk_extraction_wedge_2026_06_29_known_issue_server_wedges_under_bulk_aborted_load_http_000_and_large_requests_are_very_slow",
+      "target": "docs_known_issue_bulk_extraction_wedge_2026_06_29_resolution_2026_06_29",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "docs/KNOWN-ISSUE-bulk-extraction-wedge-2026-06-29.md",
       "source_location": "L8",
       "weight": 1.0,
       "source": "docs_known_issue_bulk_extraction_wedge_2026_06_29_known_issue_server_wedges_under_bulk_aborted_load_http_000_and_large_requests_are_very_slow",
@@ -26181,7 +26932,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "docs/MCP_SERVER.md",
-      "source_location": "L291",
+      "source_location": "L296",
       "weight": 1.0,
       "source": "docs_mcp_server_mcp_server_openai_gateway",
       "target": "docs_mcp_server_cursor_wiring",
@@ -26191,7 +26942,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "docs/MCP_SERVER.md",
-      "source_location": "L85",
+      "source_location": "L86",
       "weight": 1.0,
       "source": "docs_mcp_server_mcp_server_openai_gateway",
       "target": "docs_mcp_server_environment_variables",
@@ -26211,7 +26962,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "docs/MCP_SERVER.md",
-      "source_location": "L110",
+      "source_location": "L112",
       "weight": 1.0,
       "source": "docs_mcp_server_mcp_server_openai_gateway",
       "target": "docs_mcp_server_mcp_tools_15",
@@ -26221,7 +26972,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "docs/MCP_SERVER.md",
-      "source_location": "L132",
+      "source_location": "L134",
       "weight": 1.0,
       "source": "docs_mcp_server_mcp_server_openai_gateway",
       "target": "docs_mcp_server_openai_compatible_client",
@@ -26231,7 +26982,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "docs/MCP_SERVER.md",
-      "source_location": "L361",
+      "source_location": "L366",
       "weight": 1.0,
       "source": "docs_mcp_server_mcp_server_openai_gateway",
       "target": "docs_mcp_server_package_layout",
@@ -26251,7 +27002,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "docs/MCP_SERVER.md",
-      "source_location": "L269",
+      "source_location": "L274",
       "weight": 1.0,
       "source": "docs_mcp_server_mcp_server_openai_gateway",
       "target": "docs_mcp_server_security",
@@ -26261,7 +27012,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "docs/MCP_SERVER.md",
-      "source_location": "L347",
+      "source_location": "L352",
       "weight": 1.0,
       "source": "docs_mcp_server_mcp_server_openai_gateway",
       "target": "docs_mcp_server_troubleshooting",
@@ -26301,7 +27052,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "docs/MCP_SERVER.md",
-      "source_location": "L167",
+      "source_location": "L169",
       "weight": 1.0,
       "source": "docs_mcp_server_openai_compatible_client",
       "target": "docs_mcp_server_concurrency_and_session_hardening",
@@ -26311,7 +27062,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "docs/MCP_SERVER.md",
-      "source_location": "L194",
+      "source_location": "L199",
       "weight": 1.0,
       "source": "docs_mcp_server_openai_compatible_client",
       "target": "docs_mcp_server_error_responses",
@@ -26321,7 +27072,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "docs/MCP_SERVER.md",
-      "source_location": "L256",
+      "source_location": "L261",
       "weight": 1.0,
       "source": "docs_mcp_server_openai_compatible_client",
       "target": "docs_mcp_server_example_graphify_via_custom_openai_provider",
@@ -26331,7 +27082,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "docs/MCP_SERVER.md",
-      "source_location": "L209",
+      "source_location": "L214",
       "weight": 1.0,
       "source": "docs_mcp_server_openai_compatible_client",
       "target": "docs_mcp_server_finish_reason_semantics",
@@ -26341,7 +27092,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "docs/MCP_SERVER.md",
-      "source_location": "L219",
+      "source_location": "L224",
       "weight": 1.0,
       "source": "docs_mcp_server_openai_compatible_client",
       "target": "docs_mcp_server_python_sdk_example",
@@ -26351,7 +27102,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "docs/MCP_SERVER.md",
-      "source_location": "L143",
+      "source_location": "L145",
       "weight": 1.0,
       "source": "docs_mcp_server_openai_compatible_client",
       "target": "docs_mcp_server_recommended_environment_for_long_jobs",
@@ -26361,7 +27112,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "docs/MCP_SERVER.md",
-      "source_location": "L179",
+      "source_location": "L184",
       "weight": 1.0,
       "source": "docs_mcp_server_openai_compatible_client",
       "target": "docs_mcp_server_supported_v1_chat_completions_fields",
@@ -26371,7 +27122,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "docs/MCP_SERVER.md",
-      "source_location": "L136",
+      "source_location": "L138",
       "weight": 1.0,
       "source": "docs_mcp_server_openai_compatible_client",
       "target": "docs_mcp_server_when_to_use_http_vs_mcp_stdio",
@@ -26381,7 +27132,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "docs/MCP_SERVER.md",
-      "source_location": "L271",
+      "source_location": "L276",
       "weight": 1.0,
       "source": "docs_mcp_server_security",
       "target": "docs_mcp_server_http_bearer_auth_fail_closed",
@@ -26391,7 +27142,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "docs/MCP_SERVER.md",
-      "source_location": "L278",
+      "source_location": "L283",
       "weight": 1.0,
       "source": "docs_mcp_server_security",
       "target": "docs_mcp_server_local_image_uploads_gemini_generate",
@@ -26401,7 +27152,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "docs/MCP_SERVER.md",
-      "source_location": "L337",
+      "source_location": "L342",
       "weight": 1.0,
       "source": "docs_mcp_server_cursor_wiring",
       "target": "docs_mcp_server_mcp_development_skills",
@@ -26411,7 +27162,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "docs/MCP_SERVER.md",
-      "source_location": "L316",
+      "source_location": "L321",
       "weight": 1.0,
       "source": "docs_mcp_server_cursor_wiring",
       "target": "docs_mcp_server_project_level_config_dev_checkout",
@@ -26421,7 +27172,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "docs/MCP_SERVER.md",
-      "source_location": "L293",
+      "source_location": "L298",
       "weight": 1.0,
       "source": "docs_mcp_server_cursor_wiring",
       "target": "docs_mcp_server_user_level_install_recommended",
@@ -26431,7 +27182,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "docs/MCP_SERVER.md",
-      "source_location": "L349",
+      "source_location": "L354",
       "weight": 1.0,
       "source": "docs_mcp_server_troubleshooting",
       "target": "docs_mcp_server_browser_cookie_auth_on_linux",
@@ -26913,5 +27664,5 @@
       "source_file": "assets/logo.svg"
     }
   ],
-  "built_at_commit": "0124724af09a831f4f4a1d5d577b5e321404a925"
+  "built_at_commit": "91cbfdf1edb2b9a5a0cb249fcd13238b0bf9718a"
 }

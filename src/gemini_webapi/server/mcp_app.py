@@ -30,6 +30,7 @@ async def _locked(ctx: Context | None):
     runtime = _runtime(ctx)
     try:
         async with runtime.locked("mcp", wait=False):
+            await runtime.ensure_can_generate()
             yield runtime
     except ServiceBusyError as exc:
         raise RuntimeError(

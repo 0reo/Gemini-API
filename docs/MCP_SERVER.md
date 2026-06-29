@@ -81,6 +81,7 @@ Default bind: `127.0.0.1:8765` (overridable via `GEMINI_SERVER_HOST` / `GEMINI_S
 | OpenAI models | GET | `/v1/models` |
 | OpenAI chat | POST | `/v1/chat/completions` |
 | Health / readiness | GET | `/healthz` |
+| Deep readiness probe | GET | `/readyz` |
 
 ## Environment variables
 
@@ -99,6 +100,7 @@ Default bind: `127.0.0.1:8765` (overridable via `GEMINI_SERVER_HOST` / `GEMINI_S
 | `GEMINI_REQUEST_TIMEOUT` | No | `300` | Gemini client request timeout (seconds) |
 | `GEMINI_SESSION_MAX_SECONDS` | No | `max(GEMINI_REQUEST_TIMEOUT × 2, 900)` | Hard ceiling for one in-flight generation; exceeded sessions are aborted and re-initialized |
 | `GEMINI_BUSY_RETRY_AFTER` | No | `5` | `Retry-After` header (seconds) on `503` when the session is busy |
+| `GEMINI_HEALTH_PROBE_TIMEOUT` | No | `15` | Timeout (seconds) for `GET /readyz` upstream probe |
 | `GEMINI_PERSIST_COOKIES` | No | `1` | Write refreshed cookies back to `GEMINI_COOKIES_JSON` after first successful init and on shutdown (`0`/`false`/`no` to disable) |
 | `GEMINI_OPENAI_TEMPORARY` | No | `1` | Default `temporary=True` for `/v1/chat/completions` (`0`/`false`/`no` to keep chats in Gemini history) |
 | `GEMINI_VERBOSE` | No | off | Enable debug logging (`1`/`true`/`yes`) |
@@ -172,7 +174,10 @@ The server uses **one cookie-backed Gemini web session** per process. All MCP to
 - **Per-request timeout.** Each call is bounded by `gemini_request_timeout` (or `GEMINI_REQUEST_TIMEOUT`). On timeout the upstream session is torn down and re-initialized.
 - **Client disconnect cancel.** If the HTTP client drops the connection mid-generation, the in-flight work is cancelled and the session is reset so it cannot wedge the server.
 - **Stuck-session self-heal.** A background watchdog aborts and re-inits the session when a generation exceeds `GEMINI_SESSION_MAX_SECONDS`.
-- **`GET /healthz`** reports session state: `ready`, `generating` (with holder label and elapsed seconds), or `stuck` (HTTP 503). Use this for fail-fast probes instead of timing out on wedged servers.
+- **`GET /healthz`** reports cached session state: `ready`, `generating`, `stuck`, `unauthenticated`, or `degraded` (HTTP 503 when the session cannot serve). Checks the gate **and** `account_status` from the last upstream sync — not just process liveness.
+- **`GET /readyz`** performs a live `GetUserStatus` RPC (bounded by `GEMINI_HEALTH_PROBE_TIMEOUT`) before reporting readiness. Use this when you need to verify the cookie session can actually talk to Gemini, not only that the HTTP process is up.
+- **Fail-fast auth** — `/v1/chat/completions` and MCP tools call `ensure_can_generate()` before starting a long upstream generation. Expired cookies return **`401`** immediately (after one browser/file cookie refresh attempt) instead of hanging until the client times out with HTTP 000.
+- **Watchdog cookie refresh** — when idle and `account_status` is `UNAUTHENTICATED`, the background watchdog reloads cookies from `GEMINI_COOKIES_JSON` and the browser (if `browser-cookie3` is installed) and re-inits the session.
 
 Large prompts (tens of thousands of tokens) can take **many minutes** per call. This backend is single-session and not parallel — size workloads accordingly. For bulk extraction at scale, prefer the paid Gemini API. See [Known issue: bulk extraction wedge](./KNOWN-ISSUE-bulk-extraction-wedge-2026-06-29.md) for background and mitigation history.
 
@@ -271,7 +276,7 @@ Then point graphify's custom provider at the same base URL and API key. This is 
 ### HTTP bearer auth (fail closed)
 
 - `GEMINI_SERVER_API_KEY` must be set before HTTP transport starts; otherwise the process exits with an error.
-- `BearerAuthMiddleware` applies to **all** HTTP routes, including MCP (`/mcp`), OpenAI (`/v1/*`), and `/healthz`.
+- `BearerAuthMiddleware` applies to **all** HTTP routes, including MCP (`/mcp`), OpenAI (`/v1/*`), `/healthz`, and `/readyz`.
 - Requests without a matching `Authorization: Bearer <key>` header receive `401` with `{"error": "Unauthorized"}`.
 - stdio transport does not use this key — it is intended for trusted local use (e.g. Cursor).
 
