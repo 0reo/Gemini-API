@@ -46,6 +46,7 @@ def _settings(tmp_path: Path | None = None) -> ServerSettings:
         session_max_seconds=900.0,
         busy_retry_after=5,
         health_probe_timeout=15.0,
+        use_file_cookies=False,
     )
 
 

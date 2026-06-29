@@ -28,6 +28,7 @@ def _settings(tmp_path: Path, **kwargs) -> ServerSettings:
         session_max_seconds=900.0,
         busy_retry_after=5,
         health_probe_timeout=15.0,
+        use_file_cookies=False,
     )
 
 
@@ -50,6 +51,7 @@ def test_http_startup_requires_api_key():
         session_max_seconds=settings.session_max_seconds,
         busy_retry_after=settings.busy_retry_after,
         health_probe_timeout=settings.health_probe_timeout,
+        use_file_cookies=settings.use_file_cookies,
     )
     with pytest.raises(SystemExit):
         validate_http_startup(settings)

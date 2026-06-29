@@ -36,6 +36,7 @@ class ServerSettings:
     session_max_seconds: float
     busy_retry_after: int
     health_probe_timeout: float
+    use_file_cookies: bool
 
     @classmethod
     def from_env(cls) -> ServerSettings:
@@ -70,4 +71,6 @@ class ServerSettings:
             health_probe_timeout=float(
                 os.getenv("GEMINI_HEALTH_PROBE_TIMEOUT", "15")
             ),
+            use_file_cookies=os.getenv("GEMINI_USE_FILE_COOKIES", "").lower()
+            in {"1", "true", "yes"},
         )
