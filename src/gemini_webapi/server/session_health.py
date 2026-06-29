@@ -55,7 +55,11 @@ def merge_session_health(
     elif gate_status.get("state") == "generating":
         status["state"] = "generating"
     elif not client_running:
-        status["state"] = "initializing"
+        status["state"] = (
+            account_state_name(account_status)
+            if not is_account_ready(account_status)
+            else "unavailable"
+        )
     elif not is_account_ready(account_status):
         status["state"] = account_state_name(account_status)
     else:
