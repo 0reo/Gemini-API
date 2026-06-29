@@ -93,6 +93,8 @@ def persist_cookies(
     for name, value in live_cookies.items():
         if isinstance(value, str) and value:
             merged[name] = value
+    path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(merged, indent=2), encoding="utf-8")
+    path.chmod(0o600)
     if verbose:
         logger.debug(f"Persisted cookies to {path}")

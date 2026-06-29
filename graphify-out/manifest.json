@@ -15,7 +15,7 @@
     "semantic_hash": "78c432e72039efac25842f061d3cfc39"
   },
   "pyproject.toml": {
-    "mtime": 1782676505.702183,
+    "mtime": 1782684574.0753942,
     "ast_hash": "2fa9c8248c0383a1298c885f9e0fcce0",
     "semantic_hash": ""
   },
@@ -25,9 +25,9 @@
     "semantic_hash": "5fd4c39f459c3d60c99d9d10e9b3fa74"
   },
   "src/gemini_webapi/client.py": {
-    "mtime": 1782660560.1321223,
-    "ast_hash": "441a533f52f89f430694a80bd66780fc",
-    "semantic_hash": "441a533f52f89f430694a80bd66780fc"
+    "mtime": 1782684574.060394,
+    "ast_hash": "e03a19431dc323bf1eb8e8a8197b8044",
+    "semantic_hash": ""
   },
   "src/gemini_webapi/components/__init__.py": {
     "mtime": 1782660560.1321223,
@@ -70,9 +70,9 @@
     "semantic_hash": "bd5591ddff45ec2647a5392dba06ee26"
   },
   "src/gemini_webapi/types/candidate.py": {
-    "mtime": 1782660560.1328263,
-    "ast_hash": "54421e118418b5af01afdd5e06022fb7",
-    "semantic_hash": "54421e118418b5af01afdd5e06022fb7"
+    "mtime": 1782684574.0753942,
+    "ast_hash": "fd0bd6f1e83511834a7d3d3e18561d6a",
+    "semantic_hash": ""
   },
   "src/gemini_webapi/types/chathistory.py": {
     "mtime": 1782660560.1328263,
@@ -245,8 +245,8 @@
     "semantic_hash": ""
   },
   "src/gemini_webapi/server/cookies.py": {
-    "mtime": 1782675177.0133147,
-    "ast_hash": "f039c9a0825ec33bb05e5cf73c77e3f2",
+    "mtime": 1782684574.0743942,
+    "ast_hash": "8f08449e95deec4adf65ba39ca599bf0",
     "semantic_hash": ""
   },
   "src/gemini_webapi/server/main.py": {
@@ -255,18 +255,18 @@
     "semantic_hash": ""
   },
   "src/gemini_webapi/server/mcp_app.py": {
-    "mtime": 1782679768.5165186,
-    "ast_hash": "f537bf5994aa2056a5ef8ea1c25a190d",
+    "mtime": 1782752541.2920573,
+    "ast_hash": "7a6e256150b87521dec0fa18bf0b8da4",
     "semantic_hash": ""
   },
   "src/gemini_webapi/server/openai_api.py": {
-    "mtime": 1782681932.2755907,
-    "ast_hash": "f5df62dc6e02484cf789aa232037aa7b",
+    "mtime": 1782752551.214724,
+    "ast_hash": "23429c90595a663d5fe78d9329fdf27f",
     "semantic_hash": ""
   },
   "src/gemini_webapi/server/runtime.py": {
-    "mtime": 1782681914.0348055,
-    "ast_hash": "8a4ae711b4f93b826384f5c612d99cb9",
+    "mtime": 1782752522.7937143,
+    "ast_hash": "2aa04d023f2fe846178e23416fb43a67",
     "semantic_hash": ""
   },
   "src/gemini_webapi/server/serialize.py": {
@@ -275,8 +275,8 @@
     "semantic_hash": ""
   },
   "src/gemini_webapi/server/settings.py": {
-    "mtime": 1782681912.5422385,
-    "ast_hash": "e2f7c4dd79680b64a8300bf887baf333",
+    "mtime": 1782752500.5008154,
+    "ast_hash": "a81c40d4b5b11806c8866be7c5bdec10",
     "semantic_hash": ""
   },
   "src/gemini_webapi/server/upload_guard.py": {
@@ -285,8 +285,8 @@
     "semantic_hash": ""
   },
   "tests/test_server_security.py": {
-    "mtime": 1782681939.0786214,
-    "ast_hash": "8c9c008dd8f59ab0f782ceaac9c63ec9",
+    "mtime": 1782752629.4343336,
+    "ast_hash": "70442ceb47ba979cac2cbea8692edf88",
     "semantic_hash": ""
   },
   ".cursor/skills/build-mcp-app/SKILL.md": {
@@ -390,23 +390,43 @@
     "semantic_hash": ""
   },
   "docs/MCP_SERVER.md": {
-    "mtime": 1782682003.6035526,
-    "ast_hash": "69d6618a5f02f3d923a738813520498d",
+    "mtime": 1782752665.4989574,
+    "ast_hash": "acda430b8d0c81727b241cfc923c796b",
     "semantic_hash": ""
   },
   "src/gemini_webapi/server/openai_helpers.py": {
-    "mtime": 1782681953.7413626,
-    "ast_hash": "f60a29ef38a1a04db1e341afa859be3c",
+    "mtime": 1782752551.2425675,
+    "ast_hash": "15378f3dfb549ba73a34c2befc9a6524",
     "semantic_hash": ""
   },
   "tests/test_openai_api.py": {
-    "mtime": 1782681992.560393,
-    "ast_hash": "964b9c16aeb96c3c33ae4b4d52144020",
+    "mtime": 1782752631.4985147,
+    "ast_hash": "297053f2c2c9e0ff9bb423d386fc9365",
     "semantic_hash": ""
   },
   ".cursor/plans/gemini-api_graphify_gaps_3cfe6a70.plan.md": {
     "mtime": 1782681688.481303,
     "ast_hash": "84d1a2ce2aef7a867f6794e0a6ffa1c9",
+    "semantic_hash": ""
+  },
+  "tests/test_cookies.py": {
+    "mtime": 1782684574.0743942,
+    "ast_hash": "aa6b679b4adf51f95cbf1b6218bc2117",
+    "semantic_hash": ""
+  },
+  "src/gemini_webapi/server/session_gate.py": {
+    "mtime": 1782752620.9035885,
+    "ast_hash": "cdc4a1af97419e4b28485b5c032d403c",
+    "semantic_hash": ""
+  },
+  "tests/test_session_hardening.py": {
+    "mtime": 1782752642.906911,
+    "ast_hash": "62be4ea4da697d8efa1c466ed6dac7fc",
+    "semantic_hash": ""
+  },
+  "docs/KNOWN-ISSUE-bulk-extraction-wedge-2026-06-29.md": {
+    "mtime": 1782752243.3120542,
+    "ast_hash": "5c9c897e8d22bd64665dcd152b8d6a5b",
     "semantic_hash": ""
   }
 }

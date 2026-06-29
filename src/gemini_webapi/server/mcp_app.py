@@ -8,6 +8,7 @@ from fastmcp import Context, FastMCP
 from ..constants import Model
 from .openai_api import register_openai_routes
 from .runtime import GeminiRuntime
+from .session_gate import ServiceBusyError
 from .upload_guard import resolve_allowed_image
 from .serialize import (
     chat_history_to_dict,
@@ -22,6 +23,18 @@ from .settings import ServerSettings
 
 def _runtime(ctx: Context) -> GeminiRuntime:
     return ctx.lifespan_context["runtime"]
+
+
+@asynccontextmanager
+async def _locked(ctx: Context | None):
+    runtime = _runtime(ctx)
+    try:
+        async with runtime.locked("mcp", wait=False):
+            yield runtime
+    except ServiceBusyError as exc:
+        raise RuntimeError(
+            f"Server busy serving another request; retry in {exc.retry_after}s"
+        ) from exc
 
 
 def build_mcp(settings: ServerSettings) -> FastMCP:
@@ -51,21 +64,32 @@ def build_mcp(settings: ServerSettings) -> FastMCP:
         image_path: Annotated[
             str | None, "Optional local image file path to attach"
         ] = None,
+        image_paths: Annotated[
+            list[str] | None,
+            "Optional list of local image paths for side-by-side compare",
+        ] = None,
         temporary: Annotated[bool, "Hide chat from Gemini history"] = False,
         ctx: Context | None = None,
     ) -> str:
         """Single-turn generation (maps to generate_content). Returns text and metadata."""
-        runtime = _runtime(ctx)
-        files = None
-        if image_path:
-            files = [resolve_allowed_image(image_path, runtime.settings)]
-        output = await runtime.gemini.generate_content(
-            prompt,
-            files=files,
-            model=model if model is not None else Model.UNSPECIFIED,
-            temporary=temporary,
-        )
-        return dumps(model_output_to_dict(output))
+        async with _locked(ctx) as runtime:
+            files = None
+            paths: list[str] = []
+            if image_paths:
+                paths.extend(image_paths)
+            if image_path:
+                paths.append(image_path)
+            if paths:
+                files = [
+                    resolve_allowed_image(path, runtime.settings) for path in paths
+                ]
+            output = await runtime.gemini.generate_content(
+                prompt,
+                files=files,
+                model=model if model is not None else Model.UNSPECIFIED,
+                temporary=temporary,
+            )
+            return dumps(model_output_to_dict(output))
 
     @mcp.tool(annotations={"readOnlyHint": False})
     async def gemini_chat_send(
@@ -75,27 +99,27 @@ def build_mcp(settings: ServerSettings) -> FastMCP:
         ctx: Context | None = None,
     ) -> str:
         """Send a message in an existing chat session."""
-        runtime = _runtime(ctx)
-        client = runtime.gemini
-        latest = await client.fetch_latest_chat_response(chat_id)
-        if latest:
-            chat = client.start_chat(
-                metadata=list(latest.metadata),
-                cid=chat_id,
-                rcid=latest.rcid,
-                model=model,
-            )
-        else:
-            chat = client.start_chat(cid=chat_id, model=model)
-        output = await chat.send_message(prompt)
-        return dumps(model_output_to_dict(output))
+        async with _locked(ctx) as runtime:
+            client = runtime.gemini
+            latest = await client.fetch_latest_chat_response(chat_id)
+            if latest:
+                chat = client.start_chat(
+                    metadata=list(latest.metadata),
+                    cid=chat_id,
+                    rcid=latest.rcid,
+                    model=model,
+                )
+            else:
+                chat = client.start_chat(cid=chat_id, model=model)
+            output = await chat.send_message(prompt)
+            return dumps(model_output_to_dict(output))
 
     @mcp.tool(annotations={"readOnlyHint": True})
     async def gemini_chat_list(ctx: Context | None = None) -> str:
         """List recent Gemini web conversations."""
-        runtime = _runtime(ctx)
-        await runtime.gemini._fetch_recent_chats()
-        return dumps(chat_info_list(runtime.gemini.list_chats()))
+        async with _locked(ctx) as runtime:
+            await runtime.gemini._fetch_recent_chats()
+            return dumps(chat_info_list(runtime.gemini.list_chats()))
 
     @mcp.tool(annotations={"readOnlyHint": True})
     async def gemini_chat_read(
@@ -104,9 +128,9 @@ def build_mcp(settings: ServerSettings) -> FastMCP:
         ctx: Context | None = None,
     ) -> str:
         """Read conversation history for a chat."""
-        runtime = _runtime(ctx)
-        history = await runtime.gemini.read_chat(chat_id, limit=max_turns)
-        return dumps(chat_history_to_dict(history))
+        async with _locked(ctx) as runtime:
+            history = await runtime.gemini.read_chat(chat_id, limit=max_turns)
+            return dumps(chat_history_to_dict(history))
 
     @mcp.tool(annotations={"readOnlyHint": False, "destructiveHint": True})
     async def gemini_chat_delete(
@@ -114,33 +138,33 @@ def build_mcp(settings: ServerSettings) -> FastMCP:
         ctx: Context | None = None,
     ) -> str:
         """Delete a conversation by chat ID."""
-        runtime = _runtime(ctx)
-        await runtime.gemini.delete_chat(chat_id)
-        return dumps({"deleted": chat_id})
+        async with _locked(ctx) as runtime:
+            await runtime.gemini.delete_chat(chat_id)
+            return dumps({"deleted": chat_id})
 
     @mcp.tool(annotations={"readOnlyHint": True})
     async def gemini_models_list(ctx: Context | None = None) -> str:
         """List models available for the authenticated account."""
-        runtime = _runtime(ctx)
-        models = runtime.gemini.list_models() or []
-        return dumps(
-            [
-                {
-                    "name": m.model_name,
-                    "model_id": m.model_id,
-                    "display_name": m.display_name,
-                    "advanced_only": m.advanced_only,
-                }
-                for m in models
-            ]
-        )
+        async with _locked(ctx) as runtime:
+            models = runtime.gemini.list_models() or []
+            return dumps(
+                [
+                    {
+                        "name": m.model_name,
+                        "model_id": m.model_id,
+                        "display_name": m.display_name,
+                        "advanced_only": m.advanced_only,
+                    }
+                    for m in models
+                ]
+            )
 
     @mcp.tool(annotations={"readOnlyHint": True})
     async def gemini_account_inspect(ctx: Context | None = None) -> str:
         """Probe account capabilities and feature availability."""
-        runtime = _runtime(ctx)
-        snapshot = await runtime.gemini.inspect_account_status()
-        return dumps(snapshot)
+        async with _locked(ctx) as runtime:
+            snapshot = await runtime.gemini.inspect_account_status()
+            return dumps(snapshot)
 
     @mcp.tool(annotations={"readOnlyHint": False})
     async def gemini_research_start(
@@ -149,20 +173,20 @@ def build_mcp(settings: ServerSettings) -> FastMCP:
         ctx: Context | None = None,
     ) -> str:
         """Create and start a deep research plan. Returns chat_id and plan metadata."""
-        runtime = _runtime(ctx)
-        plan = await runtime.gemini.create_deep_research_plan(
-            prompt=prompt,
-            model=model,
-        )
-        await runtime.gemini.start_deep_research(plan=plan)
-        return dumps(
-            {
-                "chat_id": plan.cid,
-                "title": plan.title,
-                "eta_text": plan.eta_text,
-                "steps": plan.steps,
-            }
-        )
+        async with _locked(ctx) as runtime:
+            plan = await runtime.gemini.create_deep_research_plan(
+                prompt=prompt,
+                model=model,
+            )
+            await runtime.gemini.start_deep_research(plan=plan)
+            return dumps(
+                {
+                    "chat_id": plan.cid,
+                    "title": plan.title,
+                    "eta_text": plan.eta_text,
+                    "steps": plan.steps,
+                }
+            )
 
     @mcp.tool(annotations={"readOnlyHint": True})
     async def gemini_research_status(
@@ -170,18 +194,18 @@ def build_mcp(settings: ServerSettings) -> FastMCP:
         ctx: Context | None = None,
     ) -> str:
         """Check whether deep research has finished for a chat."""
-        runtime = _runtime(ctx)
-        latest = await runtime.gemini.read_chat(chat_id, limit=1)
-        if latest and latest.turns and latest.turns[0].role == "model":
-            text = latest.turns[0].text
-            return dumps(
-                {
-                    "status": "done",
-                    "response_length": len(text),
-                    "preview": text[:500],
-                }
-            )
-        return dumps({"status": "in_progress"})
+        async with _locked(ctx) as runtime:
+            latest = await runtime.gemini.read_chat(chat_id, limit=1)
+            if latest and latest.turns and latest.turns[0].role == "model":
+                text = latest.turns[0].text
+                return dumps(
+                    {
+                        "status": "done",
+                        "response_length": len(text),
+                        "preview": text[:500],
+                    }
+                )
+            return dumps({"status": "in_progress"})
 
     @mcp.tool(annotations={"readOnlyHint": True})
     async def gemini_research_result(
@@ -189,9 +213,9 @@ def build_mcp(settings: ServerSettings) -> FastMCP:
         ctx: Context | None = None,
     ) -> str:
         """Fetch the latest deep research report text."""
-        runtime = _runtime(ctx)
-        output = await runtime.gemini.fetch_latest_chat_response(chat_id)
-        return dumps(model_output_to_dict(output))
+        async with _locked(ctx) as runtime:
+            output = await runtime.gemini.fetch_latest_chat_response(chat_id)
+            return dumps(model_output_to_dict(output))
 
     @mcp.tool(annotations={"readOnlyHint": False})
     async def gemini_research_run(
@@ -200,12 +224,12 @@ def build_mcp(settings: ServerSettings) -> FastMCP:
         ctx: Context | None = None,
     ) -> str:
         """Run full deep research: plan, start, wait, return result."""
-        runtime = _runtime(ctx)
-        result = await runtime.gemini.deep_research(
-            prompt=prompt,
-            timeout=float(timeout_seconds),
-        )
-        return dumps(research_result_to_dict(result))
+        async with _locked(ctx) as runtime:
+            result = await runtime.gemini.deep_research(
+                prompt=prompt,
+                timeout=float(timeout_seconds),
+            )
+            return dumps(research_result_to_dict(result))
 
     @mcp.tool(annotations={"readOnlyHint": True})
     async def gemini_gems_list(
@@ -213,9 +237,9 @@ def build_mcp(settings: ServerSettings) -> FastMCP:
         ctx: Context | None = None,
     ) -> str:
         """List custom Gemini gems."""
-        runtime = _runtime(ctx)
-        jar = await runtime.gemini.fetch_gems(include_hidden=include_hidden)
-        return dumps([gem_to_dict(g) for g in jar.values()])
+        async with _locked(ctx) as runtime:
+            jar = await runtime.gemini.fetch_gems(include_hidden=include_hidden)
+            return dumps([gem_to_dict(g) for g in jar.values()])
 
     @mcp.tool(annotations={"readOnlyHint": False})
     async def gemini_gem_create(
@@ -225,9 +249,9 @@ def build_mcp(settings: ServerSettings) -> FastMCP:
         ctx: Context | None = None,
     ) -> str:
         """Create a custom gem."""
-        runtime = _runtime(ctx)
-        gem = await runtime.gemini.create_gem(name, prompt, description)
-        return dumps(gem_to_dict(gem))
+        async with _locked(ctx) as runtime:
+            gem = await runtime.gemini.create_gem(name, prompt, description)
+            return dumps(gem_to_dict(gem))
 
     @mcp.tool(annotations={"readOnlyHint": False})
     async def gemini_gem_update(
@@ -238,18 +262,18 @@ def build_mcp(settings: ServerSettings) -> FastMCP:
         ctx: Context | None = None,
     ) -> str:
         """Update an existing custom gem."""
-        runtime = _runtime(ctx)
-        jar = await runtime.gemini.fetch_gems()
-        existing = jar.get(gem_id)
-        if not existing:
-            raise ValueError(f"Gem not found: {gem_id}")
-        updated = await runtime.gemini.update_gem(
-            gem_id,
-            name=name or existing.name,
-            prompt=prompt or (existing.prompt or ""),
-            description=description if description is not None else (existing.description or ""),
-        )
-        return dumps(gem_to_dict(updated))
+        async with _locked(ctx) as runtime:
+            jar = await runtime.gemini.fetch_gems()
+            existing = jar.get(gem_id)
+            if not existing:
+                raise ValueError(f"Gem not found: {gem_id}")
+            updated = await runtime.gemini.update_gem(
+                gem_id,
+                name=name or existing.name,
+                prompt=prompt or (existing.prompt or ""),
+                description=description if description is not None else (existing.description or ""),
+            )
+            return dumps(gem_to_dict(updated))
 
     @mcp.tool(annotations={"readOnlyHint": False, "destructiveHint": True})
     async def gemini_gem_delete(
@@ -257,9 +281,9 @@ def build_mcp(settings: ServerSettings) -> FastMCP:
         ctx: Context | None = None,
     ) -> str:
         """Delete a custom gem."""
-        runtime = _runtime(ctx)
-        await runtime.gemini.delete_gem(gem_id)
-        return dumps({"deleted": gem_id})
+        async with _locked(ctx) as runtime:
+            await runtime.gemini.delete_gem(gem_id)
+            return dumps({"deleted": gem_id})
 
     register_openai_routes(mcp)
     return mcp

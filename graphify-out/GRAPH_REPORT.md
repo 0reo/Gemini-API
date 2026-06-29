@@ -1,16 +1,16 @@
-# Graph Report - Gemini-API  (2026-06-28)
+# Graph Report - Gemini-API  (2026-06-29)
 
 ## Corpus Check
-- 75 files · ~52,839 words
+- 79 files · ~55,143 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 846 nodes · 1562 edges · 72 communities (64 shown, 8 thin omitted)
-- Extraction: 94% EXTRACTED · 6% INFERRED · 0% AMBIGUOUS · INFERRED: 95 edges (avg confidence: 0.65)
+- 912 nodes · 1671 edges · 76 communities (57 shown, 19 thin omitted)
+- Extraction: 94% EXTRACTED · 6% INFERRED · 0% AMBIGUOUS · INFERRED: 107 edges (avg confidence: 0.66)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `1c703ac8`
+- Built from commit: `0124724a`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -87,18 +87,21 @@
 - [[_COMMUNITY_Community 69|Community 69]]
 - [[_COMMUNITY_Community 70|Community 70]]
 - [[_COMMUNITY_Community 71|Community 71]]
+- [[_COMMUNITY_Community 72|Community 72]]
+- [[_COMMUNITY_Community 73|Community 73]]
+- [[_COMMUNITY_Community 74|Community 74]]
 
 ## God Nodes (most connected - your core abstractions)
 1. `GeminiClient` - 47 edges
 2. `ModelOutput` - 43 edges
 3. `TestGeminiClient` - 31 edges
 4. `ChatSession` - 29 edges
-5. `RPCData` - 25 edges
-6. `get_nested_value()` - 25 edges
-7. `ServerSettings` - 23 edges
-8. `Usage` - 22 edges
-9. `Model` - 21 edges
-10. `Candidate` - 20 edges
+5. `GeminiRuntime` - 28 edges
+6. `RPCData` - 25 edges
+7. `get_nested_value()` - 25 edges
+8. `ServerSettings` - 23 edges
+9. `Usage` - 22 edges
+10. `run()` - 21 edges
 
 ## Surprising Connections (you probably didn't know these)
 - `test_handle_chat_completions_maps_upstream_errors()` --calls--> `run()`  [INFERRED]
@@ -121,59 +124,63 @@
 - **Favicon Visual Identity** — assets_favicon_four_pointed_star, assets_favicon_purple_cyan_gradient, assets_favicon_black_background [EXTRACTED 1.00]
 - **Dual Sparkle Logo Composition** — assets_logo_gemini_api_brand_mark, assets_logo_primary_sparkle, assets_logo_accent_sparkle, assets_logo_radial_gradient [EXTRACTED 1.00]
 
-## Communities (72 total, 8 thin omitted)
+## Communities (76 total, 19 thin omitted)
 
 ### Community 0 - "Model Output and Candidate Models"
-Cohesion: 0.22
-Nodes (5): ChatMixin, Fetch the complete conversation history by chat ID, ordered from the latest turn, Mixin class providing chat management functionality for GeminiClient.      Handl, Fetch the latest model response from a chat by its cid.          ``read_chat`` r, Delete a specific conversation by chat id.          Parameters         ---------
+Cohesion: 0.07
+Nodes (20): load_cookies_with_meta(), persist_cookies(), Path, _runtime_from_mcp(), GeminiRuntime, Any, Acquire the session gate (503 via ServiceBusyError when wait=False)., Override GeminiClient timeout for a single request. (+12 more)
 
 ### Community 1 - "Core Client Configurations"
-Cohesion: 0.20
-Nodes (7): load_cookies_with_meta(), persist_cookies(), Path, load_browser_cookies(), Try to load cookies from all supported browsers and return combined cookiejar., Set the log level for gemini_webapi. The default log level is "INFO".      Note:, set_log_level()
+Cohesion: 0.18
+Nodes (13): load_browser_cookies(), Try to load cookies from all supported browsers and return combined cookiejar., Set the log level for gemini_webapi. The default log level is "INFO".      Note:, set_log_level(), _get_char_count_for_utf16_units(), get_clean_text(), get_delta_by_fp_len(), parse_response_by_frame() (+5 more)
 
 ### Community 2 - "Command Line Interface Commands"
-Cohesion: 0.17
-Nodes (21): _build_client(), build_parser(), _cleanup(), cmd_ask(), cmd_download(), cmd_inspect(), cmd_list(), cmd_read() (+13 more)
+Cohesion: 0.11
+Nodes (32): _build_client(), build_parser(), _cleanup(), cmd_ask(), cmd_download(), cmd_inspect(), cmd_list(), cmd_read() (+24 more)
 
 ### Community 3 - "Community 3"
 Cohesion: 0.09
 Nodes (22): 1. What does it connect to?, 2. Who will use it?, 3. How many distinct actions does it expose?, 4. Does a tool need mid-call user input or rich display?, 5. What auth does the upstream service use?, Beyond tools — the other primitives, Build an MCP Server, Elicitation (structured input, no UI build) (+14 more)
 
 ### Community 4 - "Gem Management Operations"
-Cohesion: 0.26
-Nodes (10): Middleware, http_auth_middleware(), HTTP mode must authenticate every request; fail closed at startup., validate_http_startup(), MCP and OpenAI-compatible HTTP server for gemini-webapi., main(), _parse_upload_roots(), Path (+2 more)
+Cohesion: 0.29
+Nodes (3): Candidate, A single reply candidate object in the model output. A full response from Gemini, Auto unescape HTML entities in text/thoughts if any.
 
 ### Community 5 - "Community 5"
-Cohesion: 0.23
-Nodes (7): Poll deep research status until completion or timeout.          Parameters, DeepResearchPlan, DeepResearchStatus, Status snapshot returned by the deep research polling RPC., Structured deep research plan extracted from Gemini's confirmation response., DeepResearchResult, High-level result of a deep research run.
+Cohesion: 0.13
+Nodes (11): BaseModel, Poll deep research status until completion or timeout.          Parameters, Run a full deep research cycle: plan → start → wait → result.          Parameter, ChatTurn, Represents a single turn (message) in a chat conversation.      Parameters     -, DeepResearchPlan, DeepResearchStatus, Status snapshot returned by the deep research polling RPC. (+3 more)
+
+### Community 6 - "Client Integration Testing"
+Cohesion: 0.05
+Nodes (9): Returns a `GemJar` object containing cached gems.         Only available after c, Gem, GemJar, Returns a new `GemJar` containing gems that match the given filters.          Pa, Helper class for handling a collection of `Gem` objects, stored by their ID., Iter over the gems in the jar., Retrieves a gem by its id and/or name.         If both id and name are provided,, Reusable Gemini Gem object working as a system prompt, providing additional cont (+1 more)
 
 ### Community 7 - "Async Media Download Management"
-Cohesion: 0.15
-Nodes (15): Get the full size URL of an image., Create a new custom gem.          Parameters         ----------         name: `s, extract_json_from_response(), _get_char_count_for_utf16_units(), get_clean_text(), get_delta_by_fp_len(), get_nested_value(), parse_response_by_frame() (+7 more)
+Cohesion: 0.19
+Nodes (20): BaseException, JSONResponse, _busy_response(), handle_chat_completions(), Request, Attach OpenAI-compatible routes (HTTP transport only)., register_openai_routes(), _stream_chat_events() (+12 more)
 
 ### Community 8 - "Community 8"
 Cohesion: 0.11
 Nodes (18): `app.callServerTool({ name, arguments })`, `app.downloadFile({ name, mimeType, content })`, `app.getHostContext()` / `app.onhostcontextchanged = (ctx) => {...}`, `app.ontoolinput = ({ arguments }) => {...}`, `app.ontoolinputpartial = ({ arguments }) => {...}` / `app.ontoolcancelled = () => {...}`, `app.ontoolresult = ({ content }) => {...}`, `app.openLink({ url })`, `app.requestDisplayMode({ mode })` (+10 more)
 
 ### Community 9 - "Community 9"
-Cohesion: 0.15
-Nodes (18): Enum, ChatSession, Chat data to retrieve conversation history. Only if all 3 ids are provided will, Endpoint, GRPC, Headers, Google RPC ids used in Gemini API., GeminiError (+10 more)
+Cohesion: 0.14
+Nodes (21): Exception, ChatSession, Chat data to retrieve conversation history. Only if all 3 ids are provided will, APIError, AuthError, GeminiError, ImageGenerationError, ModelInvalid (+13 more)
 
 ### Community 10 - "RPC Batch Execution"
-Cohesion: 0.15
-Nodes (10): GeminiClient, Cookies, Returns the cookies used for the current session., Returns a `ChatSession` object attached to this client.          Parameters, Set the cookies to use for the session., Get SNlM0e value as access token. Without this token posting will fail with 400, Start the background task to automatically refresh cookies., Send initial RPC calls to set up the session. (+2 more)
+Cohesion: 0.16
+Nodes (10): Response, GeminiClient, Execute a batch of requests to Gemini API.          Parameters         ---------, Returns a `ChatSession` object attached to this client.          Parameters, Get SNlM0e value as access token. Without this token posting will fail with 400, Start the background task to automatically refresh cookies., Send initial RPC calls to set up the session., Send required setup activity to Gemini. (+2 more)
 
 ### Community 11 - "Community 11"
-Cohesion: 0.48
-Nodes (10): FastMCP, build_mcp(), chat_history_to_dict(), chat_info_list(), dumps(), gem_to_dict(), _image_dict(), model_output_to_dict() (+2 more)
+Cohesion: 0.15
+Nodes (13): Enum, IntEnum, AccountStatus, build_model_header(), Endpoint, ErrorCode, GRPC, Headers (+5 more)
 
 ### Community 12 - "Chat Management Operations"
-Cohesion: 0.22
-Nodes (4): Fetch and parse recent chats., List all conversations.          Returns         -------         `list[gemini_we, ChatInfo, Chat information from the user's account.      Parameters     ----------     cid
+Cohesion: 0.19
+Nodes (16): Context, FastMCP, List all conversations.          Returns         -------         `list[gemini_we, build_mcp(), _locked(), _runtime(), chat_history_to_dict(), chat_info_list() (+8 more)
 
 ### Community 13 - "Content Generation and Streaming"
-Cohesion: 0.10
-Nodes (20): Apply System Prompt with Gemini Gems, Check and Switch to Other Reply Candidates, Continue Previous Conversations, Conversations Across Multiple Turns, Delete Previous Conversations from Gemini History, Generate and Edit Images, Generate Content, Generate Content with Files (+12 more)
+Cohesion: 0.06
+Nodes (36): Apply System Prompt with Gemini Gems, Authentication, Check and Switch to Other Reply Candidates, CLI Commands, CLI Tool, Continue Previous Conversations, Conversations Across Multiple Turns, Cookie Setup (+28 more)
 
 ### Community 14 - "Community 14"
 Cohesion: 0.14
@@ -188,8 +195,8 @@ Cohesion: 0.33
 Nodes (7): Black Background, Favicon (Gemini Sparkle Icon), Four-Pointed Star, Gemini Brand Logo, Minimalist Icon Design, Purple-to-Cyan Gradient, Sparkle Shape (Concave Star)
 
 ### Community 18 - "Community 18"
-Cohesion: 0.16
-Nodes (6): GeneratedMedia, GeneratedVideo, Video generated by Gemini.      Parameters     ----------     client_ref: `Gemin, A single video object returned from Gemini.      Parameters     ----------     u, Media (audio/video) generated by Google's AI.      Parameters     ----------, Video
+Cohesion: 0.19
+Nodes (14): finish_reason(), _output(), Tests for OpenAI-compatible HTTP shim helpers and handlers., test_chat_completion_payload_shape(), test_exception_to_http_maps_usage_limit(), test_finish_reason_length_when_gemini_incomplete(), test_finish_reason_length_when_max_tokens_exceeded(), test_finish_reason_stop_when_complete() (+6 more)
 
 ### Community 19 - "Brand Identity and Banners"
 Cohesion: 0.60
@@ -204,56 +211,56 @@ Cohesion: 0.50
 Nodes (4): Lorem ipsum, PDF File Format, Placeholder Text, Sample PDF
 
 ### Community 23 - "Session Cookie Management"
-Cohesion: 0.23
-Nodes (8): Any, AsyncSession, Path, Base implementation: simple download., Internal helper to download a file and determine its extension., Internal method for GeneratedVideo, handling thumbnails and polling., Internal method for GeneratedMedia, handling audio/video downloads and polling., Saves the video to disk.          Parameters         ----------         path: `s
+Cohesion: 0.18
+Nodes (10): Any, AsyncSession, Path, Base implementation: simple download., Internal helper to download a file and determine its extension., A single video object returned from Gemini.      Parameters     ----------     u, Internal method for GeneratedVideo, handling thumbnails and polling., Internal method for GeneratedMedia, handling audio/video downloads and polling. (+2 more)
 
 ### Community 25 - "Community 25"
-Cohesion: 0.16
-Nodes (10): Parses individual candidate data from the Gemini response.          Parameters, Candidate, A single reply candidate object in the model output. A full response from Gemini, Auto unescape HTML entities in text/thoughts if any., GeneratedImage, Image, Image retrieved from web.      Returned when asking Gemini to "SEND an image of, Image generated by Gemini.      Returned when asking Gemini to "GENERATE an imag (+2 more)
+Cohesion: 0.26
+Nodes (7): Parses individual candidate data from the Gemini response.          Parameters, GeneratedImage, Image retrieved from web.      Returned when asking Gemini to "SEND an image of, Image generated by Gemini.      Returned when asking Gemini to "GENERATE an imag, WebImage, GeneratedVideo, Video generated by Gemini.      Parameters     ----------     client_ref: `Gemin
 
 ### Community 26 - "Community 26"
-Cohesion: 0.27
-Nodes (11): _is_under_root(), Path, Resolve and validate a local image path before upload to Gemini., resolve_allowed_image(), Path, Tests for MCP server security helpers., _settings(), test_resolve_allowed_image_accepts_png() (+3 more)
+Cohesion: 0.21
+Nodes (13): _parse_bool(), parse_messages(), BytesIO, Flatten OpenAI chat messages to a prompt and optional image attachments., resolve_temporary(), Path, _settings(), test_parse_messages_decodes_image_url_data_uri() (+5 more)
 
 ### Community 27 - "Community 27"
-Cohesion: 0.18
-Nodes (6): BaseModel, Fetch the conversation history for this session.          Parameters         ---, ChatHistory, ChatTurn, Represents a single turn (message) in a chat conversation.      Parameters     -, Represents the complete history of a chat conversation, ordered from the latest
+Cohesion: 0.33
+Nodes (3): Fetch the conversation history for this session.          Parameters         ---, ChatHistory, Represents the complete history of a chat conversation, ordered from the latest
 
 ### Community 28 - "Community 28"
-Cohesion: 0.17
-Nodes (3): Choose a candidate from the last `ModelOutput` to control the ongoing conversati, ModelOutput, Classified output from gemini.google.com      Parameters     ----------     meta
+Cohesion: 0.12
+Nodes (5): Choose a candidate from the last `ModelOutput` to control the ongoing conversati, ModelOutput, Classified output from gemini.google.com      Parameters     ----------     meta, GeneratedMedia, Media (audio/video) generated by Google's AI.      Parameters     ----------
 
 ### Community 29 - "Community 29"
 Cohesion: 0.17
 Nodes (11): Auth for MCP Servers, Claude-specific authentication, Hosting providers with built-in DCR/CIMD support, Local servers and OAuth, SDK helpers — don't hand-roll, The three tiers, Tier 1: No auth / static API key, Tier 2: OAuth 2.0 via CIMD (preferred per spec 2025-11-25) (+3 more)
 
 ### Community 30 - "Community 30"
-Cohesion: 0.31
-Nodes (5): AsyncSession, Path, Base implementation: simple download., Internal method for saving GeneratedImage, handling full size resolution., Saves the image to disk.          Parameters         ----------         path: `s
+Cohesion: 0.22
+Nodes (7): Image, AsyncSession, Path, Base implementation: simple download., A single image object returned from Gemini.      Parameters     ----------     u, Internal method for saving GeneratedImage, handling full size resolution., Saves the image to disk.          Parameters         ----------         path: `s
 
 ### Community 31 - "Community 31"
 Cohesion: 0.17
 Nodes (11): Build an MCPB (Bundled Local MCP Server), Build pipeline, Manifest, MCPB has no sandbox — security is on you, MCPB + UI widgets, Node, Python, Reference files (+3 more)
 
 ### Community 32 - "Community 32"
-Cohesion: 0.33
-Nodes (5): IntEnum, AccountStatus, ErrorCode, Numeric status codes returned by the GetUserStatus RPC and their descriptions., Known error codes returned from server.
+Cohesion: 0.29
+Nodes (11): _is_under_root(), Path, Resolve and validate a local image path before upload to Gemini., resolve_allowed_image(), Path, Tests for MCP server security helpers., _settings(), test_resolve_allowed_image_accepts_png() (+3 more)
 
 ### Community 33 - "Community 33"
-Cohesion: 0.20
-Nodes (12): Dependabot Configuration, github-actions Package Ecosystem, pip Package Ecosystem, ncipollo/release-action, Semver Tag Push Trigger, Create GitHub Release Workflow, Build Package Job, gemini-webapi PyPI Package (+4 more)
+Cohesion: 0.19
+Nodes (13): Dependabot Configuration, github-actions Package Ecosystem, pip Package Ecosystem, ncipollo/release-action, Semver Tag Push Trigger, Create GitHub Release Workflow, Build Package Job, gemini-webapi PyPI Package (+5 more)
 
 ### Community 34 - "Community 34"
-Cohesion: 0.50
-Nodes (11): Pattern, _collect_research_notes(), _extract_chat_id(), extract_deep_research_plan(), extract_deep_research_status_payload(), _extract_research_id(), _find_first_dict_key(), _find_first_match() (+3 more)
+Cohesion: 0.29
+Nodes (5): Send a deep research prompt and extract the plan Gemini proposes.          Param, Confirm and start a deep research plan.          Parameters         ----------, Mixin class providing deep research workflow helpers., Probe account/model capability RPCs and return raw parsed snapshots., ResearchMixin
 
 ### Community 35 - "Community 35"
-Cohesion: 0.08
-Nodes (26): Authentication (Gemini account), Browser cookie auth on Linux, Concurrency, Cursor wiring, Environment variables, Error responses, Example: graphify via custom OpenAI provider, HTTP bearer auth (fail closed) (+18 more)
+Cohesion: 0.06
+Nodes (33): Cross-reference, Known issue: server wedges under bulk / aborted load (HTTP 000), and large requests are very slow, Reproduction, Requested improvements (server side), Summary, Why this matters, Authentication (Gemini account), Browser cookie auth on Linux (+25 more)
 
 ### Community 36 - "Community 36"
-Cohesion: 0.29
-Nodes (6): BaseHTTPMiddleware, JSONResponse, Request, bearer_token_ok(), BearerAuthMiddleware, Require Authorization: Bearer on all HTTP routes (MCP + OpenAI).
+Cohesion: 0.28
+Nodes (9): _generate_random_name(), parse_file_name(), AsyncSession, BytesIO, Path, Parse the file name from the given path or generate a random one for in-memory d, Generate a random filename using a large integer for better performance., Upload a file to Google's server and return its identifier.      Parameters (+1 more)
 
 ### Community 37 - "Community 37"
 Cohesion: 0.20
@@ -268,7 +275,7 @@ Cohesion: 0.22
 Nodes (8): Connect users, Deploy, Deployment checklist, FastMCP 3.x (Python), Remote Streamable-HTTP MCP Server — Scaffold, Search + execute pattern (large API surface), Test it, TypeScript SDK (`@modelcontextprotocol/sdk`)
 
 ### Community 40 - "Community 40"
-Cohesion: 0.24
+Cohesion: 0.22
 Nodes (13): _extract_cookie_value(), _get_cookie_cache_dir(), _get_cookies_cache_path(), AsyncSession, Cookies, Path, Save persistent cookies to cache file., Extract a cookie value from a curl_cffi Cookies jar. (+5 more)
 
 ### Community 41 - "Community 41"
@@ -276,12 +283,12 @@ Cohesion: 0.22
 Nodes (8): Checklist before shipping, Command injection, Local MCP Security, Path traversal, Read-only by default, Resource limits, Roots — ask the host, don't hardcode, Secrets
 
 ### Community 42 - "Community 42"
-Cohesion: 0.22
-Nodes (7): Authentication, Features, <img src="https://raw.githubusercontent.com/HanaokaYuzu/Gemini-API/master/assets/logo.svg" width="35px" alt="Gemini Icon" /> Gemini-API, Installation, References, Stargazers, Table of Contents
+Cohesion: 0.33
+Nodes (5): BaseHTTPMiddleware, bearer_token_ok(), BearerAuthMiddleware, Request, Require Authorization: Bearer on all HTTP routes (MCP + OpenAI).
 
 ### Community 43 - "Community 43"
-Cohesion: 0.40
-Nodes (3): Response, Execute a batch of requests to Gemini API.          Parameters         ---------, Send warmup RPC calls before querying.
+Cohesion: 0.50
+Nodes (3): Cookies, Returns the cookies used for the current session., Set the cookies to use for the session.
 
 ### Community 44 - "Community 44"
 Cohesion: 0.25
@@ -312,24 +319,20 @@ Cohesion: 0.40
 Nodes (4): Heavy assets go via `callServerTool`, not the result, Payload budgeting, Strategy, Symptom → cause
 
 ### Community 52 - "Community 52"
-Cohesion: 0.11
-Nodes (12): GemMixin, Mixin class providing gem-related functionality for GeminiClient., Returns a `GemJar` object containing cached gems.         Only available after c, Delete a custom gem.          Parameters         ----------         gem: `Gem |, Get a list of available gems from gemini, including system predefined gems and u, Gem, GemJar, Returns a new `GemJar` containing gems that match the given filters.          Pa (+4 more)
+Cohesion: 0.09
+Nodes (21): Get the full size URL of an image., ChatMixin, Fetch the complete conversation history by chat ID, ordered from the latest turn, Mixin class providing chat management functionality for GeminiClient.      Handl, Fetch the latest model response from a chat by its cid.          ``read_chat`` r, Fetch and parse recent chats., Delete a specific conversation by chat id.          Parameters         ---------, GemMixin (+13 more)
 
 ### Community 53 - "Community 53"
-Cohesion: 0.21
-Nodes (20): BaseException, handle_chat_completions(), Attach OpenAI-compatible routes (HTTP transport only)., register_openai_routes(), chat_completion_payload(), _decode_image_url(), estimate_token_count(), exception_to_http() (+12 more)
+Cohesion: 0.20
+Nodes (13): Middleware, http_auth_middleware(), HTTP mode must authenticate every request; fail closed at startup., validate_http_startup(), MCP and OpenAI-compatible HTTP server for gemini-webapi., main(), _decode_image_url(), _parse_upload_roots() (+5 more)
 
 ### Community 54 - "Community 54"
-Cohesion: 0.14
-Nodes (8): Fetch user status and parse available models dynamically from the Gemini API., List all available models for the current account.         Model list is only av, Map numeric account status codes to AccountStatus enum members.          Paramet, AvailableModel, Build a mapping from `model_id` to `model_name` for all registered models., Check if the model is restricted to Gemini Advanced/Plus tiers., Derive (capacity, capacity_field) from account flags.          Parameters, Available model resolved dynamically from the Gemini RPC API.      Combines mode
-
-### Community 55 - "Community 55"
-Cohesion: 0.50
-Nodes (4): Create a Custom Gem, Delete a Custom Gem, Manage Custom Gems, Update an Existing Gem
+Cohesion: 0.12
+Nodes (9): Fetch user status and parse available models dynamically from the Gemini API., List all available models for the current account.         Model list is only av, Map numeric account status codes to AccountStatus enum members.          Paramet, AvailableModel, Build a mapping from `model_id` to `model_name` for all registered models., Dynamically build the request header for this model.          Returns         --, Check if the model is restricted to Gemini Advanced/Plus tiers., Derive (capacity, capacity_field) from account flags.          Parameters (+1 more)
 
 ### Community 58 - "Community 58"
-Cohesion: 0.19
-Nodes (6): Any, Resolve a model name string to an :class:`AvailableModel` (preferred)         or, Try to upgrade a :class:`Model` enum to an :class:`AvailableModel`         from, Internal method which actually sends content generation requests., Model, Extract the internal model_id from the model_header.
+Cohesion: 0.23
+Nodes (5): Any, Resolve a model name string to an :class:`AvailableModel` (preferred)         or, Try to upgrade a :class:`Model` enum to an :class:`AvailableModel`         from, Internal method which actually sends content generation requests., Model
 
 ### Community 59 - "Community 59"
 Cohesion: 0.23
@@ -339,69 +342,33 @@ Nodes (8): BytesIO, Path, Generates contents with prompt.         Use as a short
 Cohesion: 0.40
 Nodes (4): gemini-webapi, GEMINI_COOKIES_JSON, PYTHONPATH, python
 
-### Community 62 - "Community 62"
-Cohesion: 0.14
-Nodes (20): _output(), Path, Tests for OpenAI-compatible HTTP shim helpers and handlers., _runtime(), _settings(), test_chat_completion_payload_shape(), test_exception_to_http_maps_usage_limit(), test_finish_reason_length_when_max_tokens_exceeded() (+12 more)
-
 ### Community 63 - "Community 63"
-Cohesion: 0.23
-Nodes (6): Send a deep research prompt and extract the plan Gemini proposes.          Param, Confirm and start a deep research plan.          Parameters         ----------, Mixin class providing deep research workflow helpers., Probe account/model capability RPCs and return raw parsed snapshots., Run a full deep research cycle: plan → start → wait → result.          Parameter, ResearchMixin
+Cohesion: 0.50
+Nodes (11): Pattern, _collect_research_notes(), _extract_chat_id(), extract_deep_research_plan(), extract_deep_research_status_payload(), _extract_research_id(), _find_first_dict_key(), _find_first_match() (+3 more)
 
 ### Community 64 - "Community 64"
 Cohesion: 0.15
 Nodes (12): Current state, Gap 1 — Vision / multimodal, Gap 2 — `max_completion_tokens` and `finish_reason`, Gap 3 — `temporary` mode, Gap 4 — Request timeout default, Gap 5 — Concurrent requests, Gap 6 — Error responses, Gap 7 — Tests (+4 more)
 
-### Community 65 - "Community 65"
-Cohesion: 0.23
-Nodes (9): Exception, APIError, AuthError, ImageGenerationError, Exception for package-level errors which need to be fixed in the future developm, Exception for generated image parsing errors., Exception for authentication errors caused by invalid credentials/cookies., Decorator to check if GeminiClient is running before making a request.     Suppo (+1 more)
-
-### Community 66 - "Community 66"
-Cohesion: 0.22
-Nodes (10): CLI Commands, CLI Tool, Cookie Setup, Deep Research Workflow, acheong08/Bard, Gemini-API Project, Google AI Studio, Google Gemini Web App (+2 more)
-
-### Community 67 - "Community 67"
-Cohesion: 0.28
-Nodes (9): _generate_random_name(), parse_file_name(), AsyncSession, BytesIO, Path, Parse the file name from the given path or generate a random one for in-memory d, Generate a random filename using a large integer for better performance., Upload a file to Google's server and return its identifier.      Parameters (+1 more)
-
-### Community 68 - "Community 68"
-Cohesion: 0.25
-Nodes (8): Deep Research, browser-cookie3 Optional Dependency, ChatSession, GeminiClient, Gemini Gems, gemini_webapi Python Package, loguru Logging, ModelOutput
-
-### Community 69 - "Community 69"
-Cohesion: 0.29
-Nodes (6): Context, _runtime(), openai_models_payload(), Any, _runtime_from_mcp(), GeminiRuntime
-
-### Community 70 - "Community 70"
-Cohesion: 0.29
-Nodes (4): Update an existing custom gem.          Parameters         ----------         ge, Serializes object into formatted payload ready for RPC call., Helper class containing necessary data for Google RPC calls.      Parameters, RPCData
-
-### Community 71 - "Community 71"
-Cohesion: 0.40
-Nodes (3): build_model_header(), Builds the complete HTTP header dictionary required for model selection., Dynamically build the request header for this model.          Returns         --
-
-## Ambiguous Edges - Review These
-- `Google Gemini Web App` → `acheong08/Bard`  [AMBIGUOUS]
-  README.md · relation: conceptually_related_to
-
 ## Knowledge Gaps
-- **223 isolated node(s):** `python`, `PYTHONPATH`, `GEMINI_COOKIES_JSON`, `gemini-webapi`, `What works today` (+218 more)
+- **235 isolated node(s):** `python`, `PYTHONPATH`, `GEMINI_COOKIES_JSON`, `gemini-webapi`, `What works today` (+230 more)
   These have ≤1 connection - possible missing edges or undocumented components.
-- **8 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **19 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **What is the exact relationship between `Google Gemini Web App` and `acheong08/Bard`?**
-  _Edge tagged AMBIGUOUS (relation: conceptually_related_to) - confidence is low._
-- **Why does `GeminiClient` connect `RPC Batch Execution` to `Model Output and Candidate Models`, `Core Client Configurations`, `Command Line Interface Commands`, `Client Integration Testing`, `Async Media Download Management`, `Community 9`, `Gem Management Tests`, `Image Saving Tests`, `Community 25`, `Community 32`, `Community 43`, `Community 50`, `Community 52`, `Community 54`, `Community 58`, `Community 59`, `Community 63`, `Community 65`, `Community 69`?**
-  _High betweenness centrality (0.056) - this node is a cross-community bridge._
-- **Why does `ModelOutput` connect `Community 28` to `Model Output and Candidate Models`, `Community 5`, `Community 27`, `Community 9`, `Community 11`, `Community 18`, `Community 53`, `Community 25`, `Community 58`, `Community 59`, `Community 62`?**
+- **Why does `GeminiClient` connect `RPC Batch Execution` to `Model Output and Candidate Models`, `Core Client Configurations`, `Command Line Interface Commands`, `Community 34`, `Client Integration Testing`, `Community 9`, `Community 43`, `Community 11`, `Gem Management Tests`, `Community 50`, `Community 52`, `Image Saving Tests`, `Community 54`, `Community 25`, `Community 58`, `Community 59`?**
+  _High betweenness centrality (0.059) - this node is a cross-community bridge._
+- **Why does `ModelOutput` connect `Community 28` to `Gem Management Operations`, `Community 5`, `Async Media Download Management`, `Community 27`, `Community 9`, `Chat Management Operations`, `Community 18`, `Community 52`, `Community 25`, `Community 58`, `Community 59`, `Community 30`?**
   _High betweenness centrality (0.049) - this node is a cross-community bridge._
-- **Why does `TestGeminiClient` connect `Client Integration Testing` to `Community 65`, `Community 58`, `Community 52`, `Community 9`?**
-  _High betweenness centrality (0.035) - this node is a cross-community bridge._
+- **Why does `TestGeminiClient` connect `Client Integration Testing` to `Community 9`, `Community 58`, `Community 11`?**
+  _High betweenness centrality (0.034) - this node is a cross-community bridge._
 - **Are the 18 inferred relationships involving `GeminiClient` (e.g. with `_build_client()` and `AccountStatus`) actually correct?**
   _`GeminiClient` has 18 INFERRED edges - model-reasoned connections that need verification._
 - **Are the 8 inferred relationships involving `ModelOutput` (e.g. with `ChatHistory` and `ChatTurn`) actually correct?**
   _`ModelOutput` has 8 INFERRED edges - model-reasoned connections that need verification._
 - **Are the 4 inferred relationships involving `TestGeminiClient` (e.g. with `Model` and `AuthError`) actually correct?**
   _`TestGeminiClient` has 4 INFERRED edges - model-reasoned connections that need verification._
+- **Are the 13 inferred relationships involving `ChatSession` (e.g. with `AccountStatus` and `Endpoint`) actually correct?**
+  _`ChatSession` has 13 INFERRED edges - model-reasoned connections that need verification._
