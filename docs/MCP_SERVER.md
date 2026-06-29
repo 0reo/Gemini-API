@@ -28,14 +28,14 @@ After install, the `gemini-webapi-server` CLI is available on your PATH.
 
 The server uses the same cookie-based auth as the library. Credentials are resolved in this order:
 
-1. **Cookies JSON file** — `GEMINI_COOKIES_JSON` (or `--cookies-json PATH`)
-2. **Environment variables** — `GEMINI_SECURE_1PSID` and optionally `GEMINI_SECURE_1PSIDTS`
-3. **Browser cookies** — if `browser-cookie3` is installed (`gemini_webapi[browser]`) and no `__Secure-1PSID` was found in steps 1–2, the server creates a `GeminiClient()` with no explicit cookies and loads from your local browser during `init()` (same as the [library README](../README.md#authentication))
+1. **Environment variables** — `GEMINI_SECURE_1PSID` and optionally `GEMINI_SECURE_1PSIDTS` (always win when set)
+2. **Browser cookies** — if `browser-cookie3` is installed (`gemini_webapi[browser]`), the server reads live cookies from your local browser during `init()`. This is the **default** for local use even when `GEMINI_COOKIES_JSON` is set.
+3. **Cookies JSON file** — `GEMINI_COOKIES_JSON` is the **persist target** (and fallback when browser-cookie3 is unavailable). Set `GEMINI_USE_FILE_COOKIES=1` to pin auth to the file instead of the browser.
 
 Choose the method that fits your setup:
 
-- **Browser cookies (easiest locally)** — install `gemini_webapi[browser]`, log in at [gemini.google.com](https://gemini.google.com), then start the server with no cookie env vars. Cookies are read from your local browser via `browser-cookie3`. No manual DevTools export needed.
-- **Cookies JSON file** — set `GEMINI_COOKIES_JSON` to a path (see [Authentication](../README.md#authentication) in the README for manual export).
+- **Browser cookies (easiest locally)** — install `gemini_webapi[browser]`, log in at [gemini.google.com](https://gemini.google.com), set `GEMINI_COOKIES_JSON` only as a persist path. No manual DevTools export needed.
+- **Cookies JSON file only** — set `GEMINI_USE_FILE_COOKIES=1` and keep `GEMINI_COOKIES_JSON` updated (see [Authentication](../README.md#authentication) in the README for manual export).
 - **Env vars** — set `GEMINI_SECURE_1PSID` and optionally `GEMINI_SECURE_1PSIDTS`.
 
 **Persisting cookies:** On first successful auth via browser cookies, if `GEMINI_COOKIES_JSON` points to a writable path and `GEMINI_PERSIST_COOKIES` is enabled (default), cookies are written to that file immediately after `init()` — not only on shutdown. Set `GEMINI_COOKIES_JSON` to a writable path (e.g. `$HOME/.config/gemini/cookies.json`) so the first successful login is persisted for Cursor/MCP restarts. The path is optional for a first run with browser cookies, but recommended as the persist target.
@@ -87,7 +87,7 @@ Default bind: `127.0.0.1:8765` (overridable via `GEMINI_SERVER_HOST` / `GEMINI_S
 
 | Variable | Required | Default | Description |
 |----------|----------|---------|-------------|
-| `GEMINI_COOKIES_JSON` | No* | — | Path to Google cookies JSON file; also used as persist target when `GEMINI_PERSIST_COOKIES` is enabled |
+| `GEMINI_COOKIES_JSON` | No* | — | Persist path for refreshed cookies; also used as auth source when browser-cookie3 is unavailable or `GEMINI_USE_FILE_COOKIES=1` |
 | `GEMINI_SECURE_1PSID` | No* | — | `__Secure-1PSID` cookie value (if not using JSON file) |
 | `GEMINI_SECURE_1PSIDTS` | No | — | `__Secure-1PSIDTS` cookie value |
 | `GEMINI_COOKIE_PATH` | No | system temp dir (`/tmp/gemini_webapi` on Linux) | Directory for library auto-refresh cookie cache (`.cached_cookies_*.json`) |
@@ -101,6 +101,7 @@ Default bind: `127.0.0.1:8765` (overridable via `GEMINI_SERVER_HOST` / `GEMINI_S
 | `GEMINI_SESSION_MAX_SECONDS` | No | `max(GEMINI_REQUEST_TIMEOUT × 2, 900)` | Hard ceiling for one in-flight generation; exceeded sessions are aborted and re-initialized |
 | `GEMINI_BUSY_RETRY_AFTER` | No | `5` | `Retry-After` header (seconds) on `503` when the session is busy |
 | `GEMINI_HEALTH_PROBE_TIMEOUT` | No | `15` | Timeout (seconds) for `GET /readyz` upstream probe |
+| `GEMINI_USE_FILE_COOKIES` | No | `0` | When `1`, auth uses `GEMINI_COOKIES_JSON` instead of live browser cookies |
 | `GEMINI_PERSIST_COOKIES` | No | `1` | Write refreshed cookies back to `GEMINI_COOKIES_JSON` after first successful init and on shutdown (`0`/`false`/`no` to disable) |
 | `GEMINI_OPENAI_TEMPORARY` | No | `1` | Default `temporary=True` for `/v1/chat/completions` (`0`/`false`/`no` to keep chats in Gemini history) |
 | `GEMINI_VERBOSE` | No | off | Enable debug logging (`1`/`true`/`yes`) |

@@ -8,6 +8,8 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
+from curl_cffi.requests import Cookies
+
 from ..client import GeminiClient
 from ..constants import AccountStatus
 from ..exceptions import AuthError, TimeoutError as GeminiTimeoutError
@@ -33,8 +35,15 @@ class GeminiRuntime:
         if settings.cookies_json and settings.cookies_json.is_file():
             json_cookies, _ = load_cookies_with_meta(settings.cookies_json)
 
-        psid = json_cookies.get("__Secure-1PSID") or settings.secure_1psid
-        psidts = json_cookies.get("__Secure-1PSIDTS") or settings.secure_1psidts
+        # Explicit env vars always win. With browser-cookie3 installed,
+        # GEMINI_COOKIES_JSON is a persist target by default — not a hard pin
+        # on stale file cookies — unless GEMINI_USE_FILE_COOKIES=1.
+        psid = settings.secure_1psid
+        psidts = settings.secure_1psidts
+        if settings.use_file_cookies or not HAS_BC3:
+            psid = psid or json_cookies.get("__Secure-1PSID")
+            psidts = psidts or json_cookies.get("__Secure-1PSIDTS")
+
         if not psid:
             if HAS_BC3:
                 return GeminiClient(proxy=settings.proxy), json_cookies
@@ -56,6 +65,40 @@ class GeminiRuntime:
             proxy=settings.proxy,
         )
         return client, json_cookies
+
+    @staticmethod
+    def _merge_browser_cookies(
+        client: GeminiClient,
+        json_cookies: dict[str, str],
+        *,
+        verbose: bool = False,
+    ) -> bool:
+        """Load live __Secure-1PSID* from the browser into the client jar."""
+        if not HAS_BC3:
+            return False
+        browser_cookies = load_browser_cookies(
+            domain_name="google.com",
+            verbose=verbose,
+        )
+        psid = None
+        psidts = None
+        for cookie_list in browser_cookies.values():
+            temp = {c["name"]: c["value"] for c in cookie_list}
+            candidate = temp.get("__Secure-1PSID")
+            if candidate:
+                psid = candidate
+                psidts = temp.get("__Secure-1PSIDTS", "")
+                break
+        if not psid:
+            return False
+        client._cookies = Cookies()
+        client._cookies.set("__Secure-1PSID", psid, domain=".google.com")
+        if psidts:
+            client._cookies.set("__Secure-1PSIDTS", psidts, domain=".google.com")
+        json_cookies["__Secure-1PSID"] = psid
+        if psidts:
+            json_cookies["__Secure-1PSIDTS"] = psidts
+        return True
 
     @classmethod
     async def create(cls, settings: ServerSettings) -> GeminiRuntime:
@@ -131,26 +174,23 @@ class GeminiRuntime:
         if is_account_ready(self.client.account_status):
             return True
 
-        if self.settings.cookies_json and self.settings.cookies_json.is_file():
-            self.json_cookies, _ = load_cookies_with_meta(self.settings.cookies_json)
-            for name, value in self.json_cookies.items():
-                if value:
-                    self.client.cookies[name] = value
+        await self.client.close()
 
-        if HAS_BC3:
-            browser_cookies = load_browser_cookies(
-                domain_name="google.com",
+        loaded = False
+        if HAS_BC3 and not self.settings.use_file_cookies:
+            loaded = self._merge_browser_cookies(
+                self.client,
+                self.json_cookies,
                 verbose=self.settings.verbose,
             )
-            for cookie_list in browser_cookies.values():
-                for cookie in cookie_list:
-                    name = cookie.get("name")
-                    value = cookie.get("value")
-                    if name and value:
-                        self.client.cookies[name] = value
-                        self.json_cookies[name] = value
 
-        await self.client.close()
+        if not loaded and self.settings.cookies_json and self.settings.cookies_json.is_file():
+            self.json_cookies, _ = load_cookies_with_meta(self.settings.cookies_json)
+            self.client._cookies = Cookies()
+            for name, value in self.json_cookies.items():
+                if value and name.startswith("__Secure-"):
+                    self.client._cookies.set(name, value, domain=".google.com")
+
         try:
             await self._init_client()
         except Exception:
