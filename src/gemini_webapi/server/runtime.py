@@ -148,7 +148,11 @@ class GeminiRuntime:
                         self.json_cookies[name] = value
 
         await self.client.close()
-        await self._init_client()
+        try:
+            await self._init_client()
+        except Exception:
+            self.client.account_status = AccountStatus.UNAUTHENTICATED
+            return False
 
         if (
             is_account_ready(self.client.account_status)
@@ -166,9 +170,17 @@ class GeminiRuntime:
     async def ensure_can_generate(self) -> None:
         """Fail fast (or refresh cookies) before starting a long upstream generation."""
         if is_account_ready(self.client.account_status):
-            return
-        if await self.try_refresh_auth():
-            return
+            return True
+        try:
+            await asyncio.wait_for(
+                self.try_refresh_auth(),
+                timeout=min(5.0, self.settings.health_probe_timeout),
+            )
+        except asyncio.TimeoutError:
+            pass
+        else:
+            if is_account_ready(self.client.account_status):
+                return
         raise AuthError(self.client.account_status.description)
 
     async def probe_upstream(self, timeout: float) -> dict[str, Any]:
