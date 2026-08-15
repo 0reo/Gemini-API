@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from contextlib import asynccontextmanager
+from pathlib import Path
 from typing import Annotated
 
 from fastmcp import Context, FastMCP
@@ -9,7 +10,7 @@ from ..constants import Model
 from .openai_api import register_openai_routes
 from .runtime import GeminiRuntime
 from .session_gate import ServiceBusyError
-from .upload_guard import resolve_allowed_image
+from .upload_guard import resolve_allowed_upload
 from .serialize import (
     chat_history_to_dict,
     chat_info_list,
@@ -23,6 +24,28 @@ from .settings import ServerSettings
 
 def _runtime(ctx: Context) -> GeminiRuntime:
     return ctx.lifespan_context["runtime"]
+
+
+def _resolve_attachments(
+    runtime: GeminiRuntime,
+    file_path: str | None = None,
+    file_paths: list[str] | None = None,
+    image_path: str | None = None,
+    image_paths: list[str] | None = None,
+) -> list[Path] | None:
+    """Validate every attachment path; `image_*` are legacy aliases of `file_*`."""
+    paths: list[str] = []
+    if file_paths:
+        paths.extend(file_paths)
+    if file_path:
+        paths.append(file_path)
+    if image_paths:
+        paths.extend(image_paths)
+    if image_path:
+        paths.append(image_path)
+    if not paths:
+        return None
+    return [resolve_allowed_upload(path, runtime.settings) for path in paths]
 
 
 @asynccontextmanager
@@ -51,7 +74,9 @@ def build_mcp(settings: ServerSettings) -> FastMCP:
         name="gemini-webapi",
         instructions=(
             "Google Gemini web client. Use gemini_generate for single-turn prompts, "
-            "gemini_chat_send to continue a chat_id, gemini_chat_list/read/delete for "
+            "attaching local files (PDF, text, code, data, images) with file_path or "
+            "file_paths, gemini_chat_send to continue a chat_id (also accepts "
+            "file_path/file_paths), gemini_chat_list/read/delete for "
             "history, gemini_models_list for models, gemini_research_* for deep research, "
             "and gemini_gems_* for custom gems."
         ),
@@ -62,28 +87,28 @@ def build_mcp(settings: ServerSettings) -> FastMCP:
     async def gemini_generate(
         prompt: Annotated[str, "User message or question"],
         model: Annotated[str | None, "Model name; omit for default"] = None,
+        file_path: Annotated[
+            str | None,
+            "Optional local file to attach (PDF, text, code, data, image, ...)",
+        ] = None,
+        file_paths: Annotated[
+            list[str] | None,
+            "Optional list of local files to attach in one turn",
+        ] = None,
         image_path: Annotated[
-            str | None, "Optional local image file path to attach"
+            str | None, "Deprecated alias for file_path"
         ] = None,
         image_paths: Annotated[
-            list[str] | None,
-            "Optional list of local image paths for side-by-side compare",
+            list[str] | None, "Deprecated alias for file_paths"
         ] = None,
         temporary: Annotated[bool, "Hide chat from Gemini history"] = False,
         ctx: Context | None = None,
     ) -> str:
         """Single-turn generation (maps to generate_content). Returns text and metadata."""
         async with _locked(ctx) as runtime:
-            files = None
-            paths: list[str] = []
-            if image_paths:
-                paths.extend(image_paths)
-            if image_path:
-                paths.append(image_path)
-            if paths:
-                files = [
-                    resolve_allowed_image(path, runtime.settings) for path in paths
-                ]
+            files = _resolve_attachments(
+                runtime, file_path, file_paths, image_path, image_paths
+            )
             output = await runtime.gemini.generate_content(
                 prompt,
                 files=files,
@@ -97,10 +122,19 @@ def build_mcp(settings: ServerSettings) -> FastMCP:
         chat_id: Annotated[str, "Existing chat ID (cid)"],
         prompt: Annotated[str, "Follow-up message"],
         model: Annotated[str | None, "Model name override"] = None,
+        file_path: Annotated[
+            str | None,
+            "Optional local file to attach (PDF, text, code, data, image, ...)",
+        ] = None,
+        file_paths: Annotated[
+            list[str] | None,
+            "Optional list of local files to attach to this message",
+        ] = None,
         ctx: Context | None = None,
     ) -> str:
         """Send a message in an existing chat session."""
         async with _locked(ctx) as runtime:
+            files = _resolve_attachments(runtime, file_path, file_paths)
             client = runtime.gemini
             latest = await client.fetch_latest_chat_response(chat_id)
             if latest:
@@ -112,7 +146,7 @@ def build_mcp(settings: ServerSettings) -> FastMCP:
                 )
             else:
                 chat = client.start_chat(cid=chat_id, model=model)
-            output = await chat.send_message(prompt)
+            output = await chat.send_message(prompt, files=files)
             return dumps(model_output_to_dict(output))
 
     @mcp.tool(annotations={"readOnlyHint": True})
