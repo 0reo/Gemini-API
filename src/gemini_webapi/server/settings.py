@@ -1,10 +1,46 @@
 from __future__ import annotations
 
 import os
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 
 _DEFAULT_MAX_UPLOAD_BYTES = 20 * 1024 * 1024  # 20 MiB
+
+
+def _parse_extensions(raw: str | None) -> frozenset[str]:
+    """Parse a comma/space-separated extension list into normalized suffixes."""
+    if not raw or not raw.strip():
+        return frozenset()
+    parsed: set[str] = set()
+    for part in raw.replace(",", " ").split():
+        part = part.strip().lower()
+        if not part:
+            continue
+        parsed.add(part if part.startswith(".") else f".{part}")
+    return frozenset(parsed)
+
+
+def _resolve_upload_extensions() -> frozenset[str]:
+    """Allow-list of uploadable extensions, honoring operator overrides.
+
+    ``GEMINI_UPLOAD_ALLOWED_EXTENSIONS`` replaces the built-in list outright;
+    ``GEMINI_UPLOAD_EXTRA_EXTENSIONS`` adds to whichever list is in effect.
+    Credential extensions in ``upload_guard.BLOCKED_SUFFIXES`` are refused
+    regardless of either setting.
+    """
+    from .upload_guard import DEFAULT_UPLOAD_SUFFIXES
+
+    replacement = _parse_extensions(os.getenv("GEMINI_UPLOAD_ALLOWED_EXTENSIONS"))
+    extra = _parse_extensions(os.getenv("GEMINI_UPLOAD_EXTRA_EXTENSIONS"))
+    base = replacement or DEFAULT_UPLOAD_SUFFIXES
+    return frozenset(base | extra)
+
+
+def _default_upload_extensions() -> frozenset[str]:
+    """Built-in allow-list, ignoring env overrides (dataclass field default)."""
+    from .upload_guard import DEFAULT_UPLOAD_SUFFIXES
+
+    return DEFAULT_UPLOAD_SUFFIXES
 
 
 def _parse_upload_roots(raw: str | None) -> tuple[Path, ...]:
@@ -37,6 +73,9 @@ class ServerSettings:
     busy_retry_after: int
     health_probe_timeout: float
     use_file_cookies: bool
+    upload_allowed_extensions: frozenset[str] = field(
+        default_factory=_default_upload_extensions
+    )
 
     @classmethod
     def from_env(cls) -> ServerSettings:
@@ -73,4 +112,5 @@ class ServerSettings:
             ),
             use_file_cookies=os.getenv("GEMINI_USE_FILE_COOKIES", "").lower()
             in {"1", "true", "yes"},
+            upload_allowed_extensions=_resolve_upload_extensions(),
         )

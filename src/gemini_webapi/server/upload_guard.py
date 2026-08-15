@@ -1,18 +1,176 @@
 from __future__ import annotations
 
-import mimetypes
 from pathlib import Path
 
 from .settings import ServerSettings
 
-_IMAGE_SUFFIXES = frozenset({".png", ".jpg", ".jpeg", ".gif", ".webp", ".bmp", ".svg"})
+IMAGE_SUFFIXES = frozenset({".png", ".jpg", ".jpeg", ".gif", ".webp", ".bmp", ".svg"})
+
+DOCUMENT_SUFFIXES = frozenset(
+    {
+        ".pdf",
+        ".txt",
+        ".md",
+        ".markdown",
+        ".rst",
+        ".rtf",
+        ".doc",
+        ".docx",
+        ".odt",
+        ".epub",
+    }
+)
+
+DATA_SUFFIXES = frozenset(
+    {
+        ".csv",
+        ".tsv",
+        ".json",
+        ".jsonl",
+        ".ndjson",
+        ".xml",
+        ".yaml",
+        ".yml",
+        ".toml",
+        ".xls",
+        ".xlsx",
+        ".ods",
+        ".ppt",
+        ".pptx",
+        ".odp",
+        ".ics",
+        ".vtt",
+        ".srt",
+    }
+)
+
+CODE_SUFFIXES = frozenset(
+    {
+        ".py",
+        ".pyi",
+        ".ipynb",
+        ".js",
+        ".mjs",
+        ".cjs",
+        ".jsx",
+        ".ts",
+        ".tsx",
+        ".go",
+        ".rs",
+        ".java",
+        ".kt",
+        ".kts",
+        ".scala",
+        ".c",
+        ".h",
+        ".cc",
+        ".cpp",
+        ".hpp",
+        ".cs",
+        ".m",
+        ".mm",
+        ".rb",
+        ".php",
+        ".pl",
+        ".lua",
+        ".swift",
+        ".dart",
+        ".r",
+        ".jl",
+        ".sh",
+        ".bash",
+        ".zsh",
+        ".fish",
+        ".ps1",
+        ".sql",
+        ".html",
+        ".htm",
+        ".css",
+        ".scss",
+        ".sass",
+        ".less",
+        ".vue",
+        ".svelte",
+        ".graphql",
+        ".proto",
+        ".tf",
+        ".dockerfile",
+        ".diff",
+        ".patch",
+        ".log",
+    }
+)
+
+DEFAULT_UPLOAD_SUFFIXES = (
+    IMAGE_SUFFIXES | DOCUMENT_SUFFIXES | DATA_SUFFIXES | CODE_SUFFIXES
+)
+
+# Well-known extension-less text files. Matched on the exact (case-insensitive)
+# filename only — never a blanket "no extension is fine" rule, which would let
+# arbitrary binaries and credential files through.
+ALLOWED_STEMS = frozenset(
+    {
+        "dockerfile",
+        "containerfile",
+        "makefile",
+        "justfile",
+        "rakefile",
+        "gemfile",
+        "pipfile",
+        "procfile",
+        "vagrantfile",
+        "brewfile",
+        "license",
+        "licence",
+        "copying",
+        "readme",
+        "changelog",
+        "authors",
+        "contributing",
+        "notice",
+        "codeowners",
+    }
+)
+
+# Credential-bearing extensions. These are refused even when an operator widens
+# the allow-list via GEMINI_UPLOAD_ALLOWED_EXTENSIONS / _EXTRA_EXTENSIONS, so a
+# broad override cannot accidentally exfiltrate a private key.
+BLOCKED_SUFFIXES = frozenset(
+    {
+        ".pem",
+        ".key",
+        ".crt",
+        ".cer",
+        ".der",
+        ".p12",
+        ".pfx",
+        ".jks",
+        ".keystore",
+        ".ppk",
+        ".asc",
+        ".gpg",
+        ".pgp",
+        ".kdbx",
+    }
+)
+
 _BLOCKED_NAMES = frozenset(
     {
         ".env",
+        ".netrc",
+        ".npmrc",
+        ".pgpass",
+        ".git-credentials",
         "credentials.json",
+        "credentials",
         "secrets.json",
+        "service-account.json",
+        "token.json",
         "id_rsa",
+        "id_dsa",
+        "id_ecdsa",
         "id_ed25519",
+        "authorized_keys",
         "known_hosts",
     }
 )
@@ -38,10 +196,15 @@ def _is_under_root(path: Path, root: Path) -> bool:
         return False
 
 
-def resolve_allowed_image(path: str, settings: ServerSettings) -> Path:
-    """Resolve and validate a local image path before upload to Gemini."""
+def resolve_allowed_upload(path: str, settings: ServerSettings) -> Path:
+    """Resolve and validate a local file path before upload to Gemini.
+
+    Accepts any file type on the configured allow-list (images, documents, data
+    and source files). Path containment, blocked names, sensitive directories,
+    credential extensions and the size cap are enforced regardless of type.
+    """
     if not path or not str(path).strip():
-        raise ValueError("image_path is empty")
+        raise ValueError("file path is empty")
 
     raw = Path(path).expanduser()
     if not raw.is_absolute():
@@ -62,14 +225,15 @@ def resolve_allowed_image(path: str, settings: ServerSettings) -> Path:
             raise ValueError(f"Refusing to upload from sensitive directory: {part}")
 
     suffix = resolved.suffix.lower()
-    if suffix not in _IMAGE_SUFFIXES:
-        raise ValueError(
-            f"Refusing non-image extension {suffix!r}; allowed: {sorted(_IMAGE_SUFFIXES)}"
-        )
+    if suffix in BLOCKED_SUFFIXES:
+        raise ValueError(f"Refusing to upload credential file type: {suffix}")
 
-    mime = mimetypes.guess_type(resolved.name)[0]
-    if mime and not mime.startswith("image/"):
-        raise ValueError(f"Refusing non-image MIME type: {mime}")
+    allowed = settings.upload_allowed_extensions
+    if suffix not in allowed and resolved.name.lower() not in ALLOWED_STEMS:
+        raise ValueError(
+            f"Refusing extension {suffix!r}; allowed: {sorted(allowed)}. "
+            "Set GEMINI_UPLOAD_EXTRA_EXTENSIONS to permit more types."
+        )
 
     size = resolved.stat().st_size
     if size > settings.max_upload_bytes:
