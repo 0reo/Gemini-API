@@ -1,11 +1,10 @@
 from __future__ import annotations
 
 import base64
-import io
 import re
 import time
 import uuid
-from typing import Any
+from typing import Any, NamedTuple
 
 from ..exceptions import (
     APIError,
@@ -19,10 +18,19 @@ from ..exceptions import (
 from ..types import ModelOutput
 from .session_gate import ServiceBusyError
 from .settings import ServerSettings
-from .upload_guard import validate_image_bytes
+from .upload_guard import (
+    image_filename_for_mime,
+    validate_image_bytes,
+    validate_upload_bytes,
+)
 
 _DATA_URI_RE = re.compile(
     r"^data:(image/[a-zA-Z0-9.+-]+);base64,(.+)$",
+    re.DOTALL,
+)
+# Any MIME type -- the filename's extension is what the upload guard judges.
+_FILE_DATA_URI_RE = re.compile(
+    r"^data:([a-zA-Z0-9.+/-]+)?;base64,(.+)$",
     re.DOTALL,
 )
 
@@ -53,13 +61,29 @@ def exception_to_http(exc: BaseException) -> tuple[int, dict[str, Any]]:
     return 500, openai_error_payload(str(exc) or "Internal server error", "server_error")
 
 
+class Attachment(NamedTuple):
+    """A validated in-memory attachment, with the filename it must upload under."""
+
+    filename: str
+    data: bytes
+
+
+_SUPPORTED_PART_TYPES = ("text", "image_url", "file", "input_file")
+
+
 def parse_messages(
     messages: list[dict[str, Any]],
     settings: ServerSettings,
-) -> tuple[str, list[bytes | io.BytesIO]]:
-    """Flatten OpenAI chat messages to a prompt and optional image attachments."""
+) -> tuple[str, list[Attachment]]:
+    """Flatten OpenAI chat messages to a prompt plus validated attachments.
+
+    Every content part is either consumed or rejected -- never dropped. Silently
+    discarding a part strands the surrounding text ("summarize the attached
+    file"), and Gemini then answers that it cannot read local files, which is
+    indistinguishable from a model refusal.
+    """
     parts: list[str] = []
-    files: list[bytes | io.BytesIO] = []
+    files: list[Attachment] = []
 
     for msg in messages:
         role = msg.get("role", "user")
@@ -68,7 +92,11 @@ def parse_messages(
             text_bits: list[str] = []
             for part in content:
                 if not isinstance(part, dict):
-                    continue
+                    raise ValueError(
+                        f"Malformed content part (expected an object, got "
+                        f"{type(part).__name__}); supported types: "
+                        f"{', '.join(_SUPPORTED_PART_TYPES)}"
+                    )
                 part_type = part.get("type")
                 if part_type == "text":
                     text_bits.append(part.get("text", ""))
@@ -77,14 +105,23 @@ def parse_messages(
                     url = image_url.get("url", "") if isinstance(image_url, dict) else ""
                     if not url:
                         raise ValueError("image_url content part requires a url")
-                    files.append(_decode_image_url(url, settings))
+                    files.append(_decode_image_url(url, settings, len(files) + 1))
+                elif part_type in ("file", "input_file"):
+                    files.append(_decode_file_part(part, settings))
+                else:
+                    raise ValueError(
+                        f"Unsupported content part type {part_type!r}; supported "
+                        f"types: {', '.join(_SUPPORTED_PART_TYPES)}. Attach files as "
+                        '{"type": "file", "file": {"filename": "x.pdf", '
+                        '"file_data": "data:application/pdf;base64,..."}}'
+                    )
             content = "\n".join(text_bits)
         parts.append(f"{role}: {content}")
 
     return "\n\n".join(parts), files
 
 
-def _decode_image_url(url: str, settings: ServerSettings) -> bytes:
+def _decode_image_url(url: str, settings: ServerSettings, index: int) -> Attachment:
     if url.startswith("data:"):
         match = _DATA_URI_RE.match(url.strip())
         if not match:
@@ -95,10 +132,47 @@ def _decode_image_url(url: str, settings: ServerSettings) -> bytes:
         except Exception as exc:
             raise ValueError("Invalid base64 in image_url data URI") from exc
         validate_image_bytes(data, mime, settings)
-        return data
+        return Attachment(image_filename_for_mime(mime, index), data)
     raise ValueError(
         "Only data:image/...;base64,... image_url values are supported on /v1/chat/completions"
     )
+
+
+def _decode_file_part(part: dict[str, Any], settings: ServerSettings) -> Attachment:
+    """Decode an OpenAI `file` content part into validated bytes."""
+    spec = part.get("file") or part.get("input_file") or {}
+    if not isinstance(spec, dict):
+        raise ValueError("file content part requires a `file` object")
+
+    if spec.get("file_id") and not spec.get("file_data"):
+        raise ValueError(
+            "file_id references are not supported; inline the file as `file_data` "
+            "(data:<mime>;base64,... or bare base64) with a `filename`"
+        )
+
+    filename = spec.get("filename") or ""
+    raw = spec.get("file_data") or ""
+    if not raw:
+        raise ValueError("file content part requires `file_data`")
+
+    if raw.startswith("data:"):
+        match = _FILE_DATA_URI_RE.match(raw.strip())
+        if not match:
+            raise ValueError(
+                "Invalid file data URI; expected data:<mime>;base64,<payload>"
+            )
+        payload = match.group(2)
+    else:
+        payload = raw
+
+    try:
+        data = base64.b64decode(payload, validate=True)
+    except Exception as exc:
+        raise ValueError("Invalid base64 in file_data") from exc
+
+    # Raises UploadRejected (a ValueError) -> surfaced as a 400, never swallowed.
+    safe_name = validate_upload_bytes(data, filename, settings)
+    return Attachment(safe_name, data)
 
 
 def _parse_bool(value: Any) -> bool:

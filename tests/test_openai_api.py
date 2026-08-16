@@ -111,7 +111,9 @@ def test_parse_messages_decodes_image_url_data_uri():
     )
     assert "Describe this" in prompt
     assert len(files) == 1
-    assert files[0] == png
+    assert files[0].data == png
+    # Named from the MIME type: an inline image must not upload as input_N.txt.
+    assert files[0].filename == "image_1.png"
 
 
 def test_parse_messages_rejects_http_image_url():
@@ -234,7 +236,17 @@ def test_handle_chat_completions_passes_files_from_image_url():
         png = b"\x89PNG\r\n\x1a\n" + b"x" * 8
         b64 = base64.b64encode(png).decode("ascii")
         client = MagicMock()
-        client.generate_content = AsyncMock(return_value=_output("seen"))
+        # Capture the attachment WHILE the call is in flight: the temp file is
+        # cleaned up as soon as the request finishes, and reading it afterwards
+        # would pass even if the file had never existed during the upload.
+        seen: list[tuple[str, bytes]] = []
+
+        async def capture(*_args, **kwargs):
+            for path in kwargs.get("files") or []:
+                seen.append((path.name, path.read_bytes()))
+            return _output("seen")
+
+        client.generate_content = AsyncMock(side_effect=capture)
         runtime = _runtime(client)
 
         await handle_chat_completions(
@@ -254,8 +266,9 @@ def test_handle_chat_completions_passes_files_from_image_url():
                 ],
             },
         )
-        kwargs = client.generate_content.await_args.kwargs
-        assert kwargs["files"] == [png]
+        # Materialized to a real file so the extension (and thus content type)
+        # survives; generate_content would otherwise name it input_<random>.txt.
+        assert seen == [("image_1.png", png)]
 
     asyncio.run(run())
 
@@ -345,3 +358,173 @@ def test_openai_models_payload_uses_model_name():
     runtime = _runtime(client)
     payload = openai_models_payload(runtime)
     assert payload["data"][0]["id"] == "gemini-3-flash"
+
+
+# --- File attachments on /v1/chat/completions -------------------------------
+#
+# Regression guard for a silent failure: content parts that were neither `text`
+# nor `image_url` used to be dropped with no branch and no error. The prompt
+# ("summarize the attached file") then reached Gemini alone, which answered that
+# it cannot read local files -- indistinguishable from a model refusal, and it
+# cost a session ~10 minutes of misdirected debugging.
+
+
+def _file_part(filename: str, data: bytes, mime: str = "application/pdf") -> dict:
+    b64 = base64.b64encode(data).decode("ascii")
+    return {
+        "type": "file",
+        "file": {"filename": filename, "file_data": f"data:{mime};base64,{b64}"},
+    }
+
+
+def test_parse_messages_accepts_file_part():
+    pdf = b"%PDF-1.4 fake"
+    prompt, files = parse_messages(
+        [
+            {
+                "role": "user",
+                "content": [
+                    {"type": "text", "text": "Summarize this"},
+                    _file_part("report.pdf", pdf),
+                ],
+            }
+        ],
+        _settings(),
+    )
+    assert "Summarize this" in prompt
+    assert len(files) == 1
+    assert files[0].filename == "report.pdf"
+    assert files[0].data == pdf
+
+
+def test_parse_messages_accepts_bare_base64_file_data():
+    data = b"col_a,col_b\n1,2\n"
+    part = {
+        "type": "file",
+        "file": {
+            "filename": "rows.csv",
+            "file_data": base64.b64encode(data).decode("ascii"),
+        },
+    }
+    _, files = parse_messages([{"role": "user", "content": [part]}], _settings())
+    assert files[0].filename == "rows.csv"
+    assert files[0].data == data
+
+
+def test_parse_messages_rejects_unknown_part_instead_of_dropping_it():
+    """THE regression: an unrecognized part must raise, never vanish."""
+    with pytest.raises(ValueError, match="Unsupported content part type"):
+        parse_messages(
+            [
+                {
+                    "role": "user",
+                    "content": [
+                        {"type": "text", "text": "Summarize the attached file"},
+                        {"type": "video_url", "video_url": {"url": "x"}},
+                    ],
+                }
+            ],
+            _settings(),
+        )
+
+
+def test_parse_messages_rejects_non_dict_part():
+    with pytest.raises(ValueError, match="Malformed content part"):
+        parse_messages(
+            [{"role": "user", "content": [{"type": "text", "text": "hi"}, "oops"]}],
+            _settings(),
+        )
+
+
+def test_parse_messages_rejects_file_id_reference():
+    with pytest.raises(ValueError, match="file_id"):
+        parse_messages(
+            [
+                {
+                    "role": "user",
+                    "content": [{"type": "file", "file": {"file_id": "file-abc"}}],
+                }
+            ],
+            _settings(),
+        )
+
+
+def test_parse_messages_applies_upload_guard_to_file_parts():
+    with pytest.raises(ValueError, match="upload guard refused"):
+        parse_messages(
+            [
+                {
+                    "role": "user",
+                    "content": [_file_part("id_rsa", b"-----BEGIN PRIVATE KEY-----")],
+                }
+            ],
+            _settings(),
+        )
+
+
+def test_guard_rejection_returns_400_not_a_model_answer():
+    """A refused attachment must surface as an HTTP error, never as prose."""
+
+    async def run():
+        client = MagicMock()
+        client.generate_content = AsyncMock(return_value=_output("should not run"))
+        runtime = _runtime(client)
+
+        response = await handle_chat_completions(
+            runtime,
+            {
+                "messages": [
+                    {
+                        "role": "user",
+                        "content": [
+                            {"type": "text", "text": "Summarize the attached file"},
+                            _file_part("payload.bin", b"\x00\x01"),
+                        ],
+                    }
+                ]
+            },
+        )
+        assert response.status_code == 400
+        body = json.loads(response.body)
+        assert "upload guard refused" in body["error"]["message"]
+        assert body["error"]["type"] == "invalid_request_error"
+        # The request must never reach Gemini, or the user gets a plausible
+        # answer about a file the model never saw.
+        client.generate_content.assert_not_awaited()
+
+    asyncio.run(run())
+
+
+def test_file_attachment_reaches_generate_content_with_its_filename():
+    async def run():
+        pdf = b"%PDF-1.4 fake"
+        seen: list[tuple[str, bytes]] = []
+
+        async def capture(*_args, **kwargs):
+            for path in kwargs.get("files") or []:
+                seen.append((path.name, path.read_bytes()))
+            return _output("ok")
+
+        client = MagicMock()
+        client.generate_content = AsyncMock(side_effect=capture)
+        runtime = _runtime(client)
+
+        await handle_chat_completions(
+            runtime,
+            {
+                "messages": [
+                    {
+                        "role": "user",
+                        "content": [
+                            {"type": "text", "text": "Summarize"},
+                            _file_part("report.pdf", pdf),
+                        ],
+                    }
+                ]
+            },
+        )
+        # Name preserved: a PDF uploaded as input_<random>.txt would be sent as
+        # text/plain and silently misread by Gemini.
+        assert seen == [("report.pdf", pdf)]
+
+    asyncio.run(run())

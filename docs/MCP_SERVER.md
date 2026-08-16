@@ -207,7 +207,7 @@ Large prompts (tens of thousands of tokens) can take **many minutes** per call. 
 
 | Field                                  | Supported | Notes                                                                                                                  |
 | -------------------------------------- | --------- | ---------------------------------------------------------------------------------------------------------------------- |
-| `messages`                             | Yes       | Text roles; multimodal `image_url` data-URIs (`data:image/...;base64,...`)                                             |
+| `messages`                             | Yes       | Text roles; `image_url` data-URIs (`data:image/...;base64,...`); `file` parts with `filename` + `file_data`            |
 | `model`                                | Yes       | Must match `GET /v1/models`                                                                                            |
 | `stream`                               | Yes       | SSE chunks + `[DONE]`                                                                                                  |
 | `max_completion_tokens` / `max_tokens` | Partial   | Heuristic only — see finish_reason below                                                                               |
@@ -325,7 +325,26 @@ Both tools accept `file_path` (one file) and `file_paths` (several). `image_path
 
 A rejected path aborts the whole call — no partial upload of a mixed batch.
 
-The OpenAI shim (`/v1/chat/completions`) is unchanged and still accepts images only, via `image_url` data-URIs.
+Rejections raise `UploadRejected` and always identify themselves — `upload guard refused '<name>': <reason>`. MCP clients receive it as a tool error; the OpenAI shim returns `400 invalid_request_error`. A refused attachment **never** reaches Gemini, so a rejection can never be mistaken for the model declining to read a file.
+
+### File uploads on `/v1/chat/completions`
+
+The shim accepts the same file types as the MCP tools, as OpenAI `file` content parts (`input_file` is accepted as an alias):
+
+```json
+{"role": "user", "content": [
+  {"type": "text", "text": "Summarize the attached report"},
+  {"type": "file", "file": {
+    "filename": "report.pdf",
+    "file_data": "data:application/pdf;base64,JVBERi0xLjQK..."
+  }}
+]}
+```
+
+- `file_data` accepts a `data:<mime>;base64,...` URI or bare base64. `filename` is required — its extension is what the guard judges and what determines the upload's content type.
+- `file_id` references are refused: the file must be inlined.
+- Images continue to use `image_url` data-URIs and are named from their MIME type (`image_1.png`).
+- **Every content part is consumed or rejected — never dropped.** An unrecognized `type` returns `400` naming the supported types. (Previously such parts were silently discarded, leaving the prompt to reach Gemini alone; the model then answered that it could not access local files, which read as a refusal rather than a dropped attachment.)
 
 Bind HTTP to `127.0.0.1` unless you intentionally expose the server on a network interface, and use a strong random API key.
 
