@@ -1,15 +1,17 @@
 from __future__ import annotations
 
 import json
+import tempfile
 import time
 import uuid
-from typing import Any, AsyncIterator
+from contextlib import contextmanager
+from pathlib import Path
+from typing import Any, AsyncIterator, Iterator
 
 from starlette.requests import Request
 from starlette.responses import JSONResponse, StreamingResponse
 
 from ..exceptions import TimeoutError as GeminiTimeoutError
-from ..constants import Model
 from .openai_helpers import (
     chat_completion_payload,
     exception_to_http,
@@ -90,12 +92,32 @@ async def ready_payload(
     return status, readiness_http_code(state)
 
 
+@contextmanager
+def materialized_uploads(attachments) -> Iterator[list[Path] | None]:
+    """Write validated attachments to real files for the duration of one request.
+
+    generate_content() names in-memory uploads `input_<random>.txt`, which would
+    send a PDF as text/plain. Writing them out under their validated filenames
+    keeps the extension -- and therefore the content type -- intact.
+    """
+    if not attachments:
+        yield None
+        return
+    with tempfile.TemporaryDirectory(prefix="gemini-upload-") as tmpdir:
+        paths = []
+        for attachment in attachments:
+            target = Path(tmpdir) / attachment.filename
+            target.write_bytes(attachment.data)
+            paths.append(target)
+        yield paths
+
+
 async def _stream_chat_events(
     runtime: GeminiRuntime,
     request: Request | None,
     *,
     prompt: str,
-    file_args,
+    attachments,
     model,
     temporary: bool,
     max_completion_tokens: int | None,
@@ -108,39 +130,42 @@ async def _stream_chat_events(
 
     async with runtime.gate.acquire("openai-chat-stream", wait=False):
         async with runtime.temporary_timeout(request_timeout):
-            async for output in runtime.gemini.generate_content_stream(
-                prompt,
-                files=file_args,
-                model=model,
-                temporary=temporary,
-            ):
-                if request is not None and await request.is_disconnected():
-                    runtime.gate.request_cancel()
-                    await runtime.abort_upstream()
-                    await runtime.reinit_session()
-                    return
-                if time.time() - started > effective_timeout:
-                    await runtime.abort_upstream()
-                    await runtime.reinit_session()
-                    raise GeminiTimeoutError(
-                        f"Request exceeded timeout ({effective_timeout}s)"
-                    )
-                last_output = output
-                if output.text_delta:
-                    payload = {
-                        "id": completion_id,
-                        "object": "chat.completion.chunk",
-                        "created": int(time.time()),
-                        "model": str(model),
-                        "choices": [
-                            {
-                                "index": 0,
-                                "delta": {"content": output.text_delta},
-                                "finish_reason": None,
-                            }
-                        ],
-                    }
-                    yield f"data: {json.dumps(payload)}\n\n"
+            # The temp files must outlive the whole stream: generate_content_stream
+            # is lazy, so it uploads on first iteration, not at creation.
+            with materialized_uploads(attachments) as file_args:
+                async for output in runtime.gemini.generate_content_stream(
+                    prompt,
+                    files=file_args,
+                    model=model,
+                    temporary=temporary,
+                ):
+                    if request is not None and await request.is_disconnected():
+                        runtime.gate.request_cancel()
+                        await runtime.abort_upstream()
+                        await runtime.reinit_session()
+                        return
+                    if time.time() - started > effective_timeout:
+                        await runtime.abort_upstream()
+                        await runtime.reinit_session()
+                        raise GeminiTimeoutError(
+                            f"Request exceeded timeout ({effective_timeout}s)"
+                        )
+                    last_output = output
+                    if output.text_delta:
+                        payload = {
+                            "id": completion_id,
+                            "object": "chat.completion.chunk",
+                            "created": int(time.time()),
+                            "model": str(model),
+                            "choices": [
+                                {
+                                    "index": 0,
+                                    "delta": {"content": output.text_delta},
+                                    "finish_reason": None,
+                                }
+                            ],
+                        }
+                        yield f"data: {json.dumps(payload)}\n\n"
 
     reason = finish_reason(
         last_output,
@@ -170,7 +195,7 @@ async def handle_chat_completions(
         )
 
     try:
-        prompt, files = parse_messages(messages, runtime.settings)
+        prompt, attachments = parse_messages(messages, runtime.settings)
         max_completion_tokens = resolve_max_completion_tokens(body)
         temporary = resolve_temporary(body, runtime.settings)
         request_timeout = resolve_request_timeout(body)
@@ -180,9 +205,9 @@ async def handle_chat_completions(
             status_code=400,
         )
 
-    model = body.get("model") or Model.UNSPECIFIED
+    # None means "let Google pick"; the deprecated Model enum is no longer needed.
+    model = body.get("model") or None
     stream = bool(body.get("stream"))
-    file_args = files or None
     disconnect = request.is_disconnected if request is not None else None
 
     if stream:
@@ -192,7 +217,7 @@ async def handle_chat_completions(
                 runtime,
                 request,
                 prompt=prompt,
-                file_args=file_args,
+                attachments=attachments,
                 model=model,
                 temporary=temporary,
                 max_completion_tokens=max_completion_tokens,
@@ -218,18 +243,19 @@ async def handle_chat_completions(
         return StreamingResponse(replay_stream(), media_type="text/event-stream")
 
     try:
-        output = await runtime.run_session_work(
-            "openai-chat",
-            lambda: runtime.gemini.generate_content(
-                prompt,
-                files=file_args,
-                model=model,
-                temporary=temporary,
-            ),
-            wait=False,
-            timeout=request_timeout,
-            on_disconnect=disconnect,
-        )
+        with materialized_uploads(attachments) as file_args:
+            output = await runtime.run_session_work(
+                "openai-chat",
+                lambda: runtime.gemini.generate_content(
+                    prompt,
+                    files=file_args,
+                    model=model,
+                    temporary=temporary,
+                ),
+                wait=False,
+                timeout=request_timeout,
+                on_disconnect=disconnect,
+            )
     except ServiceBusyError as exc:
         return _busy_response(exc.retry_after)
     except Exception as exc:
