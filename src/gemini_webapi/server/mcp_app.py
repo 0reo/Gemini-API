@@ -26,6 +26,11 @@ def _runtime(ctx: Context) -> GeminiRuntime:
     return ctx.lifespan_context["runtime"]
 
 
+def _model_or_unspecified(model: str | None):
+    """Coerce an omitted model to UNSPECIFIED; the client rejects None outright."""
+    return model if model is not None else Model.UNSPECIFIED
+
+
 def _resolve_attachments(
     runtime: GeminiRuntime,
     file_path: str | None = None,
@@ -112,7 +117,7 @@ def build_mcp(settings: ServerSettings) -> FastMCP:
             output = await runtime.gemini.generate_content(
                 prompt,
                 files=files,
-                model=model if model is not None else Model.UNSPECIFIED,
+                model=_model_or_unspecified(model),
                 temporary=temporary,
             )
             return dumps(model_output_to_dict(output))
@@ -136,16 +141,17 @@ def build_mcp(settings: ServerSettings) -> FastMCP:
         async with _locked(ctx) as runtime:
             files = _resolve_attachments(runtime, file_path, file_paths)
             client = runtime.gemini
+            chat_model = _model_or_unspecified(model)
             latest = await client.fetch_latest_chat_response(chat_id)
             if latest:
                 chat = client.start_chat(
                     metadata=list(latest.metadata),
                     cid=chat_id,
                     rcid=latest.rcid,
-                    model=model,
+                    model=chat_model,
                 )
             else:
-                chat = client.start_chat(cid=chat_id, model=model)
+                chat = client.start_chat(cid=chat_id, model=chat_model)
             output = await chat.send_message(prompt, files=files)
             return dumps(model_output_to_dict(output))
 
@@ -211,7 +217,7 @@ def build_mcp(settings: ServerSettings) -> FastMCP:
         async with _locked(ctx) as runtime:
             plan = await runtime.gemini.create_deep_research_plan(
                 prompt=prompt,
-                model=model,
+                model=_model_or_unspecified(model),
             )
             await runtime.gemini.start_deep_research(plan=plan)
             return dumps(

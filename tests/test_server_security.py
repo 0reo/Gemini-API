@@ -160,6 +160,33 @@ class _StubRuntime:
         self.settings = settings
 
 
+def test_omitted_model_is_coerced_for_start_chat():
+    """gemini_chat_send passed model=None straight through; start_chat rejects it."""
+    from gemini_webapi.constants import Model
+    from gemini_webapi.server.mcp_app import _model_or_unspecified
+
+    assert _model_or_unspecified(None) is Model.UNSPECIFIED
+    assert _model_or_unspecified("gemini-2.5-pro") == "gemini-2.5-pro"
+
+
+def test_no_tool_passes_a_raw_optional_model_through():
+    """Regression guard for the call sites, not just the helper.
+
+    A bare `model=model` reaches GeminiClient._generate as None, which raises
+    TypeError("'model' must be a `Model` enum, ...") at send time — this broke
+    every gemini_chat_send and gemini_research_start call that omitted `model`.
+    All three tools must route the optional argument through
+    _model_or_unspecified().
+    """
+    from pathlib import Path
+
+    from gemini_webapi.server import mcp_app
+
+    source = Path(mcp_app.__file__).read_text()
+    assert "model=model" not in source
+    assert source.count("_model_or_unspecified(model)") == 3
+
+
 def test_resolve_attachments_returns_none_without_paths(tmp_path):
     from gemini_webapi.server.mcp_app import _resolve_attachments
 
