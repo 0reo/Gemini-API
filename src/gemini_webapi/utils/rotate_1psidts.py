@@ -34,6 +34,20 @@ def _get_cookies_cache_path(cookies: Cookies, verbose: bool = False) -> Path | N
     return _get_cookie_cache_dir() / f".cached_cookies_{secure_1psid}.json"
 
 
+def purge_cookie_cache_except(psid: str | None = None) -> int:
+    """Remove stale `.cached_cookies_*.json` files, optionally keeping one PSID."""
+    removed = 0
+    for path in _get_cookie_cache_dir().glob(".cached_cookies_*.json"):
+        cached_psid = path.stem[len(".cached_cookies_") :]
+        if psid is None or cached_psid != psid:
+            try:
+                path.unlink()
+                removed += 1
+            except OSError:
+                pass
+    return removed
+
+
 async def rotate_1psidts(client: AsyncSession, verbose: bool = False) -> str | None:
     """Refresh the __Secure-1PSIDTS cookie and store the refreshed cookie value in cache file.
 

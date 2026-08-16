@@ -1,4 +1,4 @@
-<!-- generated-by: gsd-doc-writer -->
+
 
 # MCP Server & OpenAI Gateway
 
@@ -23,6 +23,8 @@ This pulls in `fastmcp` (≥3.1), `uvicorn` (≥0.30), and optionally `browser-c
 After install, the `gemini-webapi-server` CLI is available on your PATH.
 
 ## Quick start
+
+
 
 ### Authentication (Gemini account)
 
@@ -62,9 +64,11 @@ export GEMINI_COOKIES_JSON="$HOME/.config/gemini/cookies.json"
 gemini-webapi-server --transport stdio
 ```
 
+
+
 ### HTTP (MCP + OpenAI shim)
 
-HTTP mode **requires** `GEMINI_SERVER_API_KEY` at startup. Every HTTP request (MCP and `/v1/*`) must send `Authorization: Bearer <key>`.
+HTTP mode **requires** `GEMINI_SERVER_API_KEY` at startup. Every HTTP request (MCP and `/v1/`*) must send `Authorization: Bearer <key>`.
 
 ```bash
 export GEMINI_COOKIES_JSON="$HOME/.config/gemini/cookies.json"
@@ -75,38 +79,44 @@ gemini-webapi-server --transport http --host 127.0.0.1 --port 8765
 
 Default bind: `127.0.0.1:8765` (overridable via `GEMINI_SERVER_HOST` / `GEMINI_SERVER_PORT` or `--host` / `--port`).
 
-| Surface | Method | Path |
-|---------|--------|------|
-| MCP (streamable HTTP) | POST | `/mcp` |
-| OpenAI models | GET | `/v1/models` |
-| OpenAI chat | POST | `/v1/chat/completions` |
-| Health / readiness | GET | `/healthz` |
-| Deep readiness probe | GET | `/readyz` |
+
+| Surface               | Method | Path                   |
+| --------------------- | ------ | ---------------------- |
+| MCP (streamable HTTP) | POST   | `/mcp`                 |
+| OpenAI models         | GET    | `/v1/models`           |
+| OpenAI chat           | POST   | `/v1/chat/completions` |
+| Health / readiness    | GET    | `/healthz`             |
+| Deep readiness probe  | GET    | `/readyz`              |
+
+
+
 
 ## Environment variables
 
-| Variable | Required | Default | Description |
-|----------|----------|---------|-------------|
-| `GEMINI_COOKIES_JSON` | No* | — | Persist path for refreshed cookies; also used as auth source when browser-cookie3 is unavailable or `GEMINI_USE_FILE_COOKIES=1` |
-| `GEMINI_SECURE_1PSID` | No* | — | `__Secure-1PSID` cookie value (if not using JSON file) |
-| `GEMINI_SECURE_1PSIDTS` | No | — | `__Secure-1PSIDTS` cookie value |
-| `GEMINI_COOKIE_PATH` | No | system temp dir (`/tmp/gemini_webapi` on Linux) | Directory for library auto-refresh cookie cache (`.cached_cookies_*.json`) |
-| `GEMINI_SERVER_API_KEY` | HTTP only | — | Bearer token for all HTTP routes; startup fails if unset in HTTP mode |
-| `GEMINI_SERVER_HOST` | No | `127.0.0.1` | HTTP bind address |
-| `GEMINI_SERVER_PORT` | No | `8765` | HTTP bind port |
-| `GEMINI_UPLOAD_ROOTS` | No | current working directory | Comma- or `PATH`-separated directories allowed for `image_path` / `image_paths` uploads |
-| `GEMINI_MAX_UPLOAD_BYTES` | No | `20971520` (20 MiB) | Max size for local image uploads via `gemini_generate` |
-| `GEMINI_PROXY` / `HTTPS_PROXY` | No | — | Outbound HTTP proxy |
-| `GEMINI_REQUEST_TIMEOUT` | No | `300` | Gemini client request timeout (seconds) |
-| `GEMINI_SESSION_MAX_SECONDS` | No | `max(GEMINI_REQUEST_TIMEOUT × 2, 900)` | Hard ceiling for one in-flight generation; exceeded sessions are aborted and re-initialized |
-| `GEMINI_BUSY_RETRY_AFTER` | No | `5` | `Retry-After` header (seconds) on `503` when the session is busy |
-| `GEMINI_HEALTH_PROBE_TIMEOUT` | No | `15` | Timeout (seconds) for `GET /readyz` upstream probe |
-| `GEMINI_USE_FILE_COOKIES` | No | `0` | When `1`, auth uses `GEMINI_COOKIES_JSON` instead of live browser cookies |
-| `GEMINI_PERSIST_COOKIES` | No | `1` | Write refreshed cookies back to `GEMINI_COOKIES_JSON` after first successful init and on shutdown (`0`/`false`/`no` to disable) |
-| `GEMINI_OPENAI_TEMPORARY` | No | `1` | Default `temporary=True` for `/v1/chat/completions` (`0`/`false`/`no` to keep chats in Gemini history) |
-| `GEMINI_VERBOSE` | No | off | Enable debug logging (`1`/`true`/`yes`) |
 
-\*At least one auth source must be available: `GEMINI_COOKIES_JSON`, `GEMINI_SECURE_1PSID`, or browser cookies via `browser-cookie3` (`gemini_webapi[browser]`). `GEMINI_COOKIES_JSON` is not strictly required when the browser extra is installed, but is recommended as the persist path.
+| Variable                       | Required  | Default                                         | Description                                                                                                                     |
+| ------------------------------ | --------- | ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| `GEMINI_COOKIES_JSON`          | No*       | —                                               | Persist path for refreshed cookies; also used as auth source when browser-cookie3 is unavailable or `GEMINI_USE_FILE_COOKIES=1` |
+| `GEMINI_SECURE_1PSID`          | No*       | —                                               | `__Secure-1PSID` cookie value (if not using JSON file)                                                                          |
+| `GEMINI_SECURE_1PSIDTS`        | No        | —                                               | `__Secure-1PSIDTS` cookie value                                                                                                 |
+| `GEMINI_COOKIE_PATH`           | No        | system temp dir (`/tmp/gemini_webapi` on Linux) | Directory for library auto-refresh cookie cache (`.cached_cookies_*.json`)                                                      |
+| `GEMINI_SERVER_API_KEY`        | HTTP only | —                                               | Bearer token for all HTTP routes; startup fails if unset in HTTP mode                                                           |
+| `GEMINI_SERVER_HOST`           | No        | `127.0.0.1`                                     | HTTP bind address                                                                                                               |
+| `GEMINI_SERVER_PORT`           | No        | `8765`                                          | HTTP bind port                                                                                                                  |
+| `GEMINI_UPLOAD_ROOTS`          | No        | current working directory                       | Comma- or `PATH`-separated directories allowed for `image_path` / `image_paths` uploads                                         |
+| `GEMINI_MAX_UPLOAD_BYTES`      | No        | `20971520` (20 MiB)                             | Max size for local image uploads via `gemini_generate`                                                                          |
+| `GEMINI_PROXY` / `HTTPS_PROXY` | No        | —                                               | Outbound HTTP proxy                                                                                                             |
+| `GEMINI_REQUEST_TIMEOUT`       | No        | `300`                                           | Gemini client request timeout (seconds)                                                                                         |
+| `GEMINI_SESSION_MAX_SECONDS`   | No        | `max(GEMINI_REQUEST_TIMEOUT × 2, 900)`          | Hard ceiling for one in-flight generation; exceeded sessions are aborted and re-initialized                                     |
+| `GEMINI_BUSY_RETRY_AFTER`      | No        | `5`                                             | `Retry-After` header (seconds) on `503` when the session is busy                                                                |
+| `GEMINI_HEALTH_PROBE_TIMEOUT`  | No        | `15`                                            | Timeout (seconds) for `GET /readyz` upstream probe                                                                              |
+| `GEMINI_USE_FILE_COOKIES`      | No        | `0`                                             | When `1`, auth uses `GEMINI_COOKIES_JSON` instead of live browser cookies                                                       |
+| `GEMINI_PERSIST_COOKIES`       | No        | `1`                                             | Write refreshed cookies back to `GEMINI_COOKIES_JSON` after first successful init and on shutdown (`0`/`false`/`no` to disable) |
+| `GEMINI_OPENAI_TEMPORARY`      | No        | `1`                                             | Default `temporary=True` for `/v1/chat/completions` (`0`/`false`/`no` to keep chats in Gemini history)                          |
+| `GEMINI_VERBOSE`               | No        | off                                             | Enable debug logging (`1`/`true`/`yes`)                                                                                         |
+
+
+At least one auth source must be available: `GEMINI_COOKIES_JSON`, `GEMINI_SECURE_1PSID`, or browser cookies via `browser-cookie3` (`gemini_webapi[browser]`). `GEMINI_COOKIES_JSON` is not strictly required when the browser extra is installed, but is recommended as the persist path.
 
 CLI override: `--cookies-json PATH` sets the cookies file path.
 
@@ -114,23 +124,27 @@ CLI override: `--cookies-json PATH` sets the cookies file path.
 
 All tools return JSON strings (serialized with `orjson`).
 
-| Tool | Access | Description |
-|------|--------|-------------|
-| `gemini_generate` | write | Single-turn generation; optional `image_path` or `image_paths`, `model`, `temporary` |
-| `gemini_chat_send` | write | Send a follow-up in an existing `chat_id` |
-| `gemini_chat_list` | read | List recent conversations |
-| `gemini_chat_read` | read | Read history for a `chat_id` (`max_turns` default 20) |
-| `gemini_chat_delete` | destructive | Delete a conversation |
-| `gemini_models_list` | read | List models for the authenticated account |
-| `gemini_account_inspect` | read | Probe account capabilities and feature flags |
-| `gemini_research_start` | write | Create and start a deep-research plan |
-| `gemini_research_status` | read | Check if deep research has finished |
-| `gemini_research_result` | read | Fetch the latest deep-research report |
-| `gemini_research_run` | write | Plan, run, wait, and return result (`timeout_seconds` default 1800) |
-| `gemini_gems_list` | read | List custom gems (`include_hidden` optional) |
-| `gemini_gem_create` | write | Create a custom gem |
-| `gemini_gem_update` | write | Update an existing gem |
-| `gemini_gem_delete` | destructive | Delete a custom gem |
+
+| Tool                     | Access      | Description                                                                          |
+| ------------------------ | ----------- | ------------------------------------------------------------------------------------ |
+| `gemini_generate`        | write       | Single-turn generation; optional `image_path` or `image_paths`, `model`, `temporary` |
+| `gemini_chat_send`       | write       | Send a follow-up in an existing `chat_id`                                            |
+| `gemini_chat_list`       | read        | List recent conversations                                                            |
+| `gemini_chat_read`       | read        | Read history for a `chat_id` (`max_turns` default 20)                                |
+| `gemini_chat_delete`     | destructive | Delete a conversation                                                                |
+| `gemini_models_list`     | read        | List models for the authenticated account                                            |
+| `gemini_account_inspect` | read        | Probe account capabilities and feature flags                                         |
+| `gemini_research_start`  | write       | Create and start a deep-research plan                                                |
+| `gemini_research_status` | read        | Check if deep research has finished                                                  |
+| `gemini_research_result` | read        | Fetch the latest deep-research report                                                |
+| `gemini_research_run`    | write       | Plan, run, wait, and return result (`timeout_seconds` default 1800)                  |
+| `gemini_gems_list`       | read        | List custom gems (`include_hidden` optional)                                         |
+| `gemini_gem_create`      | write       | Create a custom gem                                                                  |
+| `gemini_gem_update`      | write       | Update an existing gem                                                               |
+| `gemini_gem_delete`      | destructive | Delete a custom gem                                                                  |
+
+
+
 
 ## OpenAI-compatible client
 
@@ -138,10 +152,14 @@ HTTP mode exposes a minimal [OpenAI Chat Completions API](https://platform.opena
 
 ### When to use HTTP vs MCP stdio
 
-| Mode | Best for |
-|------|----------|
+
+| Mode                          | Best for                                                          |
+| ----------------------------- | ----------------------------------------------------------------- |
 | **HTTP** (`--transport http`) | OpenAI SDK clients, automation, multiple apps sharing one gateway |
-| **stdio MCP** | Cursor / IDE integration, local tool calls, no Bearer token setup |
+| **stdio MCP**                 | Cursor / IDE integration, local tool calls, no Bearer token setup |
+
+
+
 
 ### Recommended environment for long jobs
 
@@ -171,29 +189,31 @@ Match your OpenAI client HTTP timeout to whichever value applies (startup defaul
 
 The server uses **one cookie-backed Gemini web session** per process. All MCP tools and `/v1/chat/completions` calls share a single session gate:
 
-- **One in-flight generation at a time.** A second concurrent request receives **`503 Service Unavailable`** with `Retry-After` (default 5s) and `error.type: server_busy` — not silent queueing.
+- **One in-flight generation at a time.** A second concurrent request receives `503 Service Unavailable` with `Retry-After` (default 5s) and `error.type: server_busy` — not silent queueing.
 - **Per-request timeout.** Each call is bounded by `gemini_request_timeout` (or `GEMINI_REQUEST_TIMEOUT`). On timeout the upstream session is torn down and re-initialized.
 - **Client disconnect cancel.** If the HTTP client drops the connection mid-generation, the in-flight work is cancelled and the session is reset so it cannot wedge the server.
 - **Stuck-session self-heal.** A background watchdog aborts and re-inits the session when a generation exceeds `GEMINI_SESSION_MAX_SECONDS`.
-- **`GET /healthz`** reports cached session state: `ready`, `generating`, `stuck`, `unauthenticated`, or `degraded` (HTTP 503 when the session cannot serve). Checks the gate **and** `account_status` from the last upstream sync — not just process liveness.
-- **`GET /readyz`** performs a live `GetUserStatus` RPC (bounded by `GEMINI_HEALTH_PROBE_TIMEOUT`) before reporting readiness. Use this when you need to verify the cookie session can actually talk to Gemini, not only that the HTTP process is up.
-- **Fail-fast auth** — `/v1/chat/completions` and MCP tools call `ensure_can_generate()` before starting a long upstream generation. Expired cookies return **`401`** immediately (after one browser/file cookie refresh attempt) instead of hanging until the client times out with HTTP 000.
+- `GET /healthz` reports cached session state: `ready`, `generating`, `stuck`, `unauthenticated`, or `degraded` (HTTP 503 when the session cannot serve). Checks the gate **and** `account_status` from the last upstream sync — not just process liveness.
+- `GET /readyz` performs a live `GetUserStatus` RPC (bounded by `GEMINI_HEALTH_PROBE_TIMEOUT`) before reporting readiness. Use this when you need to verify the cookie session can actually talk to Gemini, not only that the HTTP process is up.
+- **Fail-fast auth** — `/v1/chat/completions` and MCP tools call `ensure_can_generate()` before starting a long upstream generation. Expired cookies return `401` immediately (after one browser/file cookie refresh attempt) instead of hanging until the client times out with HTTP 000.
 - **Watchdog cookie refresh** — when idle and `account_status` is `UNAUTHENTICATED`, the background watchdog reloads cookies from `GEMINI_COOKIES_JSON` and the browser (if `browser-cookie3` is installed) and re-inits the session.
 
 Large prompts (tens of thousands of tokens) can take **many minutes** per call. This backend is single-session and not parallel — size workloads accordingly. For bulk extraction at scale, prefer the paid Gemini API. See [Known issue: bulk extraction wedge](./KNOWN-ISSUE-bulk-extraction-wedge-2026-06-29.md) for background and mitigation history.
 
 ### Supported `/v1/chat/completions` fields
 
-| Field | Supported | Notes |
-|-------|-----------|-------|
-| `messages` | Yes | Text roles; multimodal `image_url` data-URIs (`data:image/...;base64,...`) |
-| `model` | Yes | Must match `GET /v1/models` |
-| `stream` | Yes | SSE chunks + `[DONE]` |
-| `max_completion_tokens` / `max_tokens` | Partial | Heuristic only — see finish_reason below |
-| `gemini_request_timeout` | Yes | Per-request timeout in seconds (also via `extra_body.gemini_request_timeout`); overrides startup default for that call |
-| `temporary` | Yes | Default **true** (via `GEMINI_OPENAI_TEMPORARY=1`); set `"temporary": false` to keep chats in Gemini history |
-| `extra_body.temporary` | Yes | Same as top-level `temporary` |
-| `tools`, `response_format`, `seed` | No | Ignored |
+
+| Field                                  | Supported | Notes                                                                                                                  |
+| -------------------------------------- | --------- | ---------------------------------------------------------------------------------------------------------------------- |
+| `messages`                             | Yes       | Text roles; multimodal `image_url` data-URIs (`data:image/...;base64,...`)                                             |
+| `model`                                | Yes       | Must match `GET /v1/models`                                                                                            |
+| `stream`                               | Yes       | SSE chunks + `[DONE]`                                                                                                  |
+| `max_completion_tokens` / `max_tokens` | Partial   | Heuristic only — see finish_reason below                                                                               |
+| `gemini_request_timeout`               | Yes       | Per-request timeout in seconds (also via `extra_body.gemini_request_timeout`); overrides startup default for that call |
+| `temporary`                            | Yes       | Default **true** (via `GEMINI_OPENAI_TEMPORARY=1`); set `"temporary": false` to keep chats in Gemini history           |
+| `extra_body.temporary`                 | Yes       | Same as top-level `temporary`                                                                                          |
+| `tools`, `response_format`, `seed`     | No        | Ignored                                                                                                                |
+
 
 OpenAI-route generations default to **temporary mode** so batch jobs do not pollute gemini.google.com history. Disable with `"temporary": false` or `GEMINI_OPENAI_TEMPORARY=0`.
 
@@ -201,14 +221,16 @@ OpenAI-route generations default to **temporary mode** so batch jobs do not poll
 
 Upstream Gemini errors map to OpenAI-style bodies:
 
-| HTTP | `error.type` | Cause |
-|------|--------------|-------|
-| `400` | `invalid_request_error` | Malformed JSON, bad `image_url`, invalid model |
-| `401` | `auth_error` | Cookie/auth failure |
-| `429` | `rate_limit_error` | Usage limit / IP block |
-| `502` | `upstream_error` | Gemini web API failure |
-| `503` | `server_busy` | Session already serving another request (`Retry-After` header set) |
-| `504` | `timeout` | Request timeout or client disconnect cancel |
+
+| HTTP  | `error.type`            | Cause                                                              |
+| ----- | ----------------------- | ------------------------------------------------------------------ |
+| `400` | `invalid_request_error` | Malformed JSON, bad `image_url`, invalid model                     |
+| `401` | `auth_error`            | Cookie/auth failure                                                |
+| `429` | `rate_limit_error`      | Usage limit / IP block                                             |
+| `502` | `upstream_error`        | Gemini web API failure                                             |
+| `503` | `server_busy`           | Session already serving another request (`Retry-After` header set) |
+| `504` | `timeout`               | Request timeout or client disconnect cancel                        |
+
 
 Non-streaming responses include `usage` token estimates and `finish_reason` (`stop` or `length`).
 
@@ -274,12 +296,16 @@ Then point graphify's custom provider at the same base URL and API key. This is 
 
 ## Security
 
+
+
 ### HTTP bearer auth (fail closed)
 
 - `GEMINI_SERVER_API_KEY` must be set before HTTP transport starts; otherwise the process exits with an error.
-- `BearerAuthMiddleware` applies to **all** HTTP routes, including MCP (`/mcp`), OpenAI (`/v1/*`), `/healthz`, and `/readyz`.
+- `BearerAuthMiddleware` applies to **all** HTTP routes, including MCP (`/mcp`), OpenAI (`/v1/`*), `/healthz`, and `/readyz`.
 - Requests without a matching `Authorization: Bearer <key>` header receive `401` with `{"error": "Unauthorized"}`.
 - stdio transport does not use this key — it is intended for trusted local use (e.g. Cursor).
+
+
 
 ### Local image uploads (`gemini_generate`)
 
@@ -295,6 +321,8 @@ When `image_path` or `image_paths` is provided, `upload_guard.resolve_allowed_im
 Bind HTTP to `127.0.0.1` unless you intentionally expose the server on a network interface, and use a strong random API key.
 
 ## Cursor wiring
+
+
 
 ### User-level install (recommended)
 
@@ -352,6 +380,8 @@ See `.cursor/skills/mcp-server-dev/README.md` for the upstream index.
 
 ## Troubleshooting
 
+
+
 ### Browser cookie auth on Linux
 
 If the server fails with "Missing __Secure-1PSID" despite being logged in to Gemini in your browser:
@@ -359,8 +389,15 @@ If the server fails with "Missing __Secure-1PSID" despite being logged in to Gem
 1. **Confirm the browser extra is installed:** `pip install -e ".[browser,server]"` (or `gemini_webapi[browser]`).
 2. **Unlock the keyring** — Chromium-based browsers store cookies behind the desktop keyring. Ensure your session keyring is unlocked (e.g. log in to your desktop session, or run `gnome-keyring-daemon` / `secret-tool lookup` as appropriate for your DE).
 3. **Snap Chrome paths** — Snap-packaged Chrome may store cookies in non-standard locations that `browser-cookie3` cannot read. Try a non-snap browser (deb/rpm install, Firefox, Brave) or use a cookies JSON file instead.
-4. **Enable debug logs** — set `GEMINI_VERBOSE=1` in the MCP server env block and check Cursor's MCP output panel for messages such as "Permission denied while trying to load cookies" or "Login to gemini.google.com in your browser first."
-5. **Supported browsers** — see the [browser_cookie3 README](https://github.com/borisbabic/browser_cookie3?tab=readme-ov-file#contribute) for platform and browser support.
+4. **Stale cookie cache** — when using browser auth (default), live Brave/Chrome cookies take priority over `GEMINI_COOKIE_PATH/.cached_cookies_*.json`. If you previously used file cookies and see `UNAUTHENTICATED` despite being logged in, clear stale cache files and restart:
+
+   ```bash
+   rm -f ~/.config/gemini/.cached_cookies_*.json
+   systemctl --user restart gemini-webapi
+   ```
+
+5. **Enable debug logs** — set `GEMINI_VERBOSE=1` in the MCP server env block and check Cursor's MCP output panel for messages such as "Permission denied while trying to load cookies" or "Login to gemini.google.com in your browser first."
+6. **Supported browsers** — see the [browser_cookie3 README](https://github.com/borisbabic/browser_cookie3?tab=readme-ov-file#contribute) for platform and browser support.
 
 As a fallback, export cookies manually (see [Authentication](../README.md#authentication) in the README) and set `GEMINI_COOKIES_JSON` to that file path.
 
@@ -379,3 +416,4 @@ src/gemini_webapi/server/
 ├── cookies.py       # Cookie JSON load/persist
 └── serialize.py     # Tool response serialization
 ```
+

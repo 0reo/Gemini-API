@@ -218,7 +218,10 @@ async def get_access_token(
     the value of "SNlM0e" as access token on the first successful request.
 
     Cookie groups are tried offline first, in order of freshness: cached cookies, then user
-    provided cookies, then local browser cookies. Only if all of them fail does the client
+    provided cookies, then local browser cookies. When no explicit `__Secure-1PSID` is
+    supplied (browser-first / server mode) local browser cookies are tried FIRST instead,
+    so a stale `.cached_cookies_*.json` cannot outrank a browser that is logged in right
+    now. Only if all of them fail does the client
     fall back to a preflight request against google.com to pick up consent/anonymous cookies,
     which are then used to complete the previous groups (without ever overwriting their
     values) and, as a last resort, to attempt a guest session.
@@ -275,6 +278,74 @@ async def get_access_token(
                 psidts = _extract_cookie_value(jar, "__Secure-1PSIDTS") or ""
                 tried_sessions.setdefault(psid, set()).add(psidts)
 
+        def collect_browser_jars() -> None:
+            """Register live browser cookies as candidate jars."""
+            try:
+                if browser_cookies := load_browser_cookies(
+                    domain_name=_DOMAIN_NAME, verbose=verbose
+                ):
+                    for browser, cookie_list in browser_cookies.items():
+                        temp_cookies = {c["name"]: c["value"] for c in cookie_list}
+                        secure_1psid = temp_cookies.get("__Secure-1PSID")
+                        secure_1psidts = temp_cookies.get("__Secure-1PSIDTS", "")
+
+                        if not secure_1psid:
+                            continue
+
+                        if base_psid and base_psid != secure_1psid:
+                            if verbose:
+                                logger.debug(
+                                    f"Skipping loading local browser cookies from {browser}. "
+                                    "__Secure-1PSID does not match the one provided."
+                                )
+                            continue
+
+                        if secure_1psidts in tried_sessions.get(secure_1psid, set()):
+                            continue
+
+                        jar = Cookies()
+                        for cookie in cookie_list:
+                            # Load only __Secure-1PSID and __Secure-1PSIDTS to prevent HTTP 401 errors when rotating cookies.
+                            if cookie["name"] not in [
+                                "__Secure-1PSID",
+                                "__Secure-1PSIDTS",
+                            ]:
+                                continue
+
+                            jar.set(
+                                cookie["name"],
+                                cookie["value"],
+                                domain=cookie["domain"],
+                                path=cookie["path"],
+                                secure=True,
+                            )
+
+                        register(jar, f"Browser ({browser})", secure_1psid)
+                        if verbose:
+                            logger.debug(f"Prepared essential browser cookies from {browser}.")
+
+                if (
+                    HAS_BC3
+                    and not any(group.startswith("Browser") for _, group in cookie_jars_to_test)
+                    and verbose
+                ):
+                    logger.debug(
+                        "Skipping loading local browser cookies. Login to gemini.google.com in your browser first."
+                    )
+            except Exception:
+                if verbose:
+                    logger.debug(
+                        "Skipping loading local browser cookies (Not available or no permission)."
+                    )
+
+        # With no explicit __Secure-1PSID (browser-first / server mode), live browser
+        # cookies are tried BEFORE any on-disk cache: a stale .cached_cookies_*.json
+        # left by an earlier session must not beat a browser that is logged in right
+        # now. When a PSID is supplied the cache still comes first, since it holds
+        # that session's most recently rotated __Secure-1PSIDTS.
+        if not base_psid:
+            collect_browser_jars()
+
         # Cached cookies come first: they hold the most recently rotated __Secure-1PSIDTS
         if base_psid:
             probe = Cookies()
@@ -300,62 +371,10 @@ async def get_access_token(
         elif verbose and not cookie_jars_to_test:
             logger.debug("Skipping loading base cookies. __Secure-1PSID is not provided.")
 
-        # Local browser cookies as the last authenticated source
-        try:
-            if browser_cookies := load_browser_cookies(domain_name=_DOMAIN_NAME, verbose=verbose):
-                for browser, cookie_list in browser_cookies.items():
-                    temp_cookies = {c["name"]: c["value"] for c in cookie_list}
-                    secure_1psid = temp_cookies.get("__Secure-1PSID")
-                    secure_1psidts = temp_cookies.get("__Secure-1PSIDTS", "")
-
-                    if not secure_1psid:
-                        continue
-
-                    if base_psid and base_psid != secure_1psid:
-                        if verbose:
-                            logger.debug(
-                                f"Skipping loading local browser cookies from {browser}. "
-                                "__Secure-1PSID does not match the one provided."
-                            )
-                        continue
-
-                    if secure_1psidts in tried_sessions.get(secure_1psid, set()):
-                        continue
-
-                    jar = Cookies()
-                    for cookie in cookie_list:
-                        # Load only __Secure-1PSID and __Secure-1PSIDTS to prevent HTTP 401 errors when rotating cookies.
-                        if cookie["name"] not in [
-                            "__Secure-1PSID",
-                            "__Secure-1PSIDTS",
-                        ]:
-                            continue
-
-                        jar.set(
-                            cookie["name"],
-                            cookie["value"],
-                            domain=cookie["domain"],
-                            path=cookie["path"],
-                            secure=True,
-                        )
-
-                    register(jar, f"Browser ({browser})", secure_1psid)
-                    if verbose:
-                        logger.debug(f"Prepared essential browser cookies from {browser}.")
-
-            if (
-                HAS_BC3
-                and not any(group.startswith("Browser") for _, group in cookie_jars_to_test)
-                and verbose
-            ):
-                logger.debug(
-                    "Skipping loading local browser cookies. Login to gemini.google.com in your browser first."
-                )
-        except Exception:
-            if verbose:
-                logger.debug(
-                    "Skipping loading local browser cookies (Not available or no permission)."
-                )
+        # Local browser cookies as the last authenticated source, unless they were
+        # already collected first above (no explicit __Secure-1PSID).
+        if base_psid:
+            collect_browser_jars()
 
         # Phase 2: Try every candidate group as-is, without contacting google.com first
         attempts = 0
