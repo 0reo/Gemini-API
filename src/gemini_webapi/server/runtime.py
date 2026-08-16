@@ -15,6 +15,7 @@ from ..constants import AccountStatus
 from ..exceptions import AuthError, TimeoutError as GeminiTimeoutError
 from ..utils import set_log_level
 from ..utils.load_browser_cookies import HAS_BC3, load_browser_cookies
+from ..utils.rotate_1psidts import purge_cookie_cache_except
 from .cookies import load_cookies_with_meta, persist_cookies
 from .session_gate import ServiceBusyError, SessionGate
 from .session_health import is_account_ready, merge_session_health
@@ -183,6 +184,9 @@ class GeminiRuntime:
                 self.json_cookies,
                 verbose=self.settings.verbose,
             )
+            if loaded:
+                browser_psid = self.json_cookies.get("__Secure-1PSID")
+                purge_cookie_cache_except(browser_psid)
 
         if not loaded and self.settings.cookies_json and self.settings.cookies_json.is_file():
             self.json_cookies, _ = load_cookies_with_meta(self.settings.cookies_json)
