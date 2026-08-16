@@ -11,7 +11,7 @@ from unittest.mock import AsyncMock, MagicMock
 import pytest
 
 from gemini_webapi.constants import AccountStatus
-from gemini_webapi.exceptions import UsageLimitExceeded
+from gemini_webapi.exceptions import UsageLimitExceededError
 from gemini_webapi.server.openai_api import handle_chat_completions, openai_models_payload
 from gemini_webapi.server.openai_helpers import (
     chat_completion_payload,
@@ -195,7 +195,7 @@ def test_chat_completion_payload_shape():
 
 
 def test_exception_to_http_maps_usage_limit():
-    status, payload = exception_to_http(UsageLimitExceeded("limit hit"))
+    status, payload = exception_to_http(UsageLimitExceededError("limit hit"))
     assert status == 429
     assert payload["error"]["type"] == "rate_limit_error"
 
@@ -272,7 +272,7 @@ def test_handle_chat_completions_requires_messages():
 def test_handle_chat_completions_maps_upstream_errors():
     async def run():
         client = MagicMock()
-        client.generate_content = AsyncMock(side_effect=UsageLimitExceeded("limit"))
+        client.generate_content = AsyncMock(side_effect=UsageLimitExceededError("limit"))
         runtime = _runtime(client)
 
         response = await handle_chat_completions(
@@ -287,7 +287,7 @@ def test_handle_chat_completions_maps_upstream_errors():
 def test_handle_chat_completions_streaming_upstream_error_before_first_chunk():
     async def run():
         async def failing_stream(*args, **kwargs):
-            raise UsageLimitExceeded("limit")
+            raise UsageLimitExceededError("limit")
             yield  # pragma: no cover
 
         client = MagicMock()

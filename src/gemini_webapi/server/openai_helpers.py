@@ -11,10 +11,10 @@ from ..exceptions import (
     APIError,
     AuthError,
     GeminiError,
-    ModelInvalid,
-    TemporarilyBlocked,
+    ModelInvalidError,
+    TemporarilyBlockedError,
     TimeoutError as GeminiTimeoutError,
-    UsageLimitExceeded,
+    UsageLimitExceededError,
 )
 from ..types import ModelOutput
 from .session_gate import ServiceBusyError
@@ -36,13 +36,13 @@ def exception_to_http(exc: BaseException) -> tuple[int, dict[str, Any]]:
         return 503, openai_error_payload(str(exc), "server_busy")
     if isinstance(exc, AuthError):
         return 401, openai_error_payload(str(exc) or "Authentication failed", "auth_error")
-    if isinstance(exc, UsageLimitExceeded):
+    if isinstance(exc, UsageLimitExceededError):
         return 429, openai_error_payload(str(exc), "rate_limit_error")
-    if isinstance(exc, TemporarilyBlocked):
+    if isinstance(exc, TemporarilyBlockedError):
         return 429, openai_error_payload(str(exc), "rate_limit_error")
     if isinstance(exc, GeminiTimeoutError):
         return 504, openai_error_payload(str(exc), "timeout")
-    if isinstance(exc, ModelInvalid):
+    if isinstance(exc, ModelInvalidError):
         return 400, openai_error_payload(str(exc), "invalid_request_error")
     if isinstance(exc, ValueError):
         return 400, openai_error_payload(str(exc), "invalid_request_error")
