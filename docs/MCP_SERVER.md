@@ -103,8 +103,10 @@ Default bind: `127.0.0.1:8765` (overridable via `GEMINI_SERVER_HOST` / `GEMINI_S
 | `GEMINI_SERVER_API_KEY`        | HTTP only | —                                               | Bearer token for all HTTP routes; startup fails if unset in HTTP mode                                                           |
 | `GEMINI_SERVER_HOST`           | No        | `127.0.0.1`                                     | HTTP bind address                                                                                                               |
 | `GEMINI_SERVER_PORT`           | No        | `8765`                                          | HTTP bind port                                                                                                                  |
-| `GEMINI_UPLOAD_ROOTS`          | No        | current working directory                       | Comma- or `PATH`-separated directories allowed for `image_path` / `image_paths` uploads                                         |
-| `GEMINI_MAX_UPLOAD_BYTES`      | No        | `20971520` (20 MiB)                             | Max size for local image uploads via `gemini_generate`                                                                          |
+| `GEMINI_UPLOAD_ROOTS`          | No        | current working directory                       | Comma- or `PATH`-separated directories allowed for `file_path` / `file_paths` uploads                                           |
+| `GEMINI_MAX_UPLOAD_BYTES`      | No        | `20971520` (20 MiB)                             | Max size for a single local file upload                                                                                         |
+| `GEMINI_UPLOAD_ALLOWED_EXTENSIONS` | No    | built-in list (images, docs, data, code)        | Comma/space-separated extensions that **replace** the built-in allow-list entirely                                              |
+| `GEMINI_UPLOAD_EXTRA_EXTENSIONS` | No      | —                                               | Comma/space-separated extensions **added** to whichever allow-list is in effect                                                 |
 | `GEMINI_PROXY` / `HTTPS_PROXY` | No        | —                                               | Outbound HTTP proxy                                                                                                             |
 | `GEMINI_REQUEST_TIMEOUT`       | No        | `300`                                           | Gemini client request timeout (seconds)                                                                                         |
 | `GEMINI_SESSION_MAX_SECONDS`   | No        | `max(GEMINI_REQUEST_TIMEOUT × 2, 900)`          | Hard ceiling for one in-flight generation; exceeded sessions are aborted and re-initialized                                     |
@@ -127,8 +129,8 @@ All tools return JSON strings (serialized with `orjson`).
 
 | Tool                     | Access      | Description                                                                          |
 | ------------------------ | ----------- | ------------------------------------------------------------------------------------ |
-| `gemini_generate`        | write       | Single-turn generation; optional `image_path` or `image_paths`, `model`, `temporary` |
-| `gemini_chat_send`       | write       | Send a follow-up in an existing `chat_id`                                            |
+| `gemini_generate`        | write       | Single-turn generation; optional `file_path` / `file_paths`, `model`, `temporary`    |
+| `gemini_chat_send`       | write       | Send a follow-up in an existing `chat_id`; optional `file_path` / `file_paths`       |
 | `gemini_chat_list`       | read        | List recent conversations                                                            |
 | `gemini_chat_read`       | read        | Read history for a `chat_id` (`max_turns` default 20)                                |
 | `gemini_chat_delete`     | destructive | Delete a conversation                                                                |
@@ -307,16 +309,23 @@ Then point graphify's custom provider at the same base URL and API key. This is 
 
 
 
-### Local image uploads (`gemini_generate`)
+### Local file uploads (`gemini_generate`, `gemini_chat_send`)
 
-When `image_path` or `image_paths` is provided, `upload_guard.resolve_allowed_image` validates each file before upload:
+Both tools accept `file_path` (one file) and `file_paths` (several). `image_path` / `image_paths` remain as deprecated aliases so existing client configs keep working; all four funnel through the same validation.
+
+`upload_guard.resolve_allowed_upload` validates each path before upload:
 
 - Path must resolve to a regular file under an allowed root (`GEMINI_UPLOAD_ROOTS`, default: cwd).
-- Extension must be an image: `.png`, `.jpg`, `.jpeg`, `.gif`, `.webp`, `.bmp`, `.svg`.
-- MIME type (when detectable) must start with `image/`.
+- Extension must be on the allow-list — images (`.png`, `.jpg`, `.svg`, ...), documents (`.pdf`, `.txt`, `.md`, `.docx`, ...), data (`.csv`, `.json`, `.yaml`, `.xlsx`, ...) and source files (`.py`, `.ts`, `.go`, `.sql`, ...). Override with `GEMINI_UPLOAD_ALLOWED_EXTENSIONS` (replace) or `GEMINI_UPLOAD_EXTRA_EXTENSIONS` (extend).
+- Extension-less files are refused except for an exact-match list of well-known names (`Dockerfile`, `Makefile`, `LICENSE`, `README`, `CHANGELOG`, ...).
 - Size must not exceed `GEMINI_MAX_UPLOAD_BYTES`.
-- Blocked filenames: `.env`, `credentials.json`, `secrets.json`, `id_rsa`, `id_ed25519`, `known_hosts`, and any name starting with `.env`.
+- Blocked filenames: `.env*`, `.netrc`, `.npmrc`, `.pgpass`, `.git-credentials`, `credentials.json`, `secrets.json`, `service-account.json`, `token.json`, `id_rsa`, `id_dsa`, `id_ecdsa`, `id_ed25519`, `authorized_keys`, `known_hosts`.
 - Blocked directory components: `.ssh`, `.gnupg`, `.aws`, `.config`.
+- Blocked extensions (refused **even if** added to the allow-list): `.pem`, `.key`, `.crt`, `.cer`, `.der`, `.p12`, `.pfx`, `.jks`, `.keystore`, `.ppk`, `.asc`, `.gpg`, `.pgp`, `.kdbx`.
+
+A rejected path aborts the whole call — no partial upload of a mixed batch.
+
+The OpenAI shim (`/v1/chat/completions`) is unchanged and still accepts images only, via `image_url` data-URIs.
 
 Bind HTTP to `127.0.0.1` unless you intentionally expose the server on a network interface, and use a strong random API key.
 
@@ -410,7 +419,7 @@ src/gemini_webapi/server/
 ├── openai_api.py    # /v1/models, /v1/chat/completions route handlers
 ├── openai_helpers.py # Message parsing, vision, errors, finish_reason
 ├── auth.py          # Bearer middleware and HTTP startup guard
-├── upload_guard.py  # image_path validation
+├── upload_guard.py  # file_path / image_path upload validation
 ├── settings.py      # Environment configuration
 ├── runtime.py       # GeminiClient lifecycle
 ├── cookies.py       # Cookie JSON load/persist
