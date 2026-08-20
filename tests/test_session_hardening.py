@@ -125,3 +125,90 @@ def test_handle_chat_completions_returns_503_when_busy():
             await task
 
     asyncio.run(run())
+
+
+def test_pool_allows_two_concurrent_completions():
+    async def run():
+        from tests.test_openai_api import _output
+
+        hold = asyncio.Event()
+        entered = [asyncio.Event(), asyncio.Event()]
+        clients = []
+        for i in range(2):
+            c = MagicMock()
+            c.close = AsyncMock()
+            c.init = AsyncMock()
+            c._running = True
+            c.account_status = AccountStatus.AVAILABLE
+            c.client = MagicMock()
+            c.client.timeout = 300
+            c.timeout = 300
+
+            async def _gen(*args, idx=i, **kwargs):
+                entered[idx].set()
+                await hold.wait()
+                return _output(f"w{idx}")
+
+            c.generate_content = AsyncMock(side_effect=_gen)
+            clients.append(c)
+
+        runtime = _runtime(max_concurrent=2, clients=clients)
+
+        t1 = asyncio.create_task(
+            handle_chat_completions(
+                runtime, {"messages": [{"role": "user", "content": "A"}]}
+            )
+        )
+        t2 = asyncio.create_task(
+            handle_chat_completions(
+                runtime, {"messages": [{"role": "user", "content": "B"}]}
+            )
+        )
+        await asyncio.wait_for(
+            asyncio.gather(entered[0].wait(), entered[1].wait()),
+            timeout=2,
+        )
+
+        third = await handle_chat_completions(
+            runtime,
+            {"messages": [{"role": "user", "content": "C"}]},
+        )
+        assert third.status_code == 503
+
+        hold.set()
+        r1, r2 = await asyncio.gather(t1, t2)
+        assert r1.status_code == 200
+        assert r2.status_code == 200
+
+        health, code = health_payload(runtime)
+        assert code == 200
+        assert health["capacity"] == 2
+        assert health["in_use"] == 0
+
+    asyncio.run(run())
+
+
+def test_abort_on_one_worker_does_not_close_sibling():
+    async def run():
+        runtime = _runtime(max_concurrent=2)
+        w0, w1 = runtime.pool.workers
+
+        async with runtime.pool.acquire("a", wait=False) as worker:
+            assert worker.index == 0
+            async with runtime._bind_worker(worker):
+                await runtime.abort_upstream()
+
+        w0.client.close.assert_awaited()
+        w1.client.close.assert_not_called()
+
+    asyncio.run(run())
+
+
+def test_parse_max_concurrent_clamps():
+    from gemini_webapi.server.settings import _parse_max_concurrent
+
+    assert _parse_max_concurrent(None) == 1
+    assert _parse_max_concurrent("0") == 1
+    assert _parse_max_concurrent("4") == 4
+    assert _parse_max_concurrent("99") == 16
+    assert _parse_max_concurrent("nope") == 1

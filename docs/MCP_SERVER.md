@@ -110,7 +110,8 @@ Default bind: `127.0.0.1:8765` (overridable via `GEMINI_SERVER_HOST` / `GEMINI_S
 | `GEMINI_PROXY` / `HTTPS_PROXY` | No        | —                                               | Outbound HTTP proxy                                                                                                             |
 | `GEMINI_REQUEST_TIMEOUT`       | No        | `300`                                           | Gemini client request timeout (seconds)                                                                                         |
 | `GEMINI_SESSION_MAX_SECONDS`   | No        | `max(GEMINI_REQUEST_TIMEOUT × 2, 900)`          | Hard ceiling for one in-flight generation; exceeded sessions are aborted and re-initialized                                     |
-| `GEMINI_BUSY_RETRY_AFTER`      | No        | `5`                                             | `Retry-After` header (seconds) on `503` when the session is busy                                                                |
+| `GEMINI_MAX_CONCURRENT`        | No        | `1`                                             | Same-account worker pool size (1–16). Each worker is a cloned `GeminiClient` with its own HTTP session                          |
+| `GEMINI_BUSY_RETRY_AFTER`      | No        | `5`                                             | `Retry-After` header (seconds) on `503` when all pool workers are busy                                                          |
 | `GEMINI_HEALTH_PROBE_TIMEOUT`  | No        | `15`                                            | Timeout (seconds) for `GET /readyz` upstream probe                                                                              |
 | `GEMINI_USE_FILE_COOKIES`      | No        | `0`                                             | When `1`, auth uses `GEMINI_COOKIES_JSON` instead of live browser cookies                                                       |
 | `GEMINI_PERSIST_COOKIES`       | No        | `1`                                             | Write refreshed cookies back to `GEMINI_COOKIES_JSON` after first successful init and on shutdown (`0`/`false`/`no` to disable) |
@@ -189,18 +190,19 @@ Match your OpenAI client HTTP timeout to whichever value applies (startup defaul
 
 ### Concurrency and session hardening
 
-The server uses **one cookie-backed Gemini web session** per process. All MCP tools and `/v1/chat/completions` calls share a single session gate:
+The server uses **one Google account** (cookie-backed) per process, exposed as a **pool of cloned `GeminiClient` workers** (each with its own HTTP session). Size the pool with `GEMINI_MAX_CONCURRENT` (default `1`).
 
-- **One in-flight generation at a time.** A second concurrent request receives `503 Service Unavailable` with `Retry-After` (default 5s) and `error.type: server_busy` — not silent queueing.
-- **Per-request timeout.** Each call is bounded by `gemini_request_timeout` (or `GEMINI_REQUEST_TIMEOUT`). On timeout the upstream session is torn down and re-initialized.
-- **Client disconnect cancel.** If the HTTP client drops the connection mid-generation, the in-flight work is cancelled and the session is reset so it cannot wedge the server.
-- **Stuck-session self-heal.** A background watchdog aborts and re-inits the session when a generation exceeds `GEMINI_SESSION_MAX_SECONDS`.
-- `GET /healthz` reports cached session state: `ready`, `generating`, `stuck`, `unauthenticated`, or `degraded` (HTTP 503 when the session cannot serve). Checks the gate **and** `account_status` from the last upstream sync — not just process liveness.
+- **Up to N in-flight generations.** A request that arrives when every worker is busy receives `503 Service Unavailable` with `Retry-After` (default 5s) and `error.type: server_busy` — not silent queueing.
+- **Same-account clones.** Workers share cookie identity; only worker 0 runs cookie auto-refresh. Abort/timeout/heal targets the busy worker only so siblings keep serving.
+- **Per-request timeout.** Each call is bounded by `gemini_request_timeout` (or `GEMINI_REQUEST_TIMEOUT`). On timeout the upstream session for that worker is torn down and re-initialized.
+- **Client disconnect cancel.** If the HTTP client drops the connection mid-generation, the in-flight work is cancelled and that worker’s session is reset so it cannot wedge the pool.
+- **Stuck-session self-heal.** A background watchdog aborts and re-inits any worker whose generation exceeds `GEMINI_SESSION_MAX_SECONDS`.
+- `GET /healthz` reports cached session state: `ready`, `generating`, `stuck`, `unauthenticated`, or `degraded` (HTTP 503 when the session cannot serve), plus `capacity` / `in_use` for the pool. Checks the gate **and** `account_status` from the last upstream sync — not just process liveness.
 - `GET /readyz` performs a live `GetUserStatus` RPC (bounded by `GEMINI_HEALTH_PROBE_TIMEOUT`) before reporting readiness. Use this when you need to verify the cookie session can actually talk to Gemini, not only that the HTTP process is up.
 - **Fail-fast auth** — `/v1/chat/completions` and MCP tools call `ensure_can_generate()` before starting a long upstream generation. Expired cookies return `401` immediately (after one browser/file cookie refresh attempt) instead of hanging until the client times out with HTTP 000.
-- **Watchdog cookie refresh** — when idle and `account_status` is `UNAUTHENTICATED`, the background watchdog reloads cookies from `GEMINI_COOKIES_JSON` and the browser (if `browser-cookie3` is installed) and re-inits the session.
+- **Watchdog cookie refresh** — when the pool is not fully busy and `account_status` is `UNAUTHENTICATED`, the background watchdog reloads cookies from `GEMINI_COOKIES_JSON` and the browser (if `browser-cookie3` is installed) and re-inits the workers.
 
-Large prompts (tens of thousands of tokens) can take **many minutes** per call. This backend is single-session and not parallel — size workloads accordingly. For bulk extraction at scale, prefer the paid Gemini API. See [Known issue: bulk extraction wedge](./KNOWN-ISSUE-bulk-extraction-wedge-2026-06-29.md) for background and mitigation history.
+For graphify semantic labelling over `gemini-web`, set e.g. `GEMINI_MAX_CONCURRENT=4` (or 8) so parallel `/v1/chat/completions` calls use different workers instead of bouncing on `server_busy`. Large prompts can still take **many minutes** per call; Google account rate limits still apply. For bulk extraction at scale, prefer the paid Gemini API. See [Known issue: bulk extraction wedge](./KNOWN-ISSUE-bulk-extraction-wedge-2026-06-29.md) for background and mitigation history.
 
 ### Supported `/v1/chat/completions` fields
 

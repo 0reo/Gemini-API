@@ -32,6 +32,7 @@ def _settings(tmp_path: Path, **kwargs) -> ServerSettings:
         busy_retry_after=5,
         health_probe_timeout=15.0,
         use_file_cookies=False,
+        max_concurrent=1,
         upload_allowed_extensions=kwargs.get(
             "upload_allowed_extensions", DEFAULT_UPLOAD_SUFFIXES
         ),
@@ -58,6 +59,7 @@ def test_http_startup_requires_api_key():
         busy_retry_after=settings.busy_retry_after,
         health_probe_timeout=settings.health_probe_timeout,
         use_file_cookies=settings.use_file_cookies,
+        max_concurrent=settings.max_concurrent,
     )
     with pytest.raises(SystemExit):
         validate_http_startup(settings)
