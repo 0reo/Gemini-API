@@ -5,6 +5,7 @@ from __future__ import annotations
 import asyncio
 import base64
 import json
+from dataclasses import replace
 from pathlib import Path
 from unittest.mock import AsyncMock, MagicMock
 
@@ -23,6 +24,7 @@ from gemini_webapi.server.openai_helpers import (
 )
 from gemini_webapi.server.runtime import GeminiRuntime
 from gemini_webapi.server.session_gate import SessionGate
+from gemini_webapi.server.session_pool import SessionPool, SessionWorker
 from gemini_webapi.server.settings import ServerSettings
 from gemini_webapi.types import Candidate, ModelOutput
 
@@ -47,27 +49,64 @@ def _settings(tmp_path: Path | None = None) -> ServerSettings:
         busy_retry_after=5,
         health_probe_timeout=15.0,
         use_file_cookies=False,
+        max_concurrent=1,
     )
 
 
-def _runtime(client: MagicMock | None = None) -> GeminiRuntime:
-    settings = _settings()
-    if client is None:
-        client = MagicMock()
+def _mock_client(settings: ServerSettings | None = None) -> MagicMock:
+    settings = settings or _settings()
+    client = MagicMock()
     client.close = AsyncMock()
     client.init = AsyncMock()
     client._running = True
     client.account_status = AccountStatus.AVAILABLE
-    if not getattr(client, "client", None):
-        client.client = MagicMock()
-        client.client.timeout = settings.request_timeout
-    if not hasattr(client, "timeout"):
-        client.timeout = settings.request_timeout
+    client.client = MagicMock()
+    client.client.timeout = settings.request_timeout
+    client.timeout = settings.request_timeout
+    return client
+
+
+def _runtime(
+    client: MagicMock | None = None,
+    *,
+    max_concurrent: int = 1,
+    clients: list[MagicMock] | None = None,
+) -> GeminiRuntime:
+    settings = replace(_settings(), max_concurrent=max_concurrent)
+    if clients is None:
+        primary = client or _mock_client(settings)
+        if not getattr(primary, "close", None) or not isinstance(primary.close, AsyncMock):
+            primary.close = AsyncMock()
+        if not getattr(primary, "init", None) or not isinstance(primary.init, AsyncMock):
+            primary.init = AsyncMock()
+        primary._running = True if not isinstance(getattr(primary, "_running", None), bool) else primary._running
+        if not isinstance(getattr(primary, "account_status", None), AccountStatus):
+            primary.account_status = AccountStatus.AVAILABLE
+        if not getattr(primary, "client", None) or isinstance(primary.client, MagicMock) and primary.client is primary:
+            # Ensure a nested mock session exists for temporary_timeout
+            if getattr(primary, "client", None) is None or primary.client is primary:
+                primary.client = MagicMock()
+            primary.client.timeout = getattr(primary.client, "timeout", settings.request_timeout)
+        if not isinstance(getattr(primary, "timeout", None), (int, float)):
+            primary.timeout = settings.request_timeout
+        clients = [primary]
+        while len(clients) < settings.max_concurrent:
+            clients.append(_mock_client(settings))
+    workers = [
+        SessionWorker(
+            index=i,
+            client=c,
+            gate=SessionGate(retry_after=settings.busy_retry_after),
+        )
+        for i, c in enumerate(clients)
+    ]
+    pool = SessionPool(workers=workers, retry_after=settings.busy_retry_after)
     return GeminiRuntime(
         settings=settings,
-        client=client,
+        client=clients[0],
         json_cookies={},
-        gate=SessionGate(retry_after=settings.busy_retry_after),
+        pool=pool,
+        gate=workers[0].gate,
     )
 
 

@@ -5,6 +5,16 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 _DEFAULT_MAX_UPLOAD_BYTES = 20 * 1024 * 1024  # 20 MiB
+_MAX_CONCURRENT_CAP = 16
+
+
+def _parse_max_concurrent(raw: str | None) -> int:
+    """Parse GEMINI_MAX_CONCURRENT; clamp to [1, _MAX_CONCURRENT_CAP]."""
+    try:
+        value = int(raw) if raw is not None and str(raw).strip() else 1
+    except ValueError:
+        value = 1
+    return max(1, min(_MAX_CONCURRENT_CAP, value))
 
 
 def _parse_extensions(raw: str | None) -> frozenset[str]:
@@ -73,6 +83,7 @@ class ServerSettings:
     busy_retry_after: int
     health_probe_timeout: float
     use_file_cookies: bool
+    max_concurrent: int = 1
     upload_allowed_extensions: frozenset[str] = field(
         default_factory=_default_upload_extensions
     )
@@ -112,5 +123,6 @@ class ServerSettings:
             ),
             use_file_cookies=os.getenv("GEMINI_USE_FILE_COOKIES", "").lower()
             in {"1", "true", "yes"},
+            max_concurrent=_parse_max_concurrent(os.getenv("GEMINI_MAX_CONCURRENT")),
             upload_allowed_extensions=_resolve_upload_extensions(),
         )

@@ -97,6 +97,14 @@ Server-side mitigations landed on `feature/mcp-server`:
 
 See `docs/MCP_SERVER.md` (Concurrency and session hardening) for env vars and client guidance.
 
+## Follow-up: same-account session pool
+
+The known-issue option “(b) maintain a small pool of sessions” is implemented via
+`GEMINI_MAX_CONCURRENT` (default `1`). The server clones one cookie identity into
+N `GeminiClient` workers (separate HTTP sessions). Parallel `/v1/chat/completions`
+calls use free workers; only a fully saturated pool returns `503 server_busy`.
+Abort/heal remain per-worker so one cancelled generation cannot wedge siblings.
+
 ---
 *Filed from an Arena AMS graphify rebuild. The rebuild itself was unblocked by
 switching strategy; this note captures the gemini-web server behavior so it can be
