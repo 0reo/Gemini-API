@@ -199,6 +199,14 @@ async def handle_chat_completions(
         )
 
     try:
+        model = body.get("model")
+        if model is not None and not isinstance(model, str):
+            raise ValueError("model must be a string")
+        stream = body.get("stream", False)
+        if not isinstance(stream, bool):
+            raise ValueError("stream must be a boolean")
+        if "extra_body" in body and not isinstance(body["extra_body"], dict):
+            raise ValueError("extra_body must be an object")
         prompt, attachments = parse_messages(messages, runtime.settings)
         max_completion_tokens = resolve_max_completion_tokens(body)
         temporary = resolve_temporary(body, runtime.settings)
@@ -210,8 +218,7 @@ async def handle_chat_completions(
         )
 
     # None means "let Google pick"; the deprecated Model enum is no longer needed.
-    model = body.get("model") or None
-    stream = bool(body.get("stream"))
+    model = model or None
     disconnect = request.is_disconnected if request is not None else None
 
     if stream:
