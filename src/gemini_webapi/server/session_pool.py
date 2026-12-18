@@ -43,6 +43,10 @@ class SessionPool:
     def all_busy(self) -> bool:
         return self.in_use() >= self.capacity
 
+    def is_idle(self) -> bool:
+        """True when no worker holds a gate (safe to refresh/reclone the pool)."""
+        return self.in_use() == 0
+
     def any_stuck(self, max_seconds: float, *, client_running: bool) -> bool:
         return any(
             w.gate.is_stuck(max_seconds, client_running=w.client._running)

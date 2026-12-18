@@ -204,6 +204,28 @@ def test_abort_on_one_worker_does_not_close_sibling():
     asyncio.run(run())
 
 
+def test_try_refresh_auth_refuses_while_pool_partially_busy():
+    async def run():
+        runtime = _runtime(max_concurrent=2)
+        w0, w1 = runtime.pool.workers
+        busy_client = w1.client
+        runtime.client.account_status = AccountStatus.UNAUTHENTICATED
+        w0.client.account_status = AccountStatus.UNAUTHENTICATED
+
+        async with runtime.pool.acquire("hold", wait=False) as worker:
+            assert worker.index == 0
+            # Pool is partially busy (1/2). Refresh must no-op without closing siblings.
+            refreshed = await runtime.try_refresh_auth()
+            assert refreshed is False
+            w0.client.close.assert_not_called()
+            w1.client.close.assert_not_called()
+            assert runtime.pool.workers[1].client is busy_client
+            assert runtime.pool.in_use() == 1
+            assert not runtime.pool.is_idle()
+
+    asyncio.run(run())
+
+
 def test_parse_max_concurrent_clamps():
     from gemini_webapi.server.settings import _parse_max_concurrent
 
