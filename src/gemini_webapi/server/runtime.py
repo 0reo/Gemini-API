@@ -383,12 +383,12 @@ class GeminiRuntime:
                 yield self
 
     @asynccontextmanager
-    async def temporary_timeout(self, timeout: float | None):
+    async def temporary_timeout(self, timeout: float | None, *, worker: SessionWorker | None = None):
         """Override GeminiClient timeout for a single request."""
         if timeout is None:
             yield
             return
-        client = self.gemini
+        client = worker.client if worker is not None else self.gemini
         prev = client.timeout
         prev_session = client.client.timeout if client.client else None
         client.timeout = timeout
@@ -401,9 +401,9 @@ class GeminiRuntime:
             if client.client is not None and prev_session is not None:
                 client.client.timeout = prev_session
 
-    async def abort_upstream(self) -> None:
+    async def abort_upstream(self, worker: SessionWorker | None = None) -> None:
         """Tear down the live HTTP session for the active (or primary) worker."""
-        worker = _active_worker.get()
+        worker = worker or _active_worker.get()
         if worker is not None:
             worker.gate.request_cancel()
             if worker.client:
@@ -414,9 +414,9 @@ class GeminiRuntime:
         if self.client:
             await self.client.close()
 
-    async def reinit_session(self) -> None:
+    async def reinit_session(self, worker: SessionWorker | None = None) -> None:
         """Re-create the active (or primary) Gemini client after abort or stuck detection."""
-        worker = _active_worker.get()
+        worker = worker or _active_worker.get()
         if worker is not None:
             if worker.index == 0:
                 await self._init_client(worker.client, auto_refresh=True)

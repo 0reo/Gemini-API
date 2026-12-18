@@ -129,44 +129,45 @@ async def _stream_chat_events(
     started = time.time()
 
     async with runtime.pool.acquire("openai-chat-stream", wait=False) as worker:
-        async with runtime._bind_worker(worker):
-            async with runtime.temporary_timeout(request_timeout):
-                # The temp files must outlive the whole stream: generate_content_stream
-                # is lazy, so it uploads on first iteration, not at creation.
-                with materialized_uploads(attachments) as file_args:
-                    async for output in runtime.gemini.generate_content_stream(
-                        prompt,
-                        files=file_args,
-                        model=model,
-                        temporary=temporary,
-                    ):
-                        if request is not None and await request.is_disconnected():
-                            worker.gate.request_cancel()
-                            await runtime.abort_upstream()
-                            await runtime.reinit_session()
-                            return
-                        if time.time() - started > effective_timeout:
-                            await runtime.abort_upstream()
-                            await runtime.reinit_session()
-                            raise GeminiTimeoutError(
-                                f"Request exceeded timeout ({effective_timeout}s)"
-                            )
-                        last_output = output
-                        if output.text_delta:
-                            payload = {
-                                "id": completion_id,
-                                "object": "chat.completion.chunk",
-                                "created": int(time.time()),
-                                "model": str(model),
-                                "choices": [
-                                    {
-                                        "index": 0,
-                                        "delta": {"content": output.text_delta},
-                                        "finish_reason": None,
-                                    }
-                                ],
-                            }
-                            yield f"data: {json.dumps(payload)}\n\n"
+        # Starlette can resume the generator in a different task after the first
+        # chunk. Keep the worker explicit so no ContextVar token spans a yield.
+        runtime._sync_cookies_to_worker(worker)
+        async with runtime.temporary_timeout(request_timeout, worker=worker):
+            # The temp files must outlive the whole stream: generate_content_stream
+            # is lazy, so it uploads on first iteration, not at creation.
+            with materialized_uploads(attachments) as file_args:
+                async for output in worker.client.generate_content_stream(
+                    prompt,
+                    files=file_args,
+                    model=model,
+                    temporary=temporary,
+                ):
+                    if request is not None and await request.is_disconnected():
+                        await runtime.abort_upstream(worker)
+                        await runtime.reinit_session(worker)
+                        return
+                    if time.time() - started > effective_timeout:
+                        await runtime.abort_upstream(worker)
+                        await runtime.reinit_session(worker)
+                        raise GeminiTimeoutError(
+                            f"Request exceeded timeout ({effective_timeout}s)"
+                        )
+                    last_output = output
+                    if output.text_delta:
+                        payload = {
+                            "id": completion_id,
+                            "object": "chat.completion.chunk",
+                            "created": int(time.time()),
+                            "model": str(model),
+                            "choices": [
+                                {
+                                    "index": 0,
+                                    "delta": {"content": output.text_delta},
+                                    "finish_reason": None,
+                                }
+                            ],
+                        }
+                        yield f"data: {json.dumps(payload)}\n\n"
 
     reason = finish_reason(
         last_output,
