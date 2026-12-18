@@ -5,17 +5,47 @@ from typing import NamedTuple
 
 import orjson as json
 from curl_cffi import CurlFollow, CurlHttpVersion
+from curl_cffi.curl import CurlError
 from curl_cffi.requests import AsyncSession, BrowserTypeLiteral, Cookies, Response
+from curl_cffi.requests.exceptions import (
+    ConnectionError as CurlConnectionError,
+)
+from curl_cffi.requests.exceptions import (
+    HTTPError,
+)
+from curl_cffi.requests.exceptions import (
+    Timeout as CurlTimeout,
+)
 
-from gemini_webapi.constants import BROWSER_TYPE, Endpoint, Headers, format_http_version
-from gemini_webapi.exceptions import AuthError
+from gemini_webapi.constants import (
+    BROWSER_TYPE,
+    COOKIE_1PSID,
+    COOKIE_1PSIDTS,
+    COOKIE_CACHE_EXTENSION,
+    COOKIE_CACHE_PREFIX,
+    Endpoint,
+    Headers,
+    format_http_version,
+)
+from gemini_webapi.exceptions import (
+    AuthError,
+    TemporarilyBlockedError,
+)
+from gemini_webapi.exceptions import (
+    TimeoutError as GeminiTimeoutError,
+)
 
+from .decorators import (
+    execute_with_retry,
+    is_transient_network_error,
+)
 from .load_browser_cookies import HAS_BC3, load_browser_cookies
 from .logger import logger
 from .rotate_1psidts import (
-    _extract_cookie_value,
-    _get_cookie_cache_dir,
-    _get_cookies_cache_path,
+    extract_cookie_value,
+    get_cookie_cache_dir,
+    get_cookies_cache_path,
+    migrate_legacy_cache,
 )
 
 
@@ -120,6 +150,13 @@ def _load_cached_jar(
         logger.warning(f"Failed to parse cached cookies as JSON: {e}")
         return None
 
+    if isinstance(cookies_data, dict):
+        if "cookies" in cookies_data and isinstance(cookies_data["cookies"], list):
+            cookies_data = cookies_data["cookies"]
+        else:
+            logger.warning("Failed to load cached cookies: unexpected cache file format.")
+            return None
+
     if not isinstance(cookies_data, list):
         logger.warning("Failed to load cached cookies: unexpected cache file format.")
         return None
@@ -217,11 +254,8 @@ async def get_access_token(
     """Send a get request to gemini.google.com for each group of available cookies and return
     the value of "SNlM0e" as access token on the first successful request.
 
-    Cookie groups are tried offline first, in order of freshness: cached cookies, then user
-    provided cookies, then local browser cookies. When no explicit `__Secure-1PSID` is
-    supplied (browser-first / server mode) local browser cookies are tried FIRST instead,
-    so a stale `.cached_cookies_*.json` cannot outrank a browser that is logged in right
-    now. Only if all of them fail does the client
+    With an explicit PSID, try the matching cache, supplied cookies, then matching browsers.
+    Otherwise try live browsers before the latest cache. Only if all of them fail does the client
     fall back to a preflight request against google.com to pick up consent/anonymous cookies,
     which are then used to complete the previous groups (without ever overwriting their
     values) and, as a last resort, to attempt a guest session.
@@ -252,7 +286,15 @@ async def get_access_token(
     Raises
     ------
     `gemini_webapi.AuthError`
-        If all requests failed.
+        If all candidate cookie groups failed authentication or yielded no valid init tokens.
+    `gemini_webapi.TimeoutError`
+        If a request timed out during initialization.
+    `gemini_webapi.TemporarilyBlockedError`
+        If the client's IP is rate-limited (HTTP 429).
+    `curl_cffi.requests.exceptions.HTTPError`
+        If Google Gemini returned an unexpected 5xx server error.
+    `curl_cffi.requests.exceptions.CurlError`
+        If a network or transport connection failure occurred.
 
     """
     client = AsyncSession(
@@ -269,112 +311,107 @@ async def get_access_token(
         tried_sessions: dict[str, set[str]] = {}
 
         base_jar = _to_jar(base_cookies)
-        base_psid = _extract_cookie_value(base_jar, "__Secure-1PSID")
-        base_psidts = _extract_cookie_value(base_jar, "__Secure-1PSIDTS")
+        base_psid = extract_cookie_value(base_jar, COOKIE_1PSID)
 
         def register(jar: Cookies, group_name: str, psid: str | None) -> None:
             cookie_jars_to_test.append((jar, group_name))
             if psid:
-                psidts = _extract_cookie_value(jar, "__Secure-1PSIDTS") or ""
+                psidts = extract_cookie_value(jar, COOKIE_1PSIDTS) or ""
                 tried_sessions.setdefault(psid, set()).add(psidts)
-
-        def collect_browser_jars() -> None:
-            """Register live browser cookies as candidate jars."""
-            try:
-                if browser_cookies := load_browser_cookies(
-                    domain_name=_DOMAIN_NAME, verbose=verbose
-                ):
-                    for browser, cookie_list in browser_cookies.items():
-                        temp_cookies = {c["name"]: c["value"] for c in cookie_list}
-                        secure_1psid = temp_cookies.get("__Secure-1PSID")
-                        secure_1psidts = temp_cookies.get("__Secure-1PSIDTS", "")
-
-                        if not secure_1psid:
-                            continue
-
-                        if base_psid and base_psid != secure_1psid:
-                            if verbose:
-                                logger.debug(
-                                    f"Skipping loading local browser cookies from {browser}. "
-                                    "__Secure-1PSID does not match the one provided."
-                                )
-                            continue
-
-                        if secure_1psidts in tried_sessions.get(secure_1psid, set()):
-                            continue
-
-                        jar = Cookies()
-                        for cookie in cookie_list:
-                            # Load only __Secure-1PSID and __Secure-1PSIDTS to prevent HTTP 401 errors when rotating cookies.
-                            if cookie["name"] not in [
-                                "__Secure-1PSID",
-                                "__Secure-1PSIDTS",
-                            ]:
-                                continue
-
-                            jar.set(
-                                cookie["name"],
-                                cookie["value"],
-                                domain=cookie["domain"],
-                                path=cookie["path"],
-                                secure=True,
-                            )
-
-                        register(jar, f"Browser ({browser})", secure_1psid)
-                        if verbose:
-                            logger.debug(f"Prepared essential browser cookies from {browser}.")
-
-                if (
-                    HAS_BC3
-                    and not any(group.startswith("Browser") for _, group in cookie_jars_to_test)
-                    and verbose
-                ):
-                    logger.debug(
-                        "Skipping loading local browser cookies. Login to gemini.google.com in your browser first."
-                    )
-            except Exception:
-                if verbose:
-                    logger.debug(
-                        "Skipping loading local browser cookies (Not available or no permission)."
-                    )
-
-        # With no explicit __Secure-1PSID (browser-first / server mode), live browser
-        # cookies are tried BEFORE any on-disk cache: a stale .cached_cookies_*.json
-        # left by an earlier session must not beat a browser that is logged in right
-        # now. When a PSID is supplied the cache still comes first, since it holds
-        # that session's most recently rotated __Secure-1PSIDTS.
-        if not base_psid:
-            collect_browser_jars()
 
         # Cached cookies come first: they hold the most recently rotated __Secure-1PSIDTS
         if base_psid:
             probe = Cookies()
-            probe.set("__Secure-1PSID", base_psid, domain=_COOKIE_DOMAIN, secure=True)
-            cache_file = _get_cookies_cache_path(probe)
+            probe.set(COOKIE_1PSID, base_psid, domain=_COOKIE_DOMAIN, secure=True)
+            cache_file = get_cookies_cache_path(probe, base_psid=base_psid, verbose=verbose)
 
             if cache_file and cache_file.is_file():
-                if (jar := _load_cached_jar(cache_file, base_jar, verbose)) is not None:
+                if (
+                    jar := _load_cached_jar(cache_file, jar=base_jar, verbose=verbose)
+                ) is not None:
                     register(jar, "Cache", base_psid)
             elif verbose:
                 logger.debug("Skipping loading cached cookies. Cache file not found.")
-        elif cache_files := list(_get_cookie_cache_dir().glob(".cached_cookies_*.json")):
-            cache_file = max(cache_files, key=lambda p: p.stat().st_mtime)
-            if (jar := _load_cached_jar(cache_file, verbose=verbose)) is not None:
-                register(jar, "Cache (Latest)", cache_file.stem[16:])
-
-        # User provided cookies, skipped if the cache already covers the same session
+        # User provided cookies, registered as candidate group to try or fall back on if Cache fails
         if base_psid:
-            if (base_psidts or "") not in tried_sessions.get(base_psid, set()):
-                register(Cookies(base_jar), "Base Cookies", base_psid)
-            elif verbose:
-                logger.debug("Skipping base cookies as they match cached cookies.")
+            register(Cookies(base_jar), "Base Cookies", base_psid)
         elif verbose and not cookie_jars_to_test:
             logger.debug("Skipping loading base cookies. __Secure-1PSID is not provided.")
 
-        # Local browser cookies as the last authenticated source, unless they were
-        # already collected first above (no explicit __Secure-1PSID).
-        if base_psid:
-            collect_browser_jars()
+        # Prefer a live browser over an unpinned cache from a previous session.
+        try:
+            if browser_cookies := load_browser_cookies(domain_name=_DOMAIN_NAME, verbose=verbose):
+                for browser, cookie_list in browser_cookies.items():
+                    temp_cookies = {c["name"]: c["value"] for c in cookie_list}
+                    secure_1psid = temp_cookies.get(COOKIE_1PSID)
+                    secure_1psidts = temp_cookies.get(COOKIE_1PSIDTS, "")
+
+                    if not secure_1psid:
+                        continue
+
+                    if base_psid and base_psid != secure_1psid:
+                        if verbose:
+                            logger.debug(
+                                f"Skipping loading local browser cookies from {browser}. "
+                                "__Secure-1PSID does not match the one provided."
+                            )
+                        continue
+
+                    if secure_1psidts in tried_sessions.get(secure_1psid, set()):
+                        continue
+
+                    jar = Cookies()
+                    for cookie in cookie_list:
+                        # Load only __Secure-1PSID and __Secure-1PSIDTS to prevent HTTP 401 errors when rotating cookies.
+                        if cookie["name"] not in [
+                            COOKIE_1PSID,
+                            COOKIE_1PSIDTS,
+                        ]:
+                            continue
+
+                        jar.set(
+                            cookie["name"],
+                            cookie["value"],
+                            domain=cookie["domain"],
+                            path=cookie["path"],
+                            secure=True,
+                        )
+
+                    register(jar, f"Browser ({browser})", secure_1psid)
+                    if verbose:
+                        logger.debug(f"Prepared essential browser cookies from {browser}.")
+
+            if (
+                HAS_BC3
+                and not any(group.startswith("Browser") for _, group in cookie_jars_to_test)
+                and verbose
+            ):
+                logger.debug(
+                    "Skipping loading local browser cookies. Login to gemini.google.com in your browser first."
+                )
+        except Exception:
+            if verbose:
+                logger.debug(
+                    "Skipping loading local browser cookies (Not available or no permission)."
+                )
+
+        if not base_psid and (cache_files := list(
+            get_cookie_cache_dir().glob(f"{COOKIE_CACHE_PREFIX}*{COOKIE_CACHE_EXTENSION}")
+        )):
+            cache_file = max(cache_files, key=lambda p: p.stat().st_mtime)
+            if (jar := _load_cached_jar(cache_file, verbose=verbose)) is not None:
+                psid = extract_cookie_value(jar, COOKIE_1PSID)
+                if (
+                    psid
+                    and cache_file.name == f"{COOKIE_CACHE_PREFIX}{psid}{COOKIE_CACHE_EXTENSION}"
+                ):
+                    cache_file = (
+                        migrate_legacy_cache(cache_file, psid, verbose=verbose) or cache_file
+                    )
+                alias = cache_file.name.removeprefix(COOKIE_CACHE_PREFIX).removesuffix(
+                    COOKIE_CACHE_EXTENSION
+                )
+                register(jar, "Cache (Latest)", alias)
 
         # Phase 2: Try every candidate group as-is, without contacting google.com first
         attempts = 0
@@ -389,9 +426,41 @@ async def get_access_token(
                 tried_jars.add(signature)
 
                 attempts += 1
+
+                async def _send(target_jar: Cookies = jar) -> Response:
+                    return await _send_request(client, target_jar, verbose=verbose)
+
+                def _on_retry(
+                    e: Exception,
+                    attempt: int,
+                    delay: float,
+                    curr_attempt: int = attempts,
+                    curr_group: str = group_name,
+                ) -> None:
+                    if verbose:
+                        logger.warning(
+                            f"Transient network error on init attempt ({curr_attempt}) from {curr_group}: {e}. "
+                            f"Retrying in {delay:.1f}s ({attempt}/3)..."
+                        )
+
                 try:
-                    response = await _send_request(client, jar, verbose=verbose)
+                    response = await execute_with_retry(
+                        _send,
+                        max_retries=3,
+                        factor=1.5,
+                        is_transient=is_transient_network_error,
+                        on_retry=_on_retry,
+                    )
                     if payload := _extract_payload(response):
+                        access_token = payload[0]
+                        # For authenticated candidate groups, require a valid access token.
+                        # If no access token was returned (guest page), candidate failed to authenticate.
+                        if not access_token and group_name != "Guest":
+                            if verbose:
+                                logger.debug(
+                                    f"Init attempt ({attempts}) from {group_name} returned no access token (unauthenticated)."
+                                )
+                            continue
                         if verbose:
                             logger.debug(f"Init attempt ({attempts}) from {group_name} succeeded.")
                         return payload, group_name
@@ -399,9 +468,37 @@ async def get_access_token(
                         logger.debug(
                             f"Init attempt ({attempts}) from {group_name} returned no init values."
                         )
-                except Exception:
+                except HTTPError as e:
+                    status = e.response.status_code if e.response else None
+                    if status == 429:
+                        raise TemporarilyBlockedError(
+                            "Your IP address has been temporarily flagged or blocked by Google (HTTP 429). "
+                            "Please try using a proxy, a different network, or wait for a while before retrying."
+                        ) from e
+                    if status and status >= 500:
+                        if verbose:
+                            logger.warning(
+                                f"Init attempt ({attempts}) from {group_name} failed due to Google server error (HTTP {status})."
+                            )
+                        raise
                     if verbose:
-                        logger.debug(f"Init attempt ({attempts}) from {group_name} failed.")
+                        logger.debug(
+                            f"Init attempt ({attempts}) from {group_name} failed (HTTP {status})."
+                        )
+                except (CurlTimeout, TimeoutError) as e:
+                    if verbose:
+                        logger.warning(
+                            f"Init attempt ({attempts}) from {group_name} timed out: {e}"
+                        )
+                    raise GeminiTimeoutError(
+                        f"Request timed out while connecting to {Endpoint.INIT}: {e}"
+                    ) from e
+                except (CurlConnectionError, CurlError, OSError) as e:
+                    if verbose:
+                        logger.warning(
+                            f"Init attempt ({attempts}) from {group_name} failed due to network error: {e}"
+                        )
+                    raise
 
             return None
 
@@ -411,24 +508,49 @@ async def get_access_token(
 
         # Phase 3: Fall back to a preflight request for consent/anonymous cookies, then
         # retry the same groups completed with the missing cookies, and finally guest mode
+        preflight_cookies = Cookies()
         try:
             # Start from a clean jar, otherwise cookies left over from the failed
             # attempts above would leak into the preflight and guest sessions
             client.cookies.clear()
-            response = await client.get(Endpoint.GOOGLE)
-            if verbose:
-                logger.debug(
-                    f"HTTP Request: GET {Endpoint.GOOGLE} [{response.status_code}] (HTTP/{format_http_version(response.http_version)})"
-                )
-            preflight_cookies = (
-                Cookies(client.cookies) if response.status_code == 200 else Cookies()
+
+            async def _fetch_preflight() -> Cookies:
+                res = await client.get(Endpoint.GOOGLE)
+                if verbose:
+                    logger.debug(
+                        f"HTTP Request: GET {Endpoint.GOOGLE} [{res.status_code}] (HTTP/{format_http_version(res.http_version)})"
+                    )
+                return Cookies(client.cookies) if res.status_code == 200 else Cookies()
+
+            preflight_cookies = await execute_with_retry(
+                _fetch_preflight,
+                max_retries=3,
+                factor=1.5,
+                is_transient=is_transient_network_error,
+                on_retry=lambda e, attempt, delay: (
+                    logger.warning(
+                        f"Transient network error on preflight request to google.com: {e}. "
+                        f"Retrying in {delay:.1f}s ({attempt}/3)..."
+                    )
+                    if verbose
+                    else None
+                ),
             )
-        except Exception:
+        except (CurlTimeout, TimeoutError) as e:
+            raise GeminiTimeoutError(
+                f"Request timed out while connecting to {Endpoint.GOOGLE}: {e}"
+            ) from e
+        except (CurlConnectionError, CurlError, OSError) as e:
+            if not isinstance(e, HTTPError):
+                raise
+            logger.warning(f"Preflight request to google.com failed: {e}")
+            preflight_cookies = Cookies()
+        except Exception as e:
             if not cookie_jars_to_test:
-                # Nothing else to fall back on, surface the underlying network error
+                # Nothing else to fall back on, surface the underlying error
                 raise
 
-            logger.warning("Preflight request to google.com failed.")
+            logger.warning(f"Preflight request to google.com failed: {e}")
             preflight_cookies = Cookies()
 
         if _jar_signature(preflight_cookies):
@@ -445,6 +567,6 @@ async def get_access_token(
             f"Failed to initialize client after {attempts} attempts. SECURE_1PSIDTS "
             "could get expired frequently, please make sure cookie values are up to date."
         )
-    except BaseException:
+    except Exception:
         await client.close()
         raise
