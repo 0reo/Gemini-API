@@ -363,7 +363,9 @@ def test_handle_chat_completions_streaming_upstream_error_before_first_chunk():
 def test_handle_chat_completions_streaming_chunks():
     async def run():
         async def fake_stream(*args, **kwargs):
-            yield _output("Hel")
+            first = _output("Hel")
+            first.candidates[0].text_delta = "Hel"
+            yield first
             final = _output("Hello")
             final.candidates[0].text_delta = "lo"
             yield final
@@ -379,12 +381,22 @@ def test_handle_chat_completions_streaming_chunks():
                 "stream": True,
             },
         )
-        chunks = []
-        async for part in response.body_iterator:
-            chunks.append(part if isinstance(part, str) else part.decode("utf-8"))
-        text = "".join(chunks)
-        assert "chat.completion.chunk" in text
-        assert "[DONE]" in text
+        # ASGI 2.3 makes Starlette consume the body in a separate task.
+        send = AsyncMock()
+        await response(
+            {"type": "http", "asgi": {"spec_version": "2.3"}},
+            asyncio.Event().wait,
+            send,
+        )
+        messages = [call.args[0] for call in send.await_args_list]
+        assert messages[0]["status"] == 200
+        events = b"".join(msg["body"] for msg in messages[1:]).decode().splitlines()
+        data = [line.removeprefix("data: ") for line in events if line]
+        assert data[-1] == "[DONE]"
+        choices = [json.loads(chunk)["choices"][0] for chunk in data[:-1]]
+        assert [c["delta"]["content"] for c in choices[:-1]] == ["Hel", "lo"]
+        assert choices[-1]["finish_reason"] == "stop"
+        assert runtime.pool.is_idle()
 
     asyncio.run(run())
 
