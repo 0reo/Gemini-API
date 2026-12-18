@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import base64
+import math
 import re
 import time
 import uuid
@@ -85,9 +86,17 @@ def parse_messages(
     parts: list[str] = []
     files: list[Attachment] = []
 
+    if not isinstance(messages, list):
+        raise ValueError("messages must be an array")
     for msg in messages:
+        if not isinstance(msg, dict):
+            raise ValueError("Each message must be an object")
         role = msg.get("role", "user")
-        content = msg.get("content", "")
+        if not isinstance(role, str):
+            raise ValueError("Message role must be a string")
+        content = msg.get("content")
+        if not isinstance(content, (str, list)):
+            raise ValueError("Message content must be a string or an array")
         if isinstance(content, list):
             text_bits: list[str] = []
             for part in content:
@@ -99,11 +108,14 @@ def parse_messages(
                     )
                 part_type = part.get("type")
                 if part_type == "text":
-                    text_bits.append(part.get("text", ""))
+                    text = part.get("text")
+                    if not isinstance(text, str):
+                        raise ValueError("Text content part requires a string")
+                    text_bits.append(text)
                 elif part_type == "image_url":
                     image_url = part.get("image_url") or {}
                     url = image_url.get("url", "") if isinstance(image_url, dict) else ""
-                    if not url:
+                    if not isinstance(url, str) or not url:
                         raise ValueError("image_url content part requires a url")
                     files.append(_decode_image_url(url, settings, len(files) + 1))
                 elif part_type in ("file", "input_file"):
@@ -140,7 +152,7 @@ def _decode_image_url(url: str, settings: ServerSettings, index: int) -> Attachm
 
 def _decode_file_part(part: dict[str, Any], settings: ServerSettings) -> Attachment:
     """Decode an OpenAI `file` content part into validated bytes."""
-    spec = part.get("file") or part.get("input_file") or {}
+    spec = part.get("file", part.get("input_file"))
     if not isinstance(spec, dict):
         raise ValueError("file content part requires a `file` object")
 
@@ -150,10 +162,12 @@ def _decode_file_part(part: dict[str, Any], settings: ServerSettings) -> Attachm
             "(data:<mime>;base64,... or bare base64) with a `filename`"
         )
 
-    filename = spec.get("filename") or ""
-    raw = spec.get("file_data") or ""
-    if not raw:
-        raise ValueError("file content part requires `file_data`")
+    filename = spec.get("filename")
+    raw = spec.get("file_data")
+    if not isinstance(raw, str) or not raw:
+        raise ValueError("file content part requires a non-empty `file_data` string")
+    if not isinstance(filename, str) or not filename.strip():
+        raise ValueError("file content part requires a non-empty `filename` string")
 
     if raw.startswith("data:"):
         match = _FILE_DATA_URI_RE.match(raw.strip())
@@ -185,7 +199,9 @@ def _parse_bool(value: Any) -> bool:
         if lowered in {"0", "false", "no", "off"}:
             return False
         raise ValueError(f"Invalid boolean value: {value!r}")
-    return bool(value)
+    if isinstance(value, int) and value in (0, 1):
+        return bool(value)
+    raise ValueError("temporary must be a boolean")
 
 
 def resolve_temporary(body: dict[str, Any], settings: ServerSettings) -> bool:
@@ -201,10 +217,15 @@ def resolve_max_completion_tokens(body: dict[str, Any]) -> int | None:
     for key in ("max_completion_tokens", "max_tokens"):
         value = body.get(key)
         if value is not None:
+            if isinstance(value, bool) or not isinstance(value, (str, int)):
+                raise ValueError(f"{key} must be an integer")
             try:
-                return int(value)
-            except (TypeError, ValueError) as exc:
+                limit = int(value)
+            except ValueError as exc:
                 raise ValueError(f"{key} must be an integer") from exc
+            if limit <= 0:
+                raise ValueError(f"{key} must be positive")
+            return limit
     return None
 
 
@@ -216,12 +237,14 @@ def resolve_request_timeout(body: dict[str, Any]) -> float | None:
         if "gemini_request_timeout" not in source:
             continue
         value = source["gemini_request_timeout"]
+        if isinstance(value, bool):
+            raise ValueError("gemini_request_timeout must be a number")
         try:
             timeout = float(value)
-        except (TypeError, ValueError) as exc:
+        except (TypeError, ValueError, OverflowError) as exc:
             raise ValueError("gemini_request_timeout must be a number") from exc
-        if timeout <= 0:
-            raise ValueError("gemini_request_timeout must be positive")
+        if not math.isfinite(timeout) or timeout <= 0:
+            raise ValueError("gemini_request_timeout must be positive and finite")
         return timeout
     return None
 

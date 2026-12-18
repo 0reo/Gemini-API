@@ -580,3 +580,56 @@ def test_same_named_attachments_keep_their_contents_and_filenames():
         assert seen == [("report.pdf", first), ("report.pdf", second)]
 
     asyncio.run(run())
+
+
+@pytest.mark.parametrize(
+    ("fields", "message"),
+    [
+        ({"messages": "hello"}, "messages must be an array"),
+        ({"messages": [None]}, "Each message must be an object"),
+        ({"messages": [{"role": 1, "content": "Hi"}]}, "Message role must be a string"),
+        ({"messages": [{}]}, "Message content must be a string or an array"),
+        ({"messages": [{"content": {}}]}, "Message content must be a string or an array"),
+        ({"model": []}, "model must be a string"),
+        ({"stream": "false"}, "stream must be a boolean"),
+        ({"extra_body": []}, "extra_body must be an object"),
+        ({"temporary": {}}, "temporary must be a boolean"),
+        ({"max_tokens": 1.5}, "max_tokens must be an integer"),
+        ({"max_tokens": 0}, "max_tokens must be positive"),
+        ({"max_completion_tokens": -1}, "max_completion_tokens must be positive"),
+        ({"gemini_request_timeout": "NaN"}, "gemini_request_timeout must be positive and finite"),
+    ],
+)
+def test_invalid_chat_fields(fields, message):
+    _assert_invalid_chat({"messages": [{"role": "user", "content": "Hi"}], **fields}, message)
+
+
+@pytest.mark.parametrize(
+    ("part", "message"),
+    [
+        ({"type": "text", "text": None}, "Text content part requires a string"),
+        ({"type": "image_url", "image_url": {"url": 1}}, "image_url content part requires a url"),
+        ({"type": "file", "file": 42}, "file content part requires a `file` object"),
+        (
+            {"type": "file", "file": {"filename": "a.pdf", "file_data": 123}},
+            "file content part requires a non-empty `file_data` string",
+        ),
+        (
+            {"type": "input_file", "input_file": {"filename": [], "file_data": "YQ=="}},
+            "file content part requires a non-empty `filename` string",
+        ),
+    ],
+)
+def test_invalid_chat_content_parts(part, message):
+    _assert_invalid_chat({"messages": [{"role": "user", "content": [part]}], "stream": True}, message)
+
+
+def _assert_invalid_chat(body, message):
+    runtime = _runtime()
+    runtime.ensure_can_generate = AsyncMock()
+    response = asyncio.run(handle_chat_completions(runtime, body))
+    assert response.status_code == 400
+    assert json.loads(response.body) == {
+        "error": {"type": "invalid_request_error", "message": message}
+    }
+    runtime.ensure_can_generate.assert_not_awaited()
