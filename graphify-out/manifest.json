@@ -1,0 +1,462 @@
+{
+  ".vscode/launch.json": {
+    "mtime": 1782660560.1307461,
+    "ast_hash": "d060dde1a5d46d84895f3be8d9e59f9e",
+    "semantic_hash": "d060dde1a5d46d84895f3be8d9e59f9e"
+  },
+  ".vscode/settings.json": {
+    "mtime": 1782660560.1308482,
+    "ast_hash": "8da8f73cfbc25a598b720f0928ac4c11",
+    "semantic_hash": "8da8f73cfbc25a598b720f0928ac4c11"
+  },
+  "cli.py": {
+    "mtime": 1786919010.2513065,
+    "ast_hash": "5a002c9f2f7f1d0985261af4bc4ccd62",
+    "semantic_hash": ""
+  },
+  "pyproject.toml": {
+    "mtime": 1787257432.5171762,
+    "ast_hash": "87cea7a419ea1729187c872e37cfb6a7",
+    "semantic_hash": ""
+  },
+  "src/gemini_webapi/__init__.py": {
+    "mtime": 1782660560.132099,
+    "ast_hash": "5fd4c39f459c3d60c99d9d10e9b3fa74",
+    "semantic_hash": "5fd4c39f459c3d60c99d9d10e9b3fa74"
+  },
+  "src/gemini_webapi/client.py": {
+    "mtime": 1786919061.8060727,
+    "ast_hash": "5942a3c4eea586ed9995a117261e4a23",
+    "semantic_hash": ""
+  },
+  "src/gemini_webapi/components/__init__.py": {
+    "mtime": 1782660560.1321223,
+    "ast_hash": "207c10717edc1c24092b0cbf9a2f3dd1",
+    "semantic_hash": "207c10717edc1c24092b0cbf9a2f3dd1"
+  },
+  "src/gemini_webapi/components/chat_mixin.py": {
+    "mtime": 1786919010.2543066,
+    "ast_hash": "feababbdbc286209db95e74a11d42659",
+    "semantic_hash": ""
+  },
+  "src/gemini_webapi/components/gem_mixin.py": {
+    "mtime": 1786919010.2543066,
+    "ast_hash": "c4982e7275fe92cfdd2c394433e8e2a9",
+    "semantic_hash": ""
+  },
+  "src/gemini_webapi/components/research_mixin.py": {
+    "mtime": 1786919010.2543066,
+    "ast_hash": "00b3519db945747969793a3b306938b5",
+    "semantic_hash": ""
+  },
+  "src/gemini_webapi/constants.py": {
+    "mtime": 1786919010.2543066,
+    "ast_hash": "abb32c2bce550dee62cdda715f02031f",
+    "semantic_hash": ""
+  },
+  "src/gemini_webapi/exceptions.py": {
+    "mtime": 1786919010.2543066,
+    "ast_hash": "6075f734ce27a80ac3e5387c7bc9a5d4",
+    "semantic_hash": ""
+  },
+  "src/gemini_webapi/types/__init__.py": {
+    "mtime": 1786919010.2543066,
+    "ast_hash": "1d40ab9c31d877aa68df1f2a5e2f63ca",
+    "semantic_hash": ""
+  },
+  "src/gemini_webapi/types/availablemodel.py": {
+    "mtime": 1786919010.2543066,
+    "ast_hash": "cb9187ed13e2452ed1de4d30f0bc3b81",
+    "semantic_hash": ""
+  },
+  "src/gemini_webapi/types/candidate.py": {
+    "mtime": 1786919035.6326838,
+    "ast_hash": "1e3f044530d3d45d8813b1cb990b5938",
+    "semantic_hash": ""
+  },
+  "src/gemini_webapi/types/chathistory.py": {
+    "mtime": 1786919010.2543066,
+    "ast_hash": "a7e0912d62c980c4ee09217d61b1a069",
+    "semantic_hash": ""
+  },
+  "src/gemini_webapi/types/chatinfo.py": {
+    "mtime": 1786919010.2543066,
+    "ast_hash": "fa1046aca84542cfa88cf86bb8868c70",
+    "semantic_hash": ""
+  },
+  "src/gemini_webapi/types/gem.py": {
+    "mtime": 1786919010.2543066,
+    "ast_hash": "27a6de7c4de1b035d21b6281a7ba5129",
+    "semantic_hash": ""
+  },
+  "src/gemini_webapi/types/grpc.py": {
+    "mtime": 1786919010.2543066,
+    "ast_hash": "19e8ad24042c285378eef4b1c3f01f9e",
+    "semantic_hash": ""
+  },
+  "src/gemini_webapi/types/image.py": {
+    "mtime": 1786919010.2543066,
+    "ast_hash": "07acebac7e2a361ca0d9b59aec6d0be2",
+    "semantic_hash": ""
+  },
+  "src/gemini_webapi/types/modeloutput.py": {
+    "mtime": 1786919010.2543066,
+    "ast_hash": "3fbc3779f6cc4b0dbf73f9c5b7d4025e",
+    "semantic_hash": ""
+  },
+  "src/gemini_webapi/types/research.py": {
+    "mtime": 1786919010.2543066,
+    "ast_hash": "0792511ff8fd6a22862349fb9aa1d5f1",
+    "semantic_hash": ""
+  },
+  "src/gemini_webapi/types/researchresult.py": {
+    "mtime": 1786919010.2543066,
+    "ast_hash": "20505c14931143dd74fec0b7bf1967b0",
+    "semantic_hash": ""
+  },
+  "src/gemini_webapi/types/video.py": {
+    "mtime": 1786919010.2543066,
+    "ast_hash": "23e26d8104effb58c4b3dd834ec425ed",
+    "semantic_hash": ""
+  },
+  "src/gemini_webapi/utils/__init__.py": {
+    "mtime": 1786919010.2543066,
+    "ast_hash": "c5e0ca14aeee275e7929d29f3a3790c3",
+    "semantic_hash": ""
+  },
+  "src/gemini_webapi/utils/decorators.py": {
+    "mtime": 1786919010.2543066,
+    "ast_hash": "11451493b86f98338706d33055ef5ba0",
+    "semantic_hash": ""
+  },
+  "src/gemini_webapi/utils/load_browser_cookies.py": {
+    "mtime": 1786919010.2553067,
+    "ast_hash": "f5c221e47c4a8e7a5fef835df973527f",
+    "semantic_hash": ""
+  },
+  "src/gemini_webapi/utils/logger.py": {
+    "mtime": 1786919010.2553067,
+    "ast_hash": "22301059a7777ccf8493e906b6aa30a9",
+    "semantic_hash": ""
+  },
+  "src/gemini_webapi/utils/parsing.py": {
+    "mtime": 1786919010.2553067,
+    "ast_hash": "f4a734388434c4f04c12fff8129f30ce",
+    "semantic_hash": ""
+  },
+  "src/gemini_webapi/utils/research.py": {
+    "mtime": 1786919010.2553067,
+    "ast_hash": "a6d202c1b86469bd9947b0851c6b8cd5",
+    "semantic_hash": ""
+  },
+  "src/gemini_webapi/utils/rotate_1psidts.py": {
+    "mtime": 1787257432.5151763,
+    "ast_hash": "c1180b3399e8047b06cf36872b423bd7",
+    "semantic_hash": ""
+  },
+  "src/gemini_webapi/utils/upload_file.py": {
+    "mtime": 1786919010.2553067,
+    "ast_hash": "c79cc4ddd3bf41e112e691120336910b",
+    "semantic_hash": ""
+  },
+  "tests/test_cli.py": {
+    "mtime": 1786919010.2553067,
+    "ast_hash": "e99076da9e612fbbdc6be1f1dacd3496",
+    "semantic_hash": ""
+  },
+  "tests/test_client_features.py": {
+    "mtime": 1786919010.2553067,
+    "ast_hash": "f0cb96403586601991ab6c8e54a56bd6",
+    "semantic_hash": ""
+  },
+  "tests/test_deep_research.py": {
+    "mtime": 1786919010.2553067,
+    "ast_hash": "043b1d55903b90e18a2290b4d1702e21",
+    "semantic_hash": ""
+  },
+  "tests/test_gem_mixin.py": {
+    "mtime": 1786919010.2553067,
+    "ast_hash": "48e1dcb978d01569262ae153ed8a126a",
+    "semantic_hash": ""
+  },
+  "tests/test_save_image.py": {
+    "mtime": 1786919010.2553067,
+    "ast_hash": "3c50ed8145f57413870476c25bd03748",
+    "semantic_hash": ""
+  },
+  ".github/dependabot.yml": {
+    "mtime": 1782660560.1304505,
+    "ast_hash": "f8ab140492bd1d8c93d47feba287bfde",
+    "semantic_hash": "f8ab140492bd1d8c93d47feba287bfde"
+  },
+  ".github/workflows/github-release.yml": {
+    "mtime": 1786919010.2513065,
+    "ast_hash": "438badad7c491ce41673d3402e0893b7",
+    "semantic_hash": ""
+  },
+  ".github/workflows/pypi-publish.yml": {
+    "mtime": 1786919010.2513065,
+    "ast_hash": "eeccc92773beda9be6a33c363987c291",
+    "semantic_hash": ""
+  },
+  "README.md": {
+    "mtime": 1786919010.2513065,
+    "ast_hash": "4f5b60f3d1670e67833c25e0a46bba2e",
+    "semantic_hash": ""
+  },
+  "assets/sample.pdf": {
+    "mtime": 1782660560.1317756,
+    "ast_hash": "da49bbe37855af62a6a8809453d17b83",
+    "semantic_hash": "da49bbe37855af62a6a8809453d17b83"
+  },
+  "assets/banner.png": {
+    "mtime": 1782660560.1308482,
+    "ast_hash": "81ad5b0939ac0d8082723356ef2cff1a",
+    "semantic_hash": "81ad5b0939ac0d8082723356ef2cff1a"
+  },
+  "assets/favicon.png": {
+    "mtime": 1782660560.1317756,
+    "ast_hash": "f244a29c86c192aded5ab4af6649dfbf",
+    "semantic_hash": "f244a29c86c192aded5ab4af6649dfbf"
+  },
+  "assets/logo.svg": {
+    "mtime": 1782660560.1317756,
+    "ast_hash": "bc328725068bf20fc02dd4aed5828c1f",
+    "semantic_hash": "bc328725068bf20fc02dd4aed5828c1f"
+  },
+  ".cursor/mcp.json": {
+    "mtime": 1786919010.274307,
+    "ast_hash": "aef6743387ca93961409ab70239a78e2",
+    "semantic_hash": ""
+  },
+  "src/gemini_webapi/server/__init__.py": {
+    "mtime": 1786919010.280307,
+    "ast_hash": "d31c6aff21e51fa3cccc59f956c14e15",
+    "semantic_hash": ""
+  },
+  "src/gemini_webapi/server/__main__.py": {
+    "mtime": 1786919010.280307,
+    "ast_hash": "f479ce4e8e842731b56319cc9979d237",
+    "semantic_hash": ""
+  },
+  "src/gemini_webapi/server/auth.py": {
+    "mtime": 1786919010.280307,
+    "ast_hash": "af1b560998688b0d6a60e0fb93b0632c",
+    "semantic_hash": ""
+  },
+  "src/gemini_webapi/server/cookies.py": {
+    "mtime": 1786919028.394576,
+    "ast_hash": "8f08449e95deec4adf65ba39ca599bf0",
+    "semantic_hash": ""
+  },
+  "src/gemini_webapi/server/main.py": {
+    "mtime": 1786919010.281307,
+    "ast_hash": "e884a78ca6aac49c8fdfbb7f886ae7e1",
+    "semantic_hash": ""
+  },
+  "src/gemini_webapi/server/mcp_app.py": {
+    "mtime": 1787263240.5067456,
+    "ast_hash": "9257a811f1d1d4a36c667dd6a120b077",
+    "semantic_hash": ""
+  },
+  "src/gemini_webapi/server/openai_api.py": {
+    "mtime": 1787258608.6038098,
+    "ast_hash": "25edc7a254d94916fc5789aadb47c98d",
+    "semantic_hash": ""
+  },
+  "src/gemini_webapi/server/runtime.py": {
+    "mtime": 1787263229.0475304,
+    "ast_hash": "01119216683e133d41c4776c8474c789",
+    "semantic_hash": ""
+  },
+  "src/gemini_webapi/server/serialize.py": {
+    "mtime": 1786919010.281307,
+    "ast_hash": "c802a73e2819810ad172887fc14a9c01",
+    "semantic_hash": ""
+  },
+  "src/gemini_webapi/server/settings.py": {
+    "mtime": 1787258507.8037896,
+    "ast_hash": "d498a9350264d7995dbc93dacb66cc59",
+    "semantic_hash": ""
+  },
+  "src/gemini_webapi/server/upload_guard.py": {
+    "mtime": 1786921051.1299856,
+    "ast_hash": "2824acd3a6ccba925acae3076a272512",
+    "semantic_hash": ""
+  },
+  "tests/test_server_security.py": {
+    "mtime": 1787258612.659298,
+    "ast_hash": "853641b37f315fcb4996886259866a72",
+    "semantic_hash": ""
+  },
+  ".cursor/skills/build-mcp-app/SKILL.md": {
+    "mtime": 1786919010.2749016,
+    "ast_hash": "ac6a44af3275cbe9bc67b2abbdc62767",
+    "semantic_hash": ""
+  },
+  ".cursor/skills/build-mcp-app/references/abuse-protection.md": {
+    "mtime": 1786919010.2751625,
+    "ast_hash": "4c8f34066a262b75cd049584e4085175",
+    "semantic_hash": ""
+  },
+  ".cursor/skills/build-mcp-app/references/apps-sdk-messages.md": {
+    "mtime": 1786919010.275307,
+    "ast_hash": "e56ca683a891b38bfad380d27735d268",
+    "semantic_hash": ""
+  },
+  ".cursor/skills/build-mcp-app/references/directory-checklist.md": {
+    "mtime": 1786919010.275307,
+    "ast_hash": "e68aa9e4c71f8aa146ac2bbcda5a6295",
+    "semantic_hash": ""
+  },
+  ".cursor/skills/build-mcp-app/references/iframe-sandbox.md": {
+    "mtime": 1786919010.275307,
+    "ast_hash": "e60faed4d652885831af95a5ec25cb3e",
+    "semantic_hash": ""
+  },
+  ".cursor/skills/build-mcp-app/references/payload-budgeting.md": {
+    "mtime": 1786919010.275307,
+    "ast_hash": "61ef545f14d59098bc34f65835acb6cf",
+    "semantic_hash": ""
+  },
+  ".cursor/skills/build-mcp-app/references/widget-templates.md": {
+    "mtime": 1786919010.275307,
+    "ast_hash": "18d0a7621fd210e79360bdf314085556",
+    "semantic_hash": ""
+  },
+  ".cursor/skills/build-mcp-server/SKILL.md": {
+    "mtime": 1786919010.275307,
+    "ast_hash": "d59aaf2f900043b8350e09e6953c8836",
+    "semantic_hash": ""
+  },
+  ".cursor/skills/build-mcp-server/references/auth.md": {
+    "mtime": 1786919010.2760782,
+    "ast_hash": "38d6defae4a301475113651d538cfdbe",
+    "semantic_hash": ""
+  },
+  ".cursor/skills/build-mcp-server/references/deploy-cloudflare-workers.md": {
+    "mtime": 1786919010.276176,
+    "ast_hash": "894cb5089dcd05150d2722a5f95636ab",
+    "semantic_hash": ""
+  },
+  ".cursor/skills/build-mcp-server/references/elicitation.md": {
+    "mtime": 1786919010.276176,
+    "ast_hash": "73ba3cb7ef4fd96728a14f0049858be2",
+    "semantic_hash": ""
+  },
+  ".cursor/skills/build-mcp-server/references/remote-http-scaffold.md": {
+    "mtime": 1786919010.276176,
+    "ast_hash": "6762997b76d232360607fe633e79f0d8",
+    "semantic_hash": ""
+  },
+  ".cursor/skills/build-mcp-server/references/resources-and-prompts.md": {
+    "mtime": 1786919010.2763069,
+    "ast_hash": "dfdc54062ab5d25f4dfd2ffa6d4197e7",
+    "semantic_hash": ""
+  },
+  ".cursor/skills/build-mcp-server/references/server-capabilities.md": {
+    "mtime": 1786919010.2763069,
+    "ast_hash": "be73bcf552c70e8a304d30fada0bb3ad",
+    "semantic_hash": ""
+  },
+  ".cursor/skills/build-mcp-server/references/tool-design.md": {
+    "mtime": 1786919010.2763069,
+    "ast_hash": "1d6a0fdc56f1d69e5b8f0fa7a0317816",
+    "semantic_hash": ""
+  },
+  ".cursor/skills/build-mcp-server/references/versions.md": {
+    "mtime": 1786919010.2763069,
+    "ast_hash": "39bc6699dd0f437d682160d9266e8e8b",
+    "semantic_hash": ""
+  },
+  ".cursor/skills/build-mcpb/SKILL.md": {
+    "mtime": 1786919010.2763069,
+    "ast_hash": "9e118fe1dd0ab2a9360be8398f1284ae",
+    "semantic_hash": ""
+  },
+  ".cursor/skills/build-mcpb/references/local-security.md": {
+    "mtime": 1786919010.2768207,
+    "ast_hash": "d2eb11963b4ee72d6dd0429b8296d657",
+    "semantic_hash": ""
+  },
+  ".cursor/skills/build-mcpb/references/manifest-schema.md": {
+    "mtime": 1786919010.2769089,
+    "ast_hash": "4c3f56430be5a77d3fb9967965e8df67",
+    "semantic_hash": ""
+  },
+  ".cursor/skills/mcp-server-dev/README.md": {
+    "mtime": 1786919010.2771041,
+    "ast_hash": "1e1246bc6aaba4ab0c24fbcfe8015274",
+    "semantic_hash": ""
+  },
+  "docs/MCP_SERVER.md": {
+    "mtime": 1787258675.232196,
+    "ast_hash": "00fb52102bbbc95426d36b71046ce6e2",
+    "semantic_hash": ""
+  },
+  "src/gemini_webapi/server/openai_helpers.py": {
+    "mtime": 1786921280.723179,
+    "ast_hash": "019d462efb66dd8c6d2e7b268b5dce86",
+    "semantic_hash": ""
+  },
+  "tests/test_openai_api.py": {
+    "mtime": 1787258714.23367,
+    "ast_hash": "cf5cf22da7c806af927e1085221895f9",
+    "semantic_hash": ""
+  },
+  ".cursor/plans/gemini-api_graphify_gaps_3cfe6a70.plan.md": {
+    "mtime": 1782681688.481303,
+    "ast_hash": "84d1a2ce2aef7a867f6794e0a6ffa1c9",
+    "semantic_hash": ""
+  },
+  "tests/test_cookies.py": {
+    "mtime": 1786919028.3955762,
+    "ast_hash": "aa6b679b4adf51f95cbf1b6218bc2117",
+    "semantic_hash": ""
+  },
+  "src/gemini_webapi/server/session_gate.py": {
+    "mtime": 1786919067.3171546,
+    "ast_hash": "1a22606d4c4a0c48cd2cb77ef872b858",
+    "semantic_hash": ""
+  },
+  "tests/test_session_hardening.py": {
+    "mtime": 1787263240.1626935,
+    "ast_hash": "f6644ba76b2451b46811d6866a69a56c",
+    "semantic_hash": ""
+  },
+  "docs/KNOWN-ISSUE-bulk-extraction-wedge-2026-06-29.md": {
+    "mtime": 1787258676.5751846,
+    "ast_hash": "e7c70dceb362dd1ba96cacb8b01d2348",
+    "semantic_hash": ""
+  },
+  "src/gemini_webapi/server/session_health.py": {
+    "mtime": 1786919067.2961543,
+    "ast_hash": "713e482051b53dffc6cf9404782a6727",
+    "semantic_hash": ""
+  },
+  "src/gemini_webapi/server/session_pool.py": {
+    "mtime": 1787263228.7115254,
+    "ast_hash": "6683e0b6521c038f2bcd263901565213",
+    "semantic_hash": ""
+  },
+  "src/gemini_webapi/types/citation.py": {
+    "mtime": 1786919010.2543066,
+    "ast_hash": "3e744368fc191925a17e6f342755ca8b",
+    "semantic_hash": ""
+  },
+  "src/gemini_webapi/utils/citation.py": {
+    "mtime": 1786919010.2543066,
+    "ast_hash": "c54d6c637438b81e5b2a97e3c5039e64",
+    "semantic_hash": ""
+  },
+  "src/gemini_webapi/utils/get_access_token.py": {
+    "mtime": 1787257432.5161762,
+    "ast_hash": "63bc3729fc1e817ace80bdad02523afb",
+    "semantic_hash": ""
+  },
+  "tests/test_get_access_token.py": {
+    "mtime": 1787257432.5161762,
+    "ast_hash": "161a53dc3c8fbc7dddb9ea95b370a962",
+    "semantic_hash": ""
+  }
+}
