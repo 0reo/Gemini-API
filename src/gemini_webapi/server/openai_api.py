@@ -105,8 +105,10 @@ def materialized_uploads(attachments) -> Iterator[list[Path] | None]:
         return
     with tempfile.TemporaryDirectory(prefix="gemini-upload-") as tmpdir:
         paths = []
-        for attachment in attachments:
-            target = Path(tmpdir) / attachment.filename
+        for index, attachment in enumerate(attachments):
+            # Preserve the upload name even when multiple files share it.
+            target = Path(tmpdir) / str(index) / attachment.filename
+            target.parent.mkdir()
             target.write_bytes(attachment.data)
             paths.append(target)
         yield paths

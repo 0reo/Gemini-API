@@ -546,9 +546,9 @@ def test_guard_rejection_returns_400_not_a_model_answer():
     asyncio.run(run())
 
 
-def test_file_attachment_reaches_generate_content_with_its_filename():
+def test_same_named_attachments_keep_their_contents_and_filenames():
     async def run():
-        pdf = b"%PDF-1.4 fake"
+        first, second = b"%PDF-1.4 first", b"%PDF-1.4 second"
         seen: list[tuple[str, bytes]] = []
 
         async def capture(*_args, **kwargs):
@@ -568,7 +568,8 @@ def test_file_attachment_reaches_generate_content_with_its_filename():
                         "role": "user",
                         "content": [
                             {"type": "text", "text": "Summarize"},
-                            _file_part("report.pdf", pdf),
+                            _file_part("report.pdf", first),
+                            _file_part("report.pdf", second),
                         ],
                     }
                 ]
@@ -576,6 +577,6 @@ def test_file_attachment_reaches_generate_content_with_its_filename():
         )
         # Name preserved: a PDF uploaded as input_<random>.txt would be sent as
         # text/plain and silently misread by Gemini.
-        assert seen == [("report.pdf", pdf)]
+        assert seen == [("report.pdf", first), ("report.pdf", second)]
 
     asyncio.run(run())
