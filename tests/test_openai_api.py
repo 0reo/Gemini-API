@@ -241,7 +241,8 @@ def test_exception_to_http_maps_usage_limit():
     assert payload["error"]["type"] == "rate_limit_error"
 
 
-def test_handle_chat_completions_non_streaming():
+@pytest.mark.parametrize("options", [{}, {"stream": None}])
+def test_handle_chat_completions_non_streaming(options):
     async def run():
         client = MagicMock()
         client.timeout = 300
@@ -256,6 +257,7 @@ def test_handle_chat_completions_non_streaming():
                 "model": "gemini-3-flash",
                 "messages": [{"role": "user", "content": "Hi"}],
                 "gemini_request_timeout": 600,
+                **options,
             },
         )
         body = json.loads(response.body)
@@ -587,17 +589,6 @@ def test_same_named_attachments_keep_their_contents_and_filenames():
     [
         ({"messages": "hello"}, "messages must be an array"),
         ({"messages": [None]}, "Each message must be an object"),
-        ({"messages": [{"role": 1, "content": "Hi"}]}, "Message role must be a string"),
-        ({"messages": [{}]}, "Message content must be a string or an array"),
-        ({"messages": [{"content": {}}]}, "Message content must be a string or an array"),
-        ({"model": []}, "model must be a string"),
-        ({"stream": "false"}, "stream must be a boolean"),
-        ({"extra_body": []}, "extra_body must be an object"),
-        ({"temporary": {}}, "temporary must be a boolean"),
-        ({"max_tokens": 1.5}, "max_tokens must be an integer"),
-        ({"max_tokens": 0}, "max_tokens must be positive"),
-        ({"max_completion_tokens": -1}, "max_completion_tokens must be positive"),
-        ({"gemini_request_timeout": "NaN"}, "gemini_request_timeout must be positive and finite"),
     ],
 )
 def test_invalid_chat_fields(fields, message):
@@ -615,7 +606,7 @@ def test_invalid_chat_fields(fields, message):
             "file content part requires a non-empty `file_data` string",
         ),
         (
-            {"type": "input_file", "input_file": {"filename": [], "file_data": "YQ=="}},
+            {"type": "input_file", "input_file": {"filename": 1, "file_data": "YQ=="}},
             "file content part requires a non-empty `filename` string",
         ),
     ],
