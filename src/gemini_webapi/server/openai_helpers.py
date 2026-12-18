@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import base64
-import math
 import re
 import time
 import uuid
@@ -92,11 +91,7 @@ def parse_messages(
         if not isinstance(msg, dict):
             raise ValueError("Each message must be an object")
         role = msg.get("role", "user")
-        if not isinstance(role, str):
-            raise ValueError("Message role must be a string")
-        content = msg.get("content")
-        if not isinstance(content, (str, list)):
-            raise ValueError("Message content must be a string or an array")
+        content = msg.get("content", "")
         if isinstance(content, list):
             text_bits: list[str] = []
             for part in content:
@@ -108,7 +103,7 @@ def parse_messages(
                     )
                 part_type = part.get("type")
                 if part_type == "text":
-                    text = part.get("text")
+                    text = part.get("text", "")
                     if not isinstance(text, str):
                         raise ValueError("Text content part requires a string")
                     text_bits.append(text)
@@ -152,7 +147,7 @@ def _decode_image_url(url: str, settings: ServerSettings, index: int) -> Attachm
 
 def _decode_file_part(part: dict[str, Any], settings: ServerSettings) -> Attachment:
     """Decode an OpenAI `file` content part into validated bytes."""
-    spec = part.get("file", part.get("input_file"))
+    spec = part.get("file") or part.get("input_file") or {}
     if not isinstance(spec, dict):
         raise ValueError("file content part requires a `file` object")
 
@@ -162,11 +157,14 @@ def _decode_file_part(part: dict[str, Any], settings: ServerSettings) -> Attachm
             "(data:<mime>;base64,... or bare base64) with a `filename`"
         )
 
-    filename = spec.get("filename")
-    raw = spec.get("file_data")
-    if not isinstance(raw, str) or not raw:
+    filename = spec.get("filename") or ""
+    raw = spec.get("file_data") or ""
+    if not raw:
+        raise ValueError("file content part requires `file_data`")
+
+    if not isinstance(raw, str):
         raise ValueError("file content part requires a non-empty `file_data` string")
-    if not isinstance(filename, str) or not filename.strip():
+    if not isinstance(filename, str):
         raise ValueError("file content part requires a non-empty `filename` string")
 
     if raw.startswith("data:"):
@@ -199,9 +197,7 @@ def _parse_bool(value: Any) -> bool:
         if lowered in {"0", "false", "no", "off"}:
             return False
         raise ValueError(f"Invalid boolean value: {value!r}")
-    if isinstance(value, int) and value in (0, 1):
-        return bool(value)
-    raise ValueError("temporary must be a boolean")
+    return bool(value)
 
 
 def resolve_temporary(body: dict[str, Any], settings: ServerSettings) -> bool:
@@ -217,15 +213,10 @@ def resolve_max_completion_tokens(body: dict[str, Any]) -> int | None:
     for key in ("max_completion_tokens", "max_tokens"):
         value = body.get(key)
         if value is not None:
-            if isinstance(value, bool) or not isinstance(value, (str, int)):
-                raise ValueError(f"{key} must be an integer")
             try:
-                limit = int(value)
-            except ValueError as exc:
+                return int(value)
+            except (TypeError, ValueError) as exc:
                 raise ValueError(f"{key} must be an integer") from exc
-            if limit <= 0:
-                raise ValueError(f"{key} must be positive")
-            return limit
     return None
 
 
@@ -237,14 +228,12 @@ def resolve_request_timeout(body: dict[str, Any]) -> float | None:
         if "gemini_request_timeout" not in source:
             continue
         value = source["gemini_request_timeout"]
-        if isinstance(value, bool):
-            raise ValueError("gemini_request_timeout must be a number")
         try:
             timeout = float(value)
-        except (TypeError, ValueError, OverflowError) as exc:
+        except (TypeError, ValueError) as exc:
             raise ValueError("gemini_request_timeout must be a number") from exc
-        if not math.isfinite(timeout) or timeout <= 0:
-            raise ValueError("gemini_request_timeout must be positive and finite")
+        if timeout <= 0:
+            raise ValueError("gemini_request_timeout must be positive")
         return timeout
     return None
 
