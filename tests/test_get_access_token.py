@@ -48,8 +48,8 @@ def _browser_cookies(psid: str = BROWSER_PSID):
 
 def _cached_jar(psid: str = STALE_PSID) -> Cookies:
     jar = Cookies()
-    jar.set("__Secure-1PSID", psid, domain=".google.com")
-    jar.set("__Secure-1PSIDTS", "stale-ts", domain=".google.com")
+    jar.set("__Secure-1PSID", psid, domain=".google.com", secure=True)
+    jar.set("__Secure-1PSIDTS", "stale-ts", domain=".google.com", secure=True)
     return jar
 
 
@@ -57,7 +57,7 @@ def _patched_init(tried: list[str]):
     """Patch the network so the FIRST jar tried wins, and record every attempt."""
 
     async def fake_send_request(_client, jar, verbose=False):
-        tried.append(gat._extract_cookie_value(jar, "__Secure-1PSID") or "?")
+        tried.append(gat.extract_cookie_value(jar, "__Secure-1PSID") or "?")
         return MagicMock()
 
     return (
@@ -75,12 +75,12 @@ class TestCookieJarOrdering(unittest.IsolatedAsyncioTestCase):
 
         with send, payload, session, patch.object(
             gat, "load_browser_cookies", return_value=_browser_cookies()
-        ), patch.object(gat, "_get_cookie_cache_dir") as cache_dir, patch.object(
+        ), patch.object(gat, "get_cookie_cache_dir") as cache_dir, patch.object(
             gat, "_load_cached_jar", return_value=_cached_jar()
         ):
             cache_dir.return_value.glob.return_value = [
                 MagicMock(
-                    stem=".cached_cookies_" + STALE_PSID,
+                    name=".cached_cookies_0123456789abcdef0123456789abcdef.json",
                     stat=MagicMock(return_value=MagicMock(st_mtime=1)),
                 )
             ]
@@ -95,11 +95,11 @@ class TestCookieJarOrdering(unittest.IsolatedAsyncioTestCase):
         send, payload, session = _patched_init(tried)
 
         base = Cookies()
-        base.set("__Secure-1PSID", FILE_PSID, domain=".google.com")
+        base.set("__Secure-1PSID", FILE_PSID, domain=".google.com", secure=True)
 
         with send, payload, session, patch.object(
             gat, "load_browser_cookies", return_value=_browser_cookies(FILE_PSID)
-        ), patch.object(gat, "_get_cookies_cache_path") as cache_path, patch.object(
+        ), patch.object(gat, "get_cookies_cache_path") as cache_path, patch.object(
             gat, "_load_cached_jar", return_value=_cached_jar(FILE_PSID)
         ):
             cache_path.return_value = MagicMock(is_file=MagicMock(return_value=True))

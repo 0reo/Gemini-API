@@ -234,3 +234,90 @@ def test_parse_max_concurrent_clamps():
     assert _parse_max_concurrent("4") == 4
     assert _parse_max_concurrent("99") == 16
     assert _parse_max_concurrent("nope") == 1
+
+
+def test_refresh_uses_configured_account_and_updates_pool(monkeypatch):
+    from dataclasses import replace
+
+    from gemini_webapi.client import GeminiClient
+
+    runtime = _runtime()
+    old = runtime.client
+    old.account_status = AccountStatus.UNAUTHENTICATED
+    runtime.settings = replace(
+        runtime.settings, secure_1psid="configured", secure_1psidts="ts", cookies_json=None
+    )
+    monkeypatch.setattr("gemini_webapi.server.runtime.HAS_BC3", True)
+    monkeypatch.setattr(GeminiClient, "init", AsyncMock())
+
+    assert asyncio.run(runtime.try_refresh_auth()) is True
+    old.close.assert_awaited_once()
+    assert runtime.pool.primary.client is runtime.client
+    assert runtime.client._base_psid == "configured"
+    assert runtime.client.cookies.get("__Secure-1PSID") == "configured"
+
+
+def test_concurrent_refresh_initializes_only_one_primary(monkeypatch):
+    async def run():
+        runtime = _runtime()
+        runtime.client.account_status = AccountStatus.UNAUTHENTICATED
+        started = asyncio.Event()
+        resume = asyncio.Event()
+
+        async def initialize(client, *, auto_refresh):
+            started.set()
+            await resume.wait()
+            client.account_status = AccountStatus.AVAILABLE
+
+        build = MagicMock(side_effect=lambda _: (MagicMock(close=AsyncMock()), {}))
+        monkeypatch.setattr(type(runtime), "build_client", build)
+        monkeypatch.setattr(runtime, "_init_client", initialize)
+        first = asyncio.create_task(runtime.try_refresh_auth())
+        await asyncio.wait_for(started.wait(), timeout=1)
+        second = asyncio.create_task(runtime.try_refresh_auth())
+        await asyncio.sleep(0)
+        resume.set()
+        assert await asyncio.gather(first, second) == [True, True]
+        build.assert_called_once_with(runtime.settings)
+        assert runtime.pool.primary.client is runtime.client
+
+    asyncio.run(run())
+
+
+def test_malformed_refresh_file_keeps_primary_and_reports_server_error(tmp_path):
+    import json
+    from dataclasses import replace
+
+    runtime = _runtime()
+    old = runtime.client
+    old.account_status = AccountStatus.UNAUTHENTICATED
+    path = tmp_path / "cookies.json"
+    path.write_text("{", encoding="utf-8")
+    runtime.settings = replace(runtime.settings, cookies_json=path, use_file_cookies=True)
+    response = asyncio.run(handle_chat_completions(
+        runtime, {"messages": [{"role": "user", "content": "Hi"}]}
+    ))
+    assert response.status_code == 500
+    assert json.loads(response.body) == {
+        "error": {"type": "server_error", "message": "Cannot read the server cookie file."}
+    }
+    old.close.assert_not_awaited()
+    assert runtime.client is runtime.pool.primary.client is old
+
+
+def test_failed_clone_refresh_closes_replacements_before_publication(monkeypatch):
+    runtime = _runtime(max_concurrent=2)
+    previous = [worker.client for worker in runtime.pool.workers]
+    previous[0].account_status = AccountStatus.UNAUTHENTICATED
+    primary = MagicMock(account_status=AccountStatus.AVAILABLE, close=AsyncMock())
+    clone = MagicMock(account_status=AccountStatus.UNAUTHENTICATED, close=AsyncMock())
+    monkeypatch.setattr(runtime, "build_client", lambda _: (primary, {}))
+    monkeypatch.setattr(runtime, "clone_client", lambda *args, **kwargs: clone)
+    monkeypatch.setattr(runtime, "_init_client", AsyncMock())
+
+    assert asyncio.run(runtime.try_refresh_auth()) is False
+    assert runtime.client is previous[0]
+    assert [worker.client for worker in runtime.pool.workers] == previous
+    primary.close.assert_awaited_once()
+    clone.close.assert_awaited_once()
+    assert health_payload(runtime)[1] == 503

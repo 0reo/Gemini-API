@@ -15,8 +15,7 @@ from ..client import GeminiClient
 from ..constants import AccountStatus
 from ..exceptions import AuthError, TimeoutError as GeminiTimeoutError
 from ..utils import set_log_level
-from ..utils.load_browser_cookies import HAS_BC3, load_browser_cookies
-from ..utils.rotate_1psidts import purge_cookie_cache_except
+from ..utils.load_browser_cookies import HAS_BC3
 from .cookies import load_cookies_with_meta, persist_cookies
 from .session_gate import ServiceBusyError, SessionGate
 from .session_health import is_account_ready, merge_session_health
@@ -51,6 +50,7 @@ class GeminiRuntime:
     json_cookies: dict[str, str] = field(default_factory=dict)
     pool: SessionPool | None = None
     gate: SessionGate | None = None
+    _refresh_lock: asyncio.Lock = field(default_factory=asyncio.Lock, init=False, repr=False)
     _watchdog_task: asyncio.Task | None = field(default=None, repr=False)
 
     def __post_init__(self) -> None:
@@ -68,7 +68,10 @@ class GeminiRuntime:
     def build_client(cls, settings: ServerSettings) -> tuple[GeminiClient, dict[str, str]]:
         json_cookies: dict[str, str] = {}
         if settings.cookies_json and settings.cookies_json.is_file():
-            json_cookies, _ = load_cookies_with_meta(settings.cookies_json)
+            try:
+                json_cookies, _ = load_cookies_with_meta(settings.cookies_json)
+            except (OSError, ValueError) as exc:
+                raise RuntimeError("Cannot read the server cookie file.") from exc
 
         # Explicit env vars always win. With browser-cookie3 installed,
         # GEMINI_COOKIES_JSON is a persist target by default — not a hard pin
@@ -120,40 +123,6 @@ class GeminiRuntime:
             cookies=extra or None,
             proxy=proxy,
         )
-
-    @staticmethod
-    def _merge_browser_cookies(
-        client: GeminiClient,
-        json_cookies: dict[str, str],
-        *,
-        verbose: bool = False,
-    ) -> bool:
-        """Load live __Secure-1PSID* from the browser into the client jar."""
-        if not HAS_BC3:
-            return False
-        browser_cookies = load_browser_cookies(
-            domain_name="google.com",
-            verbose=verbose,
-        )
-        psid = None
-        psidts = None
-        for cookie_list in browser_cookies.values():
-            temp = {c["name"]: c["value"] for c in cookie_list}
-            candidate = temp.get("__Secure-1PSID")
-            if candidate:
-                psid = candidate
-                psidts = temp.get("__Secure-1PSIDTS", "")
-                break
-        if not psid:
-            return False
-        client._cookies = Cookies()
-        client._cookies.set("__Secure-1PSID", psid, domain=".google.com")
-        if psidts:
-            client._cookies.set("__Secure-1PSIDTS", psidts, domain=".google.com")
-        json_cookies["__Secure-1PSID"] = psid
-        if psidts:
-            json_cookies["__Secure-1PSIDTS"] = psidts
-        return True
 
     @classmethod
     async def create(cls, settings: ServerSettings) -> GeminiRuntime:
@@ -248,6 +217,7 @@ class GeminiRuntime:
         if worker.index == 0 or not self.pool:
             return
         cookie_map = _cookie_map(self.pool.primary.client)
+        worker.client._base_psid = self.pool.primary.client._base_psid
         worker.client._cookies = Cookies()
         for name, value in cookie_map.items():
             worker.client._cookies.set(name, value, domain=".google.com", secure=True)
@@ -312,43 +282,44 @@ class GeminiRuntime:
 
         Refuses to run while any pool worker is busy so in-flight generations are not torn down.
         """
+        async with self._refresh_lock:
+            return await self._refresh_idle_pool()
+
+    async def _refresh_idle_pool(self) -> bool:
         if is_account_ready(self.client.account_status):
             return True
-
-        if self.pool is not None and not self.pool.is_idle():
-            return False
-        if self.pool is None and self.gate is not None and self.gate.is_busy():
+        if not self.pool.is_idle():
             return False
 
-        await self.client.close()
-
-        loaded = False
-        if HAS_BC3 and not self.settings.use_file_cookies:
-            loaded = self._merge_browser_cookies(
-                self.client,
-                self.json_cookies,
-                verbose=self.settings.verbose,
-            )
-            if loaded:
-                browser_psid = self.json_cookies.get("__Secure-1PSID")
-                purge_cookie_cache_except(browser_psid)
-
-        if not loaded and self.settings.cookies_json and self.settings.cookies_json.is_file():
-            self.json_cookies, _ = load_cookies_with_meta(self.settings.cookies_json)
-            self.client._cookies = Cookies()
-            for name, value in self.json_cookies.items():
-                if value and name.startswith("__Secure-"):
-                    self.client._cookies.set(name, value, domain=".google.com")
-
+        # Reapply startup precedence without deleting other accounts' cache files.
+        # Publish the new cache identity only once every worker is initialized.
         try:
-            await self._init_client(self.client, auto_refresh=True)
-        except Exception:
+            primary, cookies = self.build_client(self.settings)
+            async with contextlib.AsyncExitStack() as cleanup:
+                cleanup.push_async_callback(primary.close)
+                for worker in self.pool.workers:
+                    await worker.client.close()
+                await self._init_client(primary, auto_refresh=True)
+                if not is_account_ready(primary.account_status):
+                    self.client.account_status = primary.account_status
+                    return False
+                clients = [primary]
+                for _ in self.pool.workers[1:]:
+                    clone = self.clone_client(primary, proxy=self.settings.proxy)
+                    cleanup.push_async_callback(clone.close)
+                    await self._init_client(clone, auto_refresh=False)
+                    if not is_account_ready(clone.account_status):
+                        return False
+                    clients.append(clone)
+                cleanup.pop_all()
+        except AuthError:
             self.client.account_status = AccountStatus.UNAUTHENTICATED
             return False
 
-        if self.pool and len(self.pool.workers) > 1:
-            for worker in self.pool.workers[1:]:
-                await self._replace_clone_worker(worker)
+        self.client = primary
+        self.json_cookies = cookies
+        for worker, client in zip(self.pool.workers, clients, strict=True):
+            worker.client = client
 
         if (
             is_account_ready(self.client.account_status)
