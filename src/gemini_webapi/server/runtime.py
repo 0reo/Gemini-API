@@ -483,7 +483,8 @@ class GeminiRuntime:
                     try:
                         done, _ = await asyncio.wait({work}, timeout=effective_timeout)
                         if not done:
-                            work.cancel()
+                            if not work.cancelling():
+                                work.cancel()
                             await self.abort_upstream()
                             with contextlib.suppress(asyncio.CancelledError, Exception):
                                 await asyncio.wait_for(work, timeout=3)
@@ -504,6 +505,20 @@ class GeminiRuntime:
                     finally:
                         for watcher in watchers:
                             watcher.cancel()
+                        # asyncio.wait leaves the generation running if its caller
+                        # is cancelled. Drain it before returning this worker.
+                        if not work.done():
+                            if not work.cancelling():
+                                work.cancel()
+                            try:
+                                await work
+                            except asyncio.CancelledError:
+                                pass
+                            except Exception as exc:
+                                # Report cleanup errors without replacing caller cancellation.
+                                asyncio.get_running_loop().call_exception_handler(
+                                    {"message": "Generation cleanup failed", "exception": exc}
+                                )
                         for watcher in watchers:
                             with contextlib.suppress(asyncio.CancelledError):
                                 await watcher
@@ -514,7 +529,7 @@ class GeminiRuntime:
         work: asyncio.Task,
     ) -> None:
         while not work.done():
-            if await is_disconnected():
+            if await is_disconnected() and not work.done() and not work.cancelling():
                 worker = _active_worker.get()
                 if worker is not None:
                     worker.gate.request_cancel()
@@ -525,7 +540,7 @@ class GeminiRuntime:
 
     async def _cancel_on_gate(self, worker: SessionWorker, work: asyncio.Task) -> None:
         await worker.gate.wait_cancelled()
-        if not work.done():
+        if not work.done() and not work.cancelling():
             work.cancel()
 
     async def _session_watchdog(self) -> None:

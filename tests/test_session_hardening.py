@@ -321,3 +321,107 @@ def test_failed_clone_refresh_closes_replacements_before_publication(monkeypatch
     primary.close.assert_awaited_once()
     clone.close.assert_awaited_once()
     assert health_payload(runtime)[1] == 503
+
+
+@pytest.mark.parametrize("force_release", [False, True])
+def test_cancelled_request_holds_worker_until_generation_stops(force_release):
+    async def run():
+        runtime = _runtime()
+        started = asyncio.Event()
+        cleaning = asyncio.Event()
+        finish = asyncio.Event()
+        stopped = asyncio.Event()
+
+        async def generate():
+            started.set()
+            try:
+                await asyncio.Event().wait()
+            finally:
+                cleaning.set()
+                await finish.wait()
+                stopped.set()
+
+        request = asyncio.create_task(runtime.run_session_work("first", generate))
+        await started.wait()
+        if force_release:
+            release = asyncio.create_task(runtime.gate.force_release())
+        else:
+            request.cancel()
+
+        try:
+            await asyncio.wait_for(cleaning.wait(), timeout=1)
+            assert not request.done()
+            with pytest.raises(ServiceBusyError):
+                async with runtime.pool.acquire("too early"):
+                    pytest.fail("worker reused before generation stopped")
+        finally:
+            finish.set()
+
+        with pytest.raises(asyncio.CancelledError):
+            await request
+        if force_release:
+            await release
+        assert stopped.is_set()
+        assert runtime.pool.is_idle()
+        assert await runtime.run_session_work("next", AsyncMock(return_value="ok")) == "ok"
+
+    asyncio.run(run())
+
+
+def test_generation_cleanup_failure_preserves_request_cancellation():
+    async def run():
+        runtime = _runtime()
+        started = asyncio.Event()
+        failure = RuntimeError("cleanup failed")
+        errors = []
+        asyncio.get_running_loop().set_exception_handler(lambda loop, ctx: errors.append(ctx))
+
+        async def generate():
+            started.set()
+            try:
+                await asyncio.Event().wait()
+            finally:
+                raise failure
+
+        request = asyncio.create_task(runtime.run_session_work("test", generate))
+        await started.wait()
+        request.cancel()
+        with pytest.raises(asyncio.CancelledError):
+            await request
+        assert runtime.pool.is_idle()
+        assert errors == [{"message": "Generation cleanup failed", "exception": failure}]
+
+    asyncio.run(run())
+
+
+@pytest.mark.parametrize("disconnected", [False, True])
+def test_timeout_and_disconnect_do_not_cancel_generation_cleanup_twice(disconnected):
+    import json
+
+    async def run():
+        runtime = _runtime()
+        finished = asyncio.Event()
+        request = MagicMock()
+        request.is_disconnected = AsyncMock(return_value=disconnected)
+
+        async def generate(*args, **kwargs):
+            try:
+                await asyncio.Event().wait()
+            finally:
+                await asyncio.sleep(0)
+                finished.set()
+
+        runtime.client.generate_content = generate
+        response = await handle_chat_completions(
+            runtime,
+            {"messages": [{"role": "user", "content": "Hi"}], "gemini_request_timeout": 0.05},
+            request,
+        )
+        message = "Request cancelled" if disconnected else "Request exceeded timeout (0.05s)"
+        assert response.status_code == 504
+        assert json.loads(response.body) == {"error": {"message": message, "type": "timeout"}}
+        assert finished.is_set()
+        assert runtime.pool.is_idle()
+        runtime.client.init.assert_awaited_once()
+
+    asyncio.run(run())
