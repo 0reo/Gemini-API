@@ -247,8 +247,30 @@ class GeminiRuntime:
     def _sync_cookies_to_worker(self, worker: SessionWorker) -> None:
         if worker.index == 0 or not self.pool:
             return
-        primary = self.pool.primary.client
-        worker.client.cookies = _cookie_map(primary)
+        cookie_map = _cookie_map(self.pool.primary.client)
+        worker.client._cookies = Cookies()
+        for name, value in cookie_map.items():
+            worker.client._cookies.set(name, value, domain=".google.com", secure=True)
+        if worker.client.client is not None:
+            worker.client.client.cookies = Cookies()
+            worker.client.client.cookies.update(worker.client._cookies)
+
+    async def _replace_clone_worker(self, worker: SessionWorker) -> None:
+        """Close a non-primary worker and replace it with a fresh primary cookie clone."""
+        if worker.index == 0 or not self.pool:
+            raise ValueError("primary worker cannot be replaced via clone path")
+        old = worker.client
+        if old:
+            await old.close()
+        clone = self.clone_client(self.pool.primary.client, proxy=self.settings.proxy)
+        await clone.init(
+            timeout=self.settings.request_timeout,
+            auto_refresh=False,
+            verbose=self.settings.verbose,
+        )
+        worker.client = clone
+        if _active_worker.get() is worker:
+            _active_client.set(clone)
 
     @asynccontextmanager
     async def _bind_worker(self, worker: SessionWorker):
@@ -286,9 +308,17 @@ class GeminiRuntime:
         )
 
     async def try_refresh_auth(self) -> bool:
-        """Reload cookies from disk/browser and re-init when the session is not authenticated."""
+        """Reload cookies from disk/browser and re-init when the session is not authenticated.
+
+        Refuses to run while any pool worker is busy so in-flight generations are not torn down.
+        """
         if is_account_ready(self.client.account_status):
             return True
+
+        if self.pool is not None and not self.pool.is_idle():
+            return False
+        if self.pool is None and self.gate is not None and self.gate.is_busy():
+            return False
 
         await self.client.close()
 
@@ -318,14 +348,7 @@ class GeminiRuntime:
 
         if self.pool and len(self.pool.workers) > 1:
             for worker in self.pool.workers[1:]:
-                await worker.client.close()
-                clone = self.clone_client(self.client, proxy=self.settings.proxy)
-                await clone.init(
-                    timeout=self.settings.request_timeout,
-                    auto_refresh=False,
-                    verbose=self.settings.verbose,
-                )
-                worker.client = clone
+                await self._replace_clone_worker(worker)
 
         if (
             is_account_ready(self.client.account_status)
@@ -383,6 +406,7 @@ class GeminiRuntime:
     @asynccontextmanager
     async def locked(self, label: str = "mcp", *, wait: bool = False):
         """Acquire a free pool worker (503 via ServiceBusyError when wait=False)."""
+        await self.ensure_can_generate()
         async with self.pool.acquire(label, wait=wait) as worker:
             async with self._bind_worker(worker):
                 yield self
@@ -423,12 +447,10 @@ class GeminiRuntime:
         """Re-create the active (or primary) Gemini client after abort or stuck detection."""
         worker = _active_worker.get()
         if worker is not None:
-            auto_refresh = worker.index == 0
             if worker.index == 0:
                 await self._init_client(worker.client, auto_refresh=True)
             else:
-                self._sync_cookies_to_worker(worker)
-                await self._init_client(worker.client, auto_refresh=False)
+                await self._replace_clone_worker(worker)
             return
         await self._init_client(self.client, auto_refresh=True)
 
@@ -454,18 +476,12 @@ class GeminiRuntime:
                 continue
             await worker.gate.force_release()
             worker.gate.request_cancel()
-            if worker.client:
-                await worker.client.close()
             if worker.index == 0:
+                if worker.client:
+                    await worker.client.close()
                 await self._init_client(worker.client, auto_refresh=True)
             else:
-                clone = self.clone_client(self.pool.primary.client, proxy=self.settings.proxy)
-                await clone.init(
-                    timeout=self.settings.request_timeout,
-                    auto_refresh=False,
-                    verbose=self.settings.verbose,
-                )
-                worker.client = clone
+                await self._replace_clone_worker(worker)
             healed = True
         return healed
 
@@ -480,9 +496,9 @@ class GeminiRuntime:
     ) -> Any:
         """Run one Gemini operation under a free pool worker with timeout and cancel."""
         effective_timeout = timeout if timeout is not None else self.settings.request_timeout
+        await self.ensure_can_generate()
         async with self.pool.acquire(label, wait=wait) as worker:
             async with self._bind_worker(worker):
-                await self.ensure_can_generate()
                 async with self.temporary_timeout(timeout):
                     work = asyncio.create_task(factory())
                     watchers: list[asyncio.Task] = []
@@ -546,10 +562,12 @@ class GeminiRuntime:
         while True:
             await asyncio.sleep(interval)
             try:
-                if self.pool and not self.pool.is_busy():
-                    if self.client.account_status == AccountStatus.UNAUTHENTICATED:
+                if self.pool is not None:
+                    if self.pool.is_idle() and (
+                        self.client.account_status == AccountStatus.UNAUTHENTICATED
+                    ):
                         await self.try_refresh_auth()
-                elif not self.pool and self.gate and not self.gate.is_busy():
+                elif self.gate and not self.gate.is_busy():
                     if self.client.account_status == AccountStatus.UNAUTHENTICATED:
                         await self.try_refresh_auth()
                 await self.heal_stuck_session()
