@@ -199,6 +199,47 @@ class GeminiClient(ChatMixin, GemMixin, ResearchMixin):
             if secure_1psidts:
                 self._cookies.set(COOKIE_1PSIDTS, secure_1psidts, domain=".google.com", secure=True)
 
+        # Populate the actual jar from the `cookies` kwarg (issue #2): previously this
+        # was stored in kwargs and never applied, so extra cookies from a JSON file or
+        # browser jar were silently dropped. Preserve each entry's original host, path
+        # and secure flag; the explicit 1PSID pair above always wins for its own names.
+        _extra = kwargs.get("cookies")
+        if isinstance(_extra, dict):
+            _entries = [
+                {"name": k, "value": v, "domain": ".google.com", "path": "/", "secure": True}
+                for k, v in _extra.items()
+                if isinstance(v, str) and v
+            ]
+        elif isinstance(_extra, (list, tuple)):
+            _entries = []
+            for _entry in _extra:
+                if (
+                    not isinstance(_entry, dict)
+                    or not _entry.get("name")
+                    or not _entry.get("value")
+                ):
+                    continue
+                _exp = _entry.get("expires")
+                if _exp is not None:
+                    try:
+                        if float(_exp) <= time.time():
+                            continue
+                    except (TypeError, ValueError):
+                        pass
+                _entries.append(_entry)
+        else:
+            _entries = []
+        for _entry in _entries:
+            if _entry["name"] in (COOKIE_1PSID, COOKIE_1PSIDTS):
+                continue
+            self._cookies.set(
+                str(_entry["name"]),
+                str(_entry["value"]),
+                domain=_entry.get("domain") or ".google.com",
+                path=_entry.get("path") or "/",
+                secure=bool(_entry.get("secure", True)),
+            )
+
     @property
     def quotas(self) -> dict[str, dict]:
         """Get the current account quotas/limits (obsolete, use `usage_info` for the newer compute-usage based metrics).
@@ -512,7 +553,11 @@ class GeminiClient(ChatMixin, GemMixin, ResearchMixin):
                 # Check for server-side rejection (e.g., code 7 for permission denied)
                 reject_code = get_nested_value(part, [5, 0])
                 if reject_code == 7:
-                    self.account_status = AccountStatus.UNAUTHENTICATED
+                    # Only the user-status RPC may mark the account unauthenticated;
+                    # other RPCs (e.g. GET_USAGE_INFO) returning code 7 must not
+                    # clobber a valid AVAILABLE status set by _fetch_user_status.
+                    if target_id == GRPC.GET_USER_STATUS:
+                        self.account_status = AccountStatus.UNAUTHENTICATED
                     logger.warning(
                         f"RPC request {target_id} failed: Permission denied or unauthenticated."
                     )

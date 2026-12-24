@@ -279,6 +279,7 @@ def save_cookies(
                     "domain": cookie.domain,
                     "path": cookie.path,
                     "expires": cookie.expires,
+                    "secure": cookie.secure,
                 }
             )
 

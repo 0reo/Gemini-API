@@ -42,6 +42,27 @@ def _browser_cookies(psid: str = BROWSER_PSID):
                 "path": "/",
                 "expires": None,
             },
+            {
+                "name": "SID",
+                "value": "browser-sid",
+                "domain": ".google.com",
+                "path": "/",
+                "expires": None,
+            },
+            {
+                "name": "__Secure-OSID",
+                "value": "browser-osid",
+                "domain": "gemini.google.com",
+                "path": "/",
+                "expires": None,
+            },
+            {
+                "name": "HSID",
+                "value": "browser-hsid",
+                "domain": ".google.com",
+                "path": "/",
+                "expires": None,
+            },
         ]
     }
 
@@ -88,6 +109,31 @@ class TestCookieJarOrdering(unittest.IsolatedAsyncioTestCase):
 
         self.assertEqual(tried[0], BROWSER_PSID, f"browser must be first, got {tried}")
         self.assertTrue(result.cookie_source.startswith("Browser"))
+
+    async def test_browser_jar_keeps_sid_and_gemini_host_cookies(self):
+        """The browser jar must keep SID@.google.com and gemini.google.com host
+        cookies, but drop other .google.com cookies (e.g. HSID)."""
+        seen_jars: list[Cookies] = []
+
+        async def fake_send_request(_client, jar, verbose=False):
+            seen_jars.append(jar)
+            return MagicMock()
+
+        with patch.object(gat, "_send_request", AsyncMock(side_effect=fake_send_request)), patch.object(
+            gat, "_extract_payload", return_value=_PAYLOAD
+        ), patch.object(gat, "AsyncSession", MagicMock()), patch.object(
+            gat, "load_browser_cookies", return_value=_browser_cookies()
+        ), patch.object(gat, "get_cookie_cache_dir") as cache_dir:
+            cache_dir.return_value.glob.return_value = []
+            await gat.get_access_token(base_cookies={})
+
+        self.assertTrue(seen_jars, "no jar was sent")
+        names = {c.name for c in seen_jars[0].jar}
+        self.assertIn("__Secure-1PSID", names)
+        self.assertIn("__Secure-1PSIDTS", names)
+        self.assertIn("SID", names)
+        self.assertIn("__Secure-OSID", names)
+        self.assertNotIn("HSID", names)
 
     async def test_cache_still_beats_browser_when_psid_is_explicit(self):
         """An explicit PSID means 'use this session', whose freshest PSIDTS is cached."""

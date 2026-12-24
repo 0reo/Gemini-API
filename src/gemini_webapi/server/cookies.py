@@ -39,7 +39,7 @@ def load_cookies_with_meta(path: Path) -> tuple[dict[str, str], dict]:
     cookies: dict[str, str] = {}
     meta: dict = {}
 
-    def _upsert(name, value, expires_raw=None):
+    def _upsert(name, value, expires_raw=None, domain=None, path=None, secure=None):
         if not isinstance(name, str) or not name:
             return
         if not isinstance(value, str) or not value:
@@ -56,20 +56,37 @@ def load_cookies_with_meta(path: Path) -> tuple[dict[str, str], dict]:
                 if exp is not None
                 else None
             ),
+            "domain": domain or ".google.com",
+            "path": path or "/",
+            "secure": bool(secure) if secure is not None else True,
         }
 
     def _handle_obj(item):
         name = item.get("name")
         value = item.get("value")
         if name and value is not None:
-            _upsert(name, value, item.get("expires") or item.get("expirationDate"))
+            _upsert(
+                name,
+                value,
+                item.get("expires") or item.get("expirationDate"),
+                domain=item.get("domain"),
+                path=item.get("path"),
+                secure=item.get("secure"),
+            )
 
     if isinstance(data, dict):
         for key, value in data.items():
             if isinstance(value, str):
                 _upsert(key, value)
             elif isinstance(value, dict) and "value" in value:
-                _upsert(key, value["value"], value.get("expires"))
+                _upsert(
+                    key,
+                    value["value"],
+                    value.get("expires"),
+                    domain=value.get("domain"),
+                    path=value.get("path"),
+                    secure=value.get("secure"),
+                )
     elif isinstance(data, list):
         for item in data:
             if isinstance(item, dict):
@@ -85,14 +102,39 @@ def persist_cookies(
     *,
     verbose: bool = False,
 ) -> None:
+    """Persist live cookies to `path`, preserving host/path/secure scope (issue #2).
+
+    `live_cookies` may be a legacy ``name -> value`` dict (written as plain strings)
+    or an iterable of scoped entry dicts written as objects carrying ``value``,
+    ``domain``, ``path``, ``expires`` and ``secure``. Entries already in
+    `json_cookies` but absent from the live jar keep their existing form, so scoped
+    Gemini cookies are never flattened to ``.google.com``.
+    """
     from ..utils.logger import logger
 
     if not path:
         return
-    merged = dict(json_cookies)
-    for name, value in live_cookies.items():
-        if isinstance(value, str) and value:
-            merged[name] = value
+    merged = dict(json_cookies or {})
+    if isinstance(live_cookies, dict):
+        for name, value in live_cookies.items():
+            if isinstance(value, str) and value:
+                merged[name] = value
+    else:
+        for entry in live_cookies or []:
+            if isinstance(entry, dict):
+                name, value = entry.get("name"), entry.get("value")
+                if not name or not value:
+                    continue
+                obj = {"value": value}
+                if entry.get("domain"):
+                    obj["domain"] = entry["domain"]
+                if entry.get("path"):
+                    obj["path"] = entry["path"]
+                if entry.get("expires") is not None:
+                    obj["expires"] = entry["expires"]
+                if entry.get("secure") is not None:
+                    obj["secure"] = bool(entry["secure"])
+                merged[name] = obj
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(merged, indent=2), encoding="utf-8")
     path.chmod(0o600)

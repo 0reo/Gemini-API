@@ -176,7 +176,7 @@ def _load_cached_jar(
             value,
             domain=cookie.get("domain", _COOKIE_DOMAIN),
             path=cookie.get("path", _COOKIE_PATH),
-            secure=True,
+            secure=bool(cookie.get("secure", True)),
         )
 
     return result
@@ -362,11 +362,19 @@ async def get_access_token(
 
                     jar = Cookies()
                     for cookie in cookie_list:
-                        # Load only __Secure-1PSID and __Secure-1PSIDTS to prevent HTTP 401 errors when rotating cookies.
-                        if cookie["name"] not in [
-                            COOKIE_1PSID,
-                            COOKIE_1PSIDTS,
-                        ]:
+                        # Keep the auth pair, the gemini.google.com host cookies
+                        # (OSID, __Secure-OSID, OTZ, COMPASS), and SID on
+                        # .google.com with their original scope: dropping the host
+                        # cookies caused HTTP 401 on the account RPCs, and without
+                        # SID the RPCs return 1016 (not available) instead of
+                        # 1000 (available). Other hosts' cookies are excluded so
+                        # Gemini cookies are never widened to Google Accounts.
+                        _domain = (cookie.get("domain") or "").lstrip(".").lower()
+                        if (
+                            cookie["name"] not in (COOKIE_1PSID, COOKIE_1PSIDTS)
+                            and _domain != "gemini.google.com"
+                            and not (cookie["name"] == "SID" and cookie.get("domain") == ".google.com")
+                        ):
                             continue
 
                         jar.set(
@@ -374,7 +382,7 @@ async def get_access_token(
                             cookie["value"],
                             domain=cookie["domain"],
                             path=cookie["path"],
-                            secure=True,
+                            secure=bool(cookie.get("secure", True)),
                         )
 
                     register(jar, f"Browser ({browser})", secure_1psid)

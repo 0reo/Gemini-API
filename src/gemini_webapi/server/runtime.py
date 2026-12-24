@@ -43,6 +43,36 @@ def _cookie_map(client: GeminiClient) -> dict[str, str]:
     }
 
 
+def _cookie_entries(client: GeminiClient) -> list[dict]:
+    """Scoped cookie entries from `client`'s jar (issue #2).
+
+    Unlike `_cookie_map`, this keeps each cookie's original host, path, secure
+    flag and lifetime, so Gemini host cookies are never widened to `.google.com`
+    when cloning, syncing or persisting a session.
+    """
+    jar = client.cookies
+    try:
+        entries = list(jar.jar)
+    except (AttributeError, TypeError):
+        return []
+    out: list[dict] = []
+    for cookie in entries:
+        name, value = getattr(cookie, "name", None), getattr(cookie, "value", None)
+        if not name or not value:
+            continue
+        entry: dict = {
+            "name": str(name),
+            "value": str(value),
+            "domain": getattr(cookie, "domain", None) or ".google.com",
+            "path": getattr(cookie, "path", None) or "/",
+            "secure": bool(getattr(cookie, "secure", True)),
+        }
+        if getattr(cookie, "expires", None) is not None:
+            entry["expires"] = cookie.expires
+        out.append(entry)
+    return out
+
+
 @dataclass
 class GeminiRuntime:
     settings: ServerSettings
@@ -67,9 +97,10 @@ class GeminiRuntime:
     @classmethod
     def build_client(cls, settings: ServerSettings) -> tuple[GeminiClient, dict[str, str]]:
         json_cookies: dict[str, str] = {}
+        json_meta: dict = {}
         if settings.cookies_json and settings.cookies_json.is_file():
             try:
-                json_cookies, _ = load_cookies_with_meta(settings.cookies_json)
+                json_cookies, json_meta = load_cookies_with_meta(settings.cookies_json)
             except (OSError, ValueError) as exc:
                 raise RuntimeError("Cannot read the server cookie file.") from exc
 
@@ -91,15 +122,27 @@ class GeminiRuntime:
                 "to https://gemini.google.com in your browser."
             )
 
-        extra = {
-            k: v
-            for k, v in json_cookies.items()
-            if k not in {"__Secure-1PSID", "__Secure-1PSIDTS"}
-        }
+        # Scoped entries preserve host/path/secure/lifetime from the JSON file
+        # (issue #2); plain name->value dicts fall back to the `.google.com` default.
+        scoped = []
+        for k, v in json_cookies.items():
+            if k in {"__Secure-1PSID", "__Secure-1PSIDTS"}:
+                continue
+            m = json_meta.get(k, {})
+            entry: dict = {"name": k, "value": v}
+            if m.get("domain"):
+                entry["domain"] = m["domain"]
+            if m.get("path"):
+                entry["path"] = m["path"]
+            if m.get("secure") is not None:
+                entry["secure"] = m["secure"]
+            if m.get("expires_epoch") is not None:
+                entry["expires"] = m["expires_epoch"]
+            scoped.append(entry)
         client = GeminiClient(
             secure_1psid=psid,
             secure_1psidts=psidts or "",
-            cookies=extra or None,
+            cookies=scoped or None,
             proxy=settings.proxy,
         )
         return client, json_cookies
@@ -107,20 +150,15 @@ class GeminiRuntime:
     @classmethod
     def clone_client(cls, source: GeminiClient, *, proxy: str | None) -> GeminiClient:
         """Same-account clone: copy cookie values into a fresh GeminiClient."""
-        cookie_map = _cookie_map(source)
+        entries = _cookie_entries(source)
+        cookie_map = {e["name"]: e["value"] for e in entries}
         psid = cookie_map.get("__Secure-1PSID")
         if not psid:
             raise AuthError("Cannot clone session: __Secure-1PSID missing after init")
-        psidts = cookie_map.get("__Secure-1PSIDTS", "")
-        extra = {
-            k: v
-            for k, v in cookie_map.items()
-            if k not in {"__Secure-1PSID", "__Secure-1PSIDTS"}
-        }
         return GeminiClient(
             secure_1psid=psid,
-            secure_1psidts=psidts,
-            cookies=extra or None,
+            secure_1psidts=cookie_map.get("__Secure-1PSIDTS", ""),
+            cookies=entries or None,
             proxy=proxy,
         )
 
@@ -172,7 +210,7 @@ class GeminiRuntime:
             persist_cookies(
                 settings.cookies_json,
                 json_cookies,
-                dict(primary.cookies),
+                _cookie_entries(primary),
                 verbose=settings.verbose,
             )
         runtime._watchdog_task = asyncio.create_task(runtime._session_watchdog())
@@ -202,7 +240,7 @@ class GeminiRuntime:
             persist_cookies(
                 self.settings.cookies_json,
                 self.json_cookies,
-                dict(self.client.cookies),
+                _cookie_entries(self.client),
                 verbose=self.settings.verbose,
             )
         for worker in self.pool.workers if self.pool else []:
@@ -216,11 +254,16 @@ class GeminiRuntime:
     def _sync_cookies_to_worker(self, worker: SessionWorker) -> None:
         if worker.index == 0 or not self.pool:
             return
-        cookie_map = _cookie_map(self.pool.primary.client)
         worker.client._base_psid = self.pool.primary.client._base_psid
         worker.client._cookies = Cookies()
-        for name, value in cookie_map.items():
-            worker.client._cookies.set(name, value, domain=".google.com", secure=True)
+        for entry in _cookie_entries(self.pool.primary.client):
+            worker.client._cookies.set(
+                entry["name"],
+                entry["value"],
+                domain=entry.get("domain") or ".google.com",
+                path=entry.get("path") or "/",
+                secure=bool(entry.get("secure", True)),
+            )
         if worker.client.client is not None:
             worker.client.client.cookies = Cookies()
             worker.client.client.cookies.update(worker.client._cookies)
@@ -329,7 +372,7 @@ class GeminiRuntime:
             persist_cookies(
                 self.settings.cookies_json,
                 self.json_cookies,
-                dict(self.client.cookies),
+                _cookie_entries(self.client),
                 verbose=self.settings.verbose,
             )
         return is_account_ready(self.client.account_status)
