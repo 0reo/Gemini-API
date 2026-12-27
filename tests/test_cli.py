@@ -16,8 +16,9 @@ from cli import build_parser
 
 
 @unittest.skipUnless(
-    os.getenv("SECURE_1PSID"),
-    "Skipped: SECURE_1PSID not set (live credential required)",
+    os.getenv("GEMINI_LIVE_TESTS") and os.getenv("SECURE_1PSID"),
+    "Skipped: live tests are opt-in - set GEMINI_LIVE_TESTS=1 (and SECURE_1PSID) "
+    "to run them against a real Gemini account",
 )
 class TestCLITool(unittest.IsolatedAsyncioTestCase):
     @classmethod

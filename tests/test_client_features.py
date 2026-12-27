@@ -13,6 +13,11 @@ logging.getLogger("asyncio").setLevel(logging.ERROR)
 set_log_level("DEBUG")
 
 
+@unittest.skipUnless(
+    os.getenv("GEMINI_LIVE_TESTS"),
+    "Skipped: live tests are opt-in - set GEMINI_LIVE_TESTS=1 to run them "
+    "against a real Gemini account",
+)
 class TestGeminiClient(unittest.IsolatedAsyncioTestCase):
     async def asyncSetUp(self):
         self.geminiclient = GeminiClient(
