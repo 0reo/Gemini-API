@@ -28,11 +28,15 @@ dynamic = ["version"]
 [project.optional-dependencies]
 browser = ["browser-cookie3"]
 dev = ["pyright", "ruff", "ty"]
+server = ["fastmcp>=3.1.0", "uvicorn>=0.30.0"]
 
 [dependency-groups]
 dev = [
   "gemini-webapi[browser,dev]", # browser extra keeps the optional import type-checkable
 ]
+
+[project.scripts]
+gemini-webapi-server = "gemini_webapi.server.main:main"
 
 [project.urls]
 Repository = "https://github.com/HanaokaYuzu/Gemini-API"

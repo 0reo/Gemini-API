@@ -65,6 +65,7 @@ def load_browser_cookies(domain_name: str = "", verbose: bool = False) -> dict:
                                 "domain": cookie.domain,
                                 "path": cookie.path,
                                 "expires": cookie.expires,
+                                "secure": cookie.secure,
                             }
                         )
                 if cookie_list:

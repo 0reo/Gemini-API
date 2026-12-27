@@ -39,6 +39,7 @@ A reverse-engineered asynchronous Python wrapper for the [Google Gemini](https:/
 - **Classified Outputs** - Categorizes text, thoughts, images, videos, and audio in the response.
 - **Streaming Mode** - Supports stream generation, yielding partial outputs as they are generated.
 - **CLI Tool** - Standalone command-line interface for quick interactions.
+- **[MCP Server](#mcp-server)** - Connect MCP clients to Gemini over stdio or HTTP. HTTP mode also supports OpenAI-compatible chat completions.
 - **Official Flavor** - Provides a simple and elegant interface inspired by [Google Generative AI](https://ai.google.dev/tutorials/python_quickstart)'s official API.
 - **Asynchronous** - Utilizes `asyncio` to run generation tasks and return outputs efficiently.
 
@@ -48,6 +49,7 @@ A reverse-engineered asynchronous Python wrapper for the [Google Gemini](https:/
 - [Table of Contents](#table-of-contents)
 - [Installation](#installation)
 - [Authentication](#authentication)
+- [MCP Server](#mcp-server)
 - [Usage](#usage)
   - [Initialization](#initialization)
   - [Generate Content](#generate-content)
@@ -136,6 +138,20 @@ services:
 > [!TIP]
 >
 > If cookies expire frequently, use Firefox to extract cookies. Recent versions of Chromium-based browsers use "Device Bound Session Credentials", which improves security but causes cookies to remain valid for only a few hours and prevents them from being renewed.
+
+## MCP Server
+
+The optional [Model Context Protocol](https://modelcontextprotocol.io/) server lets clients generate content with file attachments, continue conversations, list models, run Deep Research, and manage Gems.
+
+For local use, sign in to [Gemini](https://gemini.google.com) in a supported browser. From the root of this checkout, install the server and browser cookie support in your Python environment:
+
+```sh
+python -m pip install -e ".[browser,server]"
+```
+
+Configure your MCP client to launch `gemini-webapi-server` with the arguments `--transport stdio`. Use the executable's absolute path if the client runs outside your Python environment. The client starts the server and communicates over standard input and output.
+
+See the [server guide](docs/MCP_SERVER.md) for the tool list, alternative authentication methods, file upload restrictions, and instructions for running the HTTP server with bearer authentication.
 
 ## Usage
 

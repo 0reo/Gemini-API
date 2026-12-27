@@ -49,6 +49,7 @@ class Candidate(BaseModel):
     citations: list[Citation] = []
     deep_research_plan: DeepResearchPlan | None = None
     deep_research_document: DeepResearchDocument | None = None
+    completed: bool | None = None
 
     def __str__(self) -> str:
         return shorten(self.text, width=100)

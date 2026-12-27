@@ -1,0 +1,17 @@
+{
+  "mcpServers": {
+    "gemini-webapi": {
+      "command": "python",
+      "args": [
+        "-m",
+        "gemini_webapi.server",
+        "--transport",
+        "stdio"
+      ],
+      "env": {
+        "PYTHONPATH": "${workspaceFolder}/src",
+        "GEMINI_COOKIES_JSON": "${env:GEMINI_COOKIES_JSON}"
+      }
+    }
+  }
+}

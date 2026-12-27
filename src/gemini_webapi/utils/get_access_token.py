@@ -176,7 +176,7 @@ def _load_cached_jar(
             value,
             domain=cookie.get("domain", _COOKIE_DOMAIN),
             path=cookie.get("path", _COOKIE_PATH),
-            secure=True,
+            secure=bool(cookie.get("secure", True)),
         )
 
     return result
@@ -254,8 +254,8 @@ async def get_access_token(
     """Send a get request to gemini.google.com for each group of available cookies and return
     the value of "SNlM0e" as access token on the first successful request.
 
-    Cookie groups are tried offline first, in order of freshness: cached cookies, then user
-    provided cookies, then local browser cookies. Only if all of them fail does the client
+    With an explicit PSID, try the matching cache, supplied cookies, then matching browsers.
+    Otherwise try live browsers before the latest cache. Only if all of them fail does the client
     fall back to a preflight request against google.com to pick up consent/anonymous cookies,
     which are then used to complete the previous groups (without ever overwriting their
     values) and, as a last resort, to attempt a guest session.
@@ -332,31 +332,13 @@ async def get_access_token(
                     register(jar, "Cache", base_psid)
             elif verbose:
                 logger.debug("Skipping loading cached cookies. Cache file not found.")
-        elif cache_files := list(
-            get_cookie_cache_dir().glob(f"{COOKIE_CACHE_PREFIX}*{COOKIE_CACHE_EXTENSION}")
-        ):
-            cache_file = max(cache_files, key=lambda p: p.stat().st_mtime)
-            if (jar := _load_cached_jar(cache_file, verbose=verbose)) is not None:
-                psid = extract_cookie_value(jar, COOKIE_1PSID)
-                if (
-                    psid
-                    and cache_file.name == f"{COOKIE_CACHE_PREFIX}{psid}{COOKIE_CACHE_EXTENSION}"
-                ):
-                    cache_file = (
-                        migrate_legacy_cache(cache_file, psid, verbose=verbose) or cache_file
-                    )
-                alias = cache_file.name.removeprefix(COOKIE_CACHE_PREFIX).removesuffix(
-                    COOKIE_CACHE_EXTENSION
-                )
-                register(jar, "Cache (Latest)", alias)
-
         # User provided cookies, registered as candidate group to try or fall back on if Cache fails
         if base_psid:
             register(Cookies(base_jar), "Base Cookies", base_psid)
         elif verbose and not cookie_jars_to_test:
             logger.debug("Skipping loading base cookies. __Secure-1PSID is not provided.")
 
-        # Local browser cookies as the last authenticated source
+        # Prefer a live browser over an unpinned cache from a previous session.
         try:
             if browser_cookies := load_browser_cookies(domain_name=_DOMAIN_NAME, verbose=verbose):
                 for browser, cookie_list in browser_cookies.items():
@@ -380,11 +362,19 @@ async def get_access_token(
 
                     jar = Cookies()
                     for cookie in cookie_list:
-                        # Load only __Secure-1PSID and __Secure-1PSIDTS to prevent HTTP 401 errors when rotating cookies.
-                        if cookie["name"] not in [
-                            COOKIE_1PSID,
-                            COOKIE_1PSIDTS,
-                        ]:
+                        # Keep the auth pair, the gemini.google.com host cookies
+                        # (OSID, __Secure-OSID, OTZ, COMPASS), and SID on
+                        # .google.com with their original scope: dropping the host
+                        # cookies caused HTTP 401 on the account RPCs, and without
+                        # SID the RPCs return 1016 (not available) instead of
+                        # 1000 (available). Other hosts' cookies are excluded so
+                        # Gemini cookies are never widened to Google Accounts.
+                        _domain = (cookie.get("domain") or "").lstrip(".").lower()
+                        if (
+                            cookie["name"] not in (COOKIE_1PSID, COOKIE_1PSIDTS)
+                            and _domain != "gemini.google.com"
+                            and not (cookie["name"] == "SID" and cookie.get("domain") == ".google.com")
+                        ):
                             continue
 
                         jar.set(
@@ -392,7 +382,7 @@ async def get_access_token(
                             cookie["value"],
                             domain=cookie["domain"],
                             path=cookie["path"],
-                            secure=True,
+                            secure=bool(cookie.get("secure", True)),
                         )
 
                     register(jar, f"Browser ({browser})", secure_1psid)
@@ -412,6 +402,24 @@ async def get_access_token(
                 logger.debug(
                     "Skipping loading local browser cookies (Not available or no permission)."
                 )
+
+        if not base_psid and (cache_files := list(
+            get_cookie_cache_dir().glob(f"{COOKIE_CACHE_PREFIX}*{COOKIE_CACHE_EXTENSION}")
+        )):
+            cache_file = max(cache_files, key=lambda p: p.stat().st_mtime)
+            if (jar := _load_cached_jar(cache_file, verbose=verbose)) is not None:
+                psid = extract_cookie_value(jar, COOKIE_1PSID)
+                if (
+                    psid
+                    and cache_file.name == f"{COOKIE_CACHE_PREFIX}{psid}{COOKIE_CACHE_EXTENSION}"
+                ):
+                    cache_file = (
+                        migrate_legacy_cache(cache_file, psid, verbose=verbose) or cache_file
+                    )
+                alias = cache_file.name.removeprefix(COOKIE_CACHE_PREFIX).removesuffix(
+                    COOKIE_CACHE_EXTENSION
+                )
+                register(jar, "Cache (Latest)", alias)
 
         # Phase 2: Try every candidate group as-is, without contacting google.com first
         attempts = 0
